@@ -1076,5 +1076,117 @@
   ],
   "fallback": 960,
   "avg": "#6a8057"
+ },
+ "journey-seed": {
+  "alt": "Water falling from a hand on to young plants, from the first shoot to the fifth",
+  "w": 2880,
+  "h": 1544,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#9da96b"
+ },
+ "imagine-loft": {
+  "alt": "Illustration: an industrial loft with a Modiwall in the Velvet planting between steel columns",
+  "w": 2880,
+  "h": 2160,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#68716a"
+ },
+ "imagine-kitchen": {
+  "alt": "Illustration: a pale, minimal kitchen with a Modiwall in the Gold leaf planting on its charcoal tank",
+  "w": 2880,
+  "h": 1922,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#969d9d"
+ },
+ "imagine-brick": {
+  "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting behind the sofa",
+  "w": 2880,
+  "h": 2160,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#958a75"
+ },
+ "imagine-sunlit": {
+  "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting",
+  "w": 2880,
+  "h": 2160,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#a6a693"
+ },
+ "imagine-office": {
+  "alt": "Illustration: a workplace lounge with a Modiwall in the Canopy planting",
+  "w": 2880,
+  "h": 1920,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#89938e"
+ },
+ "imagine-bath": {
+  "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath",
+  "w": 2880,
+  "h": 1620,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#b1afa4"
+ },
+ "imagine-spa": {
+  "alt": "Illustration: a patterned-tile bathroom with a tall Modiwall in the Velvet planting",
+  "w": 2880,
+  "h": 1778,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#7f847e"
  }
 }

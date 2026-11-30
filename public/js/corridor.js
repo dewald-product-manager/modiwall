@@ -63,6 +63,18 @@ for (int i = 0; i < 5; i++) { float m = (a + b) * .5; vec3 p = vP + st * m; floa
 vec3 p = vP + st * b; vec2 uv = vec2(along(p.z), up(p.y));
 float sway = .0016 * textureLod(uDepth, uv, 2.).r; uv += vec2(sin(uT * .7 + p.z * 2.1 + p.y), cos(uT * .55 + p.z * 1.7)) * sway;
 col = elev(uv, -.4);
+float d0 = textureLod(uDepth, uv, 0.).r;
+const vec2 e = vec2(.0011, .0026);
+float gx = textureLod(uDepth, uv + vec2(e.x, 0.), 0.).r - textureLod(uDepth, uv - vec2(e.x, 0.), 0.).r;
+float gy = textureLod(uDepth, uv + vec2(0., e.y), 0.).r - textureLod(uDepth, uv - vec2(0., e.y), 0.).r;
+float facing = clamp(gy * 7. - abs(gx) * 2.2, -1., 1.);           // up, towards the ceiling light, is bright
+float cav = mix(.34, 1.1, smoothstep(.04, .9, d0));                // the hollows between leaves
+float sh = 0.;
+for (int k = 1; k <= 5; k++) { float q = float(k); sh = max(sh, textureLod(uDepth, uv - vec2(0., .011 * q), 1.).r - d0 - q * .045); }
+float shade = clamp(1. - sh * 2.6, .42, 1.);
+float spec = pow(max(facing, 0.), 3.) * smoothstep(.45, .95, d0);  // the waxy top of a leaf that faces the light
+col *= cav * shade * (.86 + .34 * facing);
+col += vec3(.95, 1., .9) * spec * .05 * (.4 + dot(col, vec3(.3, .55, .15)) * 6.);
 col *= 1. + .35 * pow(1. - abs(v.x), 3.);
 } else if (uKind == 5 || uKind == 6) {
 vec3 v = normalize(vP - uCam);
@@ -70,9 +82,9 @@ float br = hash(vec2(floor(vP.y * 1400.), 7.)) * .5 + soft(vec2(vP.z * 3., vP.y 
 vec3 near = elev(vec2(along(vP.z), .70 + .1 * vUv.y), 5.);
 float rim = smoothstep(.10, .0, vUv.y) , foot = smoothstep(.55, 1., vUv.y);
 float sheen = exp(-pow((vUv.y - .30) * 3.2, 2.)) * .6 + .25;
-vec3 steel = vec3(.070, .074, .073) * (.8 + .4 * br);
-col = uKind == 6 ? vec3(.012, .013, .012) + near * .10 : steel * .55 + (near * vec3(.9, .95, .9) + vec3(.016, .018, .017)) * (.30 + sheen * .75) * (.85 + .3 * br);
-col += (vec3(.10, .095, .085) + near * .5) * rim * float(uKind == 5) * .9; col *= 1. - foot * .6;
+vec3 steel = vec3(.026, .028, .032) * (.95 + .1 * br);
+col = uKind == 6 ? vec3(.012, .013, .012) + near * .10 : steel * .95 + (near * vec3(.9, .95, .9) + vec3(.012, .013, .014)) * (.08 + sheen * .22);
+col += (vec3(.05, .048, .044) + near * .3) * rim * float(uKind == 5) * .7; col *= 1. - foot * .6;
 col *= 1. + .5 * pow(1. - abs(v.x), 4.);
 } else if (uKind == 4) {
 vec3 v = normalize(vP - uCam);
@@ -271,7 +283,7 @@ quad(name, [x, ROOF, z + 1.72], [x, ROOF, z - 1.72], [x, FLOOR, z + 1.72], [x, F
 quads.bays.push([quads[name], side, n]);
 const tf = side * (HALF - LEAF - 0.075);
 const tb = side * (HALF + 0.02);
-const T = FLOOR + 0.27;
+const T = FLOOR + 0.33;
 const K = ROOF - 0.075;
 const at = (nm, kind, ...q) => {
 quad(nm, ...q);

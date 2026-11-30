@@ -20,7 +20,7 @@ cpSync('src/static', OUT, { recursive: true });
 
 /* ---- css + js ---- */
 const minCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}').trim();
-const css = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta'].map((f) => `src/css/${f}.css`).filter(existsSync).map(read).join('\n'));
+const css = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit'].map((f) => `src/css/${f}.css`).filter(existsSync).map(read).join('\n'));
 mkdirSync(`${OUT}/css`, { recursive: true });
 mkdirSync(`${OUT}/js`, { recursive: true });
 writeFileSync(`${OUT}/css/site.css`, css);
@@ -71,7 +71,7 @@ const posts = readdirSync('src/pages').filter((f) => /^journal-.+\.html$/.test(f
 });
 const postOf = Object.fromEntries(posts.map((p) => [p.slug, p]));
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const storyCard = (p, sizes, big = false) => `<a class="story${big ? ' story--lead' : ''}" href="${p.url}" data-cursor="Read"><span class="story__p">${picture(p.image, sizes)}</span><span class="story__t"><small>${p.topic}, ${p.minutes} min read</small><b>${p.head}</b><span>${p.stand}</span></span></a>`;
+const storyCard = (p, sizes, big = false) => `<a class="story${big ? ' story--lead' : ''}" href="${p.url}" data-cursor="Read"><span class="story__p">${picture(p.image, sizes)}</span><span class="story__t"><small>${p.topic} · ${p.minutes} min read</small><b>${p.head}</b><span>${p.stand}</span></span></a>`;
 
 // the journal in chapters: what each is called, what it is for, and its stories in order
 const CHAPTERS = [
@@ -206,8 +206,8 @@ for (const file of pages) {
     const p = postOf[file.slice(8, -5)];
     const by = `${p.author === 'Modiwall' ? 'By Modiwall' : `Words by ${p.author}, edited for this journal`}. <time datetime="${p.date}">${longDate(p.date)}</time>. ${p.minutes} minute read.`;
     const refs = p.sources.length ? `<aside class="art__src" aria-label="Sources"><h2>Sources</h2><ol>${p.sources.map(([n, u]) => `<li><a href="${u}" rel="noopener">${n}</a></li>`).join('')}</ol></aside>` : '';
-    const parts = { topic: p.topic, head: p.head, stand: p.stand, by, lead: picture(p.image, '(min-width:900px) 50vw, 100vw', '', true), sources: refs, more: helpers.stories(p.related) };
-    source = read('src/partials/article.html').replace(/\{\{(topic|head|stand|by|lead|sources|more)\}\}/g, (_, k) => parts[k]).replace('{{BODY}}', () => source.trim().replace('<p>', '<p class="art__first">'));
+    const parts = { no: String(ORDER.indexOf(p.slug) + 1).padStart(2, '0'), topic: p.topic, head: p.head, stand: p.stand, by, lead: picture(p.image, '(min-width:900px) 50vw, 100vw', '', true), sources: refs, more: helpers.stories(p.related) };
+    source = read('src/partials/article.html').replace(/\{\{(no|topic|head|stand|by|lead|sources|more)\}\}/g, (_, k) => parts[k]).replace('{{BODY}}', () => source.trim().replace('<p>', '<p class="art__first">'));
   }
   let body = expand(source, ctx).replace(/\/img\/([\w-]+)-full\.avif/g, (_, n) => full(n));
   let html = expand(read('src/partials/shell.html'), ctx).replace('<!--BODY-->', () => body);

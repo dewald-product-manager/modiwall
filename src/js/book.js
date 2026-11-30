@@ -224,11 +224,11 @@ export async function initBook(sec) {
   };
   const mark = (x, cx, cy, w, fills) => {
     x.save();
-    const k = w / 768;
-    x.translate(cx - w / 2, cy - (571 * k) / 2);
+    const k = w / 776;
+    x.translate(cx - w / 2, cy - (567 * k) / 2);
     x.scale(k, k);
-    ['p', 'q'].forEach((n) => {
-      x.fillStyle = n === 'q' ? fills[0] : fills[1];
+    ['p', 'q', 'l'].forEach((n) => {
+      x.fillStyle = n === 'p' ? fills[1] : fills[0];
       x.fill(new Path2D(document.querySelector(`.foot__mark defs path[id$="-${n}"]`).getAttribute('d')));
     });
     x.restore();

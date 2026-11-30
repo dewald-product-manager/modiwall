@@ -128,7 +128,7 @@ export async function initVisualiser(root) {
       const X = (x) => (x - seen.x) / seen.w;
       const Y = (y) => 1 - (y - seen.y) / seen.h;
       const hw = (state.cols * STEP) / 2;
-      const foot = place === 'in' ? 0.66 : 0.42;
+      const foot = place === 'in' ? 0.7 : 0.46;
       state.pts = [{ x: X(-hw), y: Y(foot + state.rows * STEP) }, { x: X(hw), y: Y(foot + state.rows * STEP) }, { x: X(hw), y: Y(foot) }, { x: X(-hw), y: Y(foot) }];
       return;
     }
@@ -151,7 +151,7 @@ export async function initVisualiser(root) {
     c.style.height = `${state.rows * m + pad * 2}px`;
     c.style.left = c.style.top = `${-pad}px`;
     const trough = root.querySelector('[data-vis-trough]');
-    Object.assign(trough.style, { top: `${state.rows * m - 2}px`, left: `${-m * 0.03}px`, width: `${state.cols * m + m * 0.06}px`, height: `${Math.round(m * 0.36)}px` });
+    Object.assign(trough.style, { top: `${state.rows * m - 2}px`, left: `${-m * 0.03}px`, width: `${state.cols * m + m * 0.06}px`, height: `${Math.round(m * 0.44)}px` });
     evening();
     frame.set({ cols: state.cols, rows: state.rows, m, pad, style: state.style });
     const area = state.cols * state.rows * STEP * STEP;

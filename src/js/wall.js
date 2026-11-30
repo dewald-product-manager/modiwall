@@ -20,7 +20,7 @@ const COMMON = `#version 300 es
 precision highp float; precision highp int;
 uniform vec2 uRes, uOrigin, uGrid, uPlate, uPar, uCentre;
 uniform float uM, uCell, uS, uT, uGust, uTilt, uAmb, uKey, uZoom;
-uniform vec3 uPtr, uTint;
+uniform vec3 uPtr, uTint, uPtrV;
 uniform vec3 uRip[4];
 uniform vec4 uLamp; uniform vec2 uWater;
 uniform vec4 uTile;
@@ -82,7 +82,14 @@ void main(){
   vNod = sd * nod * 1.4; vRot = vec3(cr, sr, sign(aS.x));
   vec2 pd = px - uPtr.xy; float d2 = dot(pd, pd);
   float pf = exp(-d2 / (uM * uM * .55)) * uPtr.z * t;
-  vec2 push = normalize(pd + .01) * pf * min(16., len * .22);
+  // a hand through leaves: they part a little, are carried along the stroke, lift at the edge of the touch, and rustle
+  // with the speed of it; a wide soft reach that falls off unevenly, so no two leaves answer alike
+  float reachH = exp(-d2 / (uM * uM * (1.1 + seed * .9))) * uPtr.z * t;
+  float spd = clamp(uPtrV.z, 0., 1.);
+  vec2 push = normalize(pd + .01) * pf * min(14., len * .19) + uPtrV.xy * reachH * (.55 + seed * .7) * min(1., len * .02);
+  float rim = exp(-pow(sqrt(d2) / (uM * .9) - 1., 2.) * 3.) * uPtr.z * t;
+  z += rim * len * .10 * (.4 + spd);
+  rot += reachH * spd * sin(uT * (11. + seed * 7.) + seed * 40.) * .16 * (1. - unroll * .3);
   for (int i = 0; i < uRips; i++) {
     float age = uT - uRip[i].z;
     if (uRip[i].z > 0. && age < 2.8) { vec2 r = px - uRip[i].xy; float w = (length(r) - age * uM * 1.7) / (uM * .42); push += normalize(r + .01) * exp(-w*w) * (1. - age / 2.8) * t * min(14., len * .2); }
@@ -402,7 +409,9 @@ export async function createWall(canvas, { style = 0, shadow = false, anchor = [
       if (on) {
         // carry on from wherever a fold had got to, so nothing jumps
         const g = cells[i * 2];
-        born[i] = reduced ? -100 : W.now() + delay - (gone[i] ? (1 - (1 - g) ** (1 / 1.7)) * 4.2 : 0);
+        // the growth curve, read backwards: how far along it a leaf already is
+        const back = (v) => { let a = 0, b = 1; for (let n = 0; n < 18; n++) { const k = (a + b) / 2; if ((k * k * (3 - 2 * k)) * (1 - k) + (1 - (1 - k) ** 2.2) * k < v) a = k; else b = k; } return (a + b) / 2; };
+        born[i] = reduced ? -100 : W.now() + delay - (gone[i] ? back(g) * 4.2 : 0);
         gone[i] = 0;
       } else gone[i] = reduced ? 0.01 : W.now();
     },
@@ -427,10 +436,10 @@ export async function createWall(canvas, { style = 0, shadow = false, anchor = [
           let g = 0;
           if (born[i] !== -1) {
             const k = Math.min(1, Math.max(0, (now - born[i]) / 4.2));
-            g = 1 - (1 - k) ** 1.7;
+            g = (k * k * (3 - 2 * k)) * (1 - k) + (1 - (1 - k) ** 2.2) * k; // a slow first push from the stem, then an easy settling
             if (gone[i]) {
-              const out = Math.max(0, 1 - (now - gone[i]) / 1.5);
-              g *= out * out * (3 - 2 * out);
+              const out = Math.max(0, 1 - (now - gone[i]) / 2.3);
+              g *= out * out * out * (out * (out * 6 - 15) + 10); // leaves draw back into the planting, never snap
               if (out > 0) settled = false;
               else {
                 born[i] = -1; // folded away: nothing left to draw
@@ -485,6 +494,14 @@ export async function createWall(canvas, { style = 0, shadow = false, anchor = [
         gl.uniform1f(u.uKey, W.key);
         gl.uniform2f(u.uPar, W.par.x, W.par.y);
         gl.uniform3f(u.uPtr, W.ptr.x, W.ptr.y, W.ptr.s);
+        // how the hand is moving, in pixels a frame-second, smoothed so a leaf answers a stroke and not a jitter
+        { const V = (W.ptrV ??= { x: 0, y: 0, s: 0, lx: W.ptr.x, ly: W.ptr.y, t: now });
+          const dt = Math.max(1 / 240, Math.min(.1, now - V.t)); const k = 1 - Math.exp(-dt / .12);
+          const vx = (W.ptr.x - V.lx) / dt, vy = (W.ptr.y - V.ly) / dt;
+          const ok = Math.abs(vx) < 9000 && Math.abs(vy) < 9000;
+          V.x += ((ok ? vx : 0) - V.x) * k; V.y += ((ok ? vy : 0) - V.y) * k; V.lx = W.ptr.x; V.ly = W.ptr.y; V.t = now;
+          const sp = Math.hypot(V.x, V.y); V.s = Math.min(1, sp / 2200);
+          if (u.uPtrV) gl.uniform3f(u.uPtrV, V.x * .006, V.y * .006, V.s); }
         gl.uniform3fv(u.uRip, rip);
         gl.uniform2f(u.uWater, W.water.y, W.water.s);
         gl.uniform4f(u.uLamp, W.lamp.x, W.lamp.y, W.lamp.r, W.lamp.on);

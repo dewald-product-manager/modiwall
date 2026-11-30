@@ -171,7 +171,7 @@ function plumbing() {
 }
 const lit = (m, from = 0, u = 1) => { for (let k = from + 6; k < m.v.length; k += 8) m.v[k] = u; return m; };
 function tank() {
-  return lit(new Mesh().box(-0.15, -3.68, 0.22, 6.9, 1.36, 1.2, 0.05).box(-0.15, -2.97, 0.22, 7.02, 0.07, 1.3, 0.03));
+  return lit(new Mesh().box(-0.15, -3.8, 0.22, 6.9, 1.6, 1.2, 0.05).box(-0.15, -2.97, 0.22, 7.02, 0.07, 1.3, 0.03));
 }
 function pool() {
   const m = new Mesh();
@@ -183,7 +183,7 @@ function pool() {
 /* when the sections are joined there is one reservoir, exactly as wide as the wall, with the pump inside it. The timer is
    never in it: it stays on the wall beside the end panel, where the plug is (see LONG below) */
 function longTank() {
-  return lit(new Mesh().box(0, -3.68, 0.22, PITCH * 3 + 0.16, 1.5, 1.36, 0.05).box(0, -2.93, 0.22, PITCH * 3 + 0.28, 0.07, 1.46, 0.03));
+  return lit(new Mesh().box(0, -3.8, 0.22, PITCH * 3 + 0.16, 1.74, 1.36, 0.05).box(0, -2.93, 0.22, PITCH * 3 + 0.28, 0.07, 1.46, 0.03));
 }
 function longPool() {
   const m = new Mesh();
@@ -193,7 +193,7 @@ function longPool() {
   return m;
 }
 /* the pump: it lies under the water, its outlet beneath the riser. Dial to -x, base at y = 0 */
-const PUMP = [-3.02, -4.32, 0.25];
+const PUMP = [-3.02, -4.56, 0.25];
 /* the joined wall: its reservoir ends this much further out than one section's, and the timer keeps its place beside
    the end panel, so the pump moves out with the reservoir's end and the lead reaches a little further to it */
 const SIDE = -(PITCH * 3 + 0.16) / 2 + 3.6;
@@ -496,9 +496,9 @@ void main(){
     alb = vec3(.021, .023, .022); rough = .39; occ = vUv.x * vUv.x * .6 + vUv.x * .4;
   } else if (uKind < 2.5) {
     alb = vec3(.06); rough = .34; f0 = .3;             // blackened steel
-    if (uKind > 2.1) {                                 // the reservoir: brushed stainless
-      float br = noise(vec2(vO.x * 1.3, vO.y * 150. + vO.z * 150.)) * .6 + noise(vec2(vO.x * 5., vO.y * 420. + vO.z * 420.)) * .4; float far = smoothstep(34., 12., distance(uEye, vP));
-      N = normalize(N + vec3(0., (br - .5) * .20, (br - .5) * .10) * far); alb = vec3(.095, .098, .098) * (.86 + .28 * br); rough = .40 + .1 * br; f0 = .40;
+    if (uKind > 2.1) {                                 // the reservoir: charcoal powder-coated steel, grey and never black
+      vec3 g = vO * 60.; float pe = noise(g.xy + g.z) * .6 + noise(g.yz * 2.3 + 7.) * .4; float far = smoothstep(30., 10., distance(uEye, vP));
+      N = normalize(N + (vec3(noise(g.xy), noise(g.yz + 3.), noise(g.zx + 9.)) - .5) * .05 * far); alb = vec3(.062, .066, .074) * (.94 + .12 * pe); rough = .5 + .08 * pe; f0 = .045;
     }
   }
   else if (uKind > 3.1 && uKind < 3.5) {              // water lying in the reservoir
@@ -598,7 +598,7 @@ void main(){
   o = vec4(pow(c, vec3(.4545)) + (hash(gl_FragCoord.xy + 3.) - .5) / 200., 1.);
 #ifdef HARD
   if (uSee < .995) {                                  // the steel gives way to its own drawing
-    vec3 c0 = vec3(-.15, -3.68, .22), h0 = vec3(3.45, .68, .60), q = abs(abs(vO - c0) - h0); if (vO.y > -3.01) q = vec3(1.);
+    vec3 c0 = vec3(-.15, -3.8, .22), h0 = vec3(3.45, .8, .60), q = abs(abs(vO - c0) - h0); if (vO.y > -3.01) q = vec3(1.);
     vec3 px = max(fwidth(vO), vec3(1e-4)); vec3 e3 = smoothstep(vec3(2.2), vec3(.8), q / px); float edge = max(max(e3.x * e3.y, e3.y * e3.z), e3.x * e3.z);
     vec3 g1 = abs(fract(vO / .25 - .5) - .5) * .25 / px, g2 = abs(fract(vO - .5) - .5) / px; vec3 an = abs(normalize(vN));
     float fine = max((1. - smoothstep(.3, 1.1, g1.x)) * (1. - an.x), max((1. - smoothstep(.3, 1.1, g1.y)) * (1. - an.y), (1. - smoothstep(.3, 1.1, g1.z)) * (1. - an.z)));

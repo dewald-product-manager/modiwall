@@ -11,6 +11,9 @@ __pycache__/
 
 # raw material as it arrives; finished pictures go to src/originals
 /wetransfer_*/
+# references, mockups and licensed stock originals: never published as they are
+/img/
+/img2/
 /*.png
 /*.jpg
 /*.psd

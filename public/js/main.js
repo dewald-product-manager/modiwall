@@ -62,15 +62,24 @@ if (e.matches && !menu.hidden) setMenu(false);
 });
 if (!reduced) $$('h2, .open h1, .ph h1, .vis-top h1, .quote h1, .lost h1').forEach((h) => {
 if (h.closest('.foot, .lightbox') || h.matches('.vh')) return;
-const words = h.textContent.trim().split(/\s+/);
-h.setAttribute('aria-label', words.join(' '));
+const words = [];
+let word = [];
+h.childNodes.forEach((c) => {
+const it = c.nodeName === 'EM';
+for (const bit of c.textContent.split(/(\s+)/)) {
+if (!bit) continue;
+if (/^\s+$/.test(bit)) { if (word.length) words.push(word); word = []; } else word.push([bit, it]);
+}
+});
+if (word.length) words.push(word);
+h.setAttribute('aria-label', words.map((w) => w.map(([t]) => t).join('')).join(' '));
 h.textContent = '';
 words.forEach((w, i) => {
 const o = document.createElement('span');
 const n = document.createElement('span');
 o.className = 'w';
 o.setAttribute('aria-hidden', 'true');
-n.textContent = w;
+w.forEach(([t, it]) => { if (!it) { n.append(t); return; } const e = document.createElement('em'); e.textContent = t; n.append(e); });
 n.style.setProperty('--i', i);
 o.append(n);
 h.append(o, ' ');
@@ -96,18 +105,18 @@ if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('
 }));
 const hero = $('[data-hero]');
 if (hero) {
-const start = () => import('./wall.js?v=ef5bcdf1').then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
+const start = () => import('./wall.js?v=cccb5f5f').then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
 if (document.readyState === 'complete') start();
 else requestAnimationFrame(() => setTimeout(start, 0));
 }
 const vis = $('[data-vis]');
-if (vis) import('./visualise.js?v=60750e7d').then((m) => m.initVisualiser(vis));
+if (vis) import('./visualise.js?v=00a09ec2').then((m) => m.initVisualiser(vis));
 const system = $('[data-system]');
 if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=d29bdaa6')).then((m) => m.initSystem(system));
+quiet(system, 1.1).then(() => import('./system.js?v=23248c30')).then((m) => m.initSystem(system));
 }, { rootMargin: '260% 0px' });
 near.observe(system);
 }
@@ -165,7 +174,7 @@ $$('[data-strip]').forEach((strip) => {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(strip, 0.7).then(() => import('./wall.js?v=ef5bcdf1')).then((m) => m.stripWall(strip)).catch(() => strip.remove());
+quiet(strip, 0.7).then(() => import('./wall.js?v=cccb5f5f')).then((m) => m.stripWall(strip)).catch(() => strip.remove());
 }, { rootMargin: '200% 0px' });
 near.observe(strip);
 });
@@ -316,7 +325,7 @@ body.animate({ height: ['0px', `${body.offsetHeight}px`] }, ease);
 });
 const filters = $('[data-filters]');
 const hall = $('[data-hall-page]');
-if (hall) import('./corridor.js?v=335125fb').then(async (m) => {
+if (hall) import('./corridor.js?v=51569ab4').then(async (m) => {
 const frames = $$('[data-frame]');
 const rows = $$('.cards li');
 const status = $('[data-filter-status]');
@@ -409,16 +418,16 @@ const d = e.changedTouches[0].clientX - sx;
 if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
 }, { passive: true });
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=cb8af821', 'initBook'], ['[data-names]', './tale.js?v=519b8f2c', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=4298522c', 'initBook'], ['[data-names]', './tale.js?v=2466d46d', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=cb8af821' ? import('./book.js?v=cb8af821') : import('./tale.js?v=519b8f2c')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=4298522c' ? import('./book.js?v=4298522c') : import('./tale.js?v=2466d46d')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=37ee7a39').then((x) => x.initVisit(visit));
 const plants = $('[data-plants]');
-if (plants) import('./plants.js?v=85b87416').then((x) => x.initPlants(plants));
+if (plants) import('./plants.js?v=b2136f9a').then((x) => x.initPlants(plants));
 const cut = $('[data-cut]');
 if (cut) {
 const near = new IntersectionObserver(([e]) => {
@@ -455,7 +464,7 @@ const el = $(sel);
 if (el) import('./reel.js?v=61d99f51').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
-if (form) import('./form.js?v=37f686cf').then((m) => m.initForm(form));
+if (form) import('./form.js?v=0fb5438a').then((m) => m.initForm(form));
 const dock = $('[data-dock]');
 if (dock && hero) {
 new IntersectionObserver(([e]) => dock.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero.closest('[data-pin]'));

@@ -74,15 +74,25 @@ matchMedia('(min-width: 1021px)').addEventListener('change', (e) => {
 /* ---- headings: words come into focus one after another ---- */
 if (!reduced) $$('h2, .open h1, .ph h1, .vis-top h1, .quote h1, .lost h1').forEach((h) => {
   if (h.closest('.foot, .lightbox') || h.matches('.vh')) return;
-  const words = h.textContent.trim().split(/\s+/);
-  h.setAttribute('aria-label', words.join(' '));
+  // words, each a run of pieces that keep their italics: "one <em>wall</em>." is two words, the second partly italic
+  const words = [];
+  let word = [];
+  h.childNodes.forEach((c) => {
+    const it = c.nodeName === 'EM';
+    for (const bit of c.textContent.split(/(\s+)/)) {
+      if (!bit) continue;
+      if (/^\s+$/.test(bit)) { if (word.length) words.push(word); word = []; } else word.push([bit, it]);
+    }
+  });
+  if (word.length) words.push(word);
+  h.setAttribute('aria-label', words.map((w) => w.map(([t]) => t).join('')).join(' '));
   h.textContent = '';
   words.forEach((w, i) => {
     const o = document.createElement('span');
     const n = document.createElement('span');
     o.className = 'w';
     o.setAttribute('aria-hidden', 'true');
-    n.textContent = w;
+    w.forEach(([t, it]) => { if (!it) { n.append(t); return; } const e = document.createElement('em'); e.textContent = t; n.append(e); });
     n.style.setProperty('--i', i);
     o.append(n);
     h.append(o, ' ');

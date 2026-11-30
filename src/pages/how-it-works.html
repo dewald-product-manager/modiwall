@@ -5,7 +5,7 @@
 "crumb": "The system"
 } -->
 <section class="ph">
-  <div class="ph__img">{{eager water-base | (min-width:800px) 66vw, 100vw}}</div>
+  <div class="ph__img">{{eager water-base | 200vh}}</div>
   <div class="ph__t">
     <h1>The system</h1>
     <p class="lede">A South African patent since 2016. One panel, one grid, one vessel, and water that looks after itself.</p>
@@ -39,20 +39,21 @@
   </div>
 </section>
 
-<section class="sec band" aria-labelledby="pc-h">
+<section class="sec band ed" aria-labelledby="pc-h">
   <div class="wrap">
-    <div class="head"><h2 id="pc-h">Three pieces</h2><p class="lede">Each was drawn to work only with the others.</p></div>
+    <div class="head head--rule"><h2 id="pc-h">Three pieces</h2><p class="lede">Each was drawn to work only with the others.</p></div>
     <div class="pieces" data-slots>
-      <article>{{img piece-panel | (min-width:800px) 30vw, 100vw}}<h3>The panel</h3><p>Locks to its neighbours and carries the water.</p></article>
-      <article>{{img piece-grid | (min-width:800px) 30vw, 100vw}}<h3>The grid</h3><p>Holds every vessel exactly where it was placed.</p></article>
-      <article>{{img piece-vessel | (min-width:800px) 30vw, 100vw}}<h3>The vessel</h3><p>One for each plant. Its hooks hold it and let it drink.</p></article>
+      <article>{{img piece-panel | (min-width:800px) 30vw, 100vw}}<div class="pieces__cap"><span class="pieces__n">01</span><h3>The panel</h3><p>Locks to its neighbours and carries the water.</p></div></article>
+      <article>{{img piece-grid | (min-width:800px) 30vw, 100vw}}<div class="pieces__cap"><span class="pieces__n">02</span><h3>The grid</h3><p>Holds every vessel exactly where it was placed.</p></div></article>
+      <article>{{img piece-vessel | (min-width:800px) 30vw, 100vw}}<div class="pieces__cap"><span class="pieces__n">03</span><h3>The vessel</h3><p>One for each plant. Its hooks hold it and let it drink.</p></div></article>
     </div>
   </div>
 </section>
 
-<section class="sec" aria-labelledby="spec-h">
+<section class="sec ed" aria-labelledby="spec-h">
   <div class="wrap">
-    <div class="head"><h2 id="spec-h">For the specification</h2><p class="lede">Drawings and data are available to architects on request.</p></div>
+    <p class="kick kick--rule" aria-hidden="true">The system</p>
+    <div class="head"><h2 id="spec-h">For <em>the</em> specification</h2><p class="lede">Drawings and data are available to architects on request.</p></div>
     <div class="spec"><div><b>500</b><span>millimetres square, each panel</span></div><div><b>20</b><span>vessels to a panel</span></div><div><b>80</b><span>plants to a square metre</span></div><div><b>1 ℓ</b><span>of growing medium, almost, in each vessel</span></div></div>
     <div class="rows" data-watchall>
       <div><h3>Module</h3><p>500 × 500 mm panel. Four panels to the square metre, extended in any direction.</p></div>
@@ -66,7 +67,7 @@
 </section>
 
 <section class="sec jr__more" aria-labelledby="jr-h">
-  <div class="wrap"><div class="head"><h2 id="jr-h">From the journal</h2><a class="link" href="/journal.html">All stories</a></div>{{js:stories(['living-wall-architects-brief', 'why-living-walls-fail', 'indoor-living-wall-light'])}}</div>
+  <div class="wrap"><p class="kick kick--rule jr__run"><span aria-hidden="true">The journal</span><a class="link" href="/journal.html">All stories</a></p><div class="head"><h2 id="jr-h">From the <em>journal</em></h2><p class="lede">Notes on light, water, plants and care, for anyone planning a wall.</p></div>{{js:stories(['living-wall-architects-brief', 'why-living-walls-fail', 'indoor-living-wall-light'])}}</div>
 </section>
 
 {{> cta}}

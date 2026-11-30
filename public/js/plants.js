@@ -1,5 +1,5 @@
 
-import { createWall, STYLE_NAMES, loadPlate } from './wall.js?v=ef5bcdf1';
+import { createWall, STYLE_NAMES, loadPlate } from './wall.js?v=cccb5f5f';
 import { page, box, follow, clamp } from './frame.js?v=c5329617';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIGHT = [[1.02, [1.07, 1.0, 0.86], 0], [1.04, [1, 1, 1], 0], [0.28, [1.03, 0.98, 0.94], 0.85]];
@@ -79,12 +79,12 @@ await W.style(v);
 W.draw();
 return;
 }
-for (let i = 0; i < n; i++) setTimeout(() => turn === state.turn && W.plant(i, false), d(i) * 620);
-await Promise.all([ready, new Promise((f) => { setTimeout(f, 1750); })]);
+for (let i = 0; i < n; i++) setTimeout(() => turn === state.turn && W.plant(i, false), d(i) * 900 + (Math.sin(i * 7.31) + 1) * 90);
+await Promise.all([ready, new Promise((f) => { setTimeout(f, 2300); })]);
 if (turn !== state.turn) return;
 await W.style(v);
 if (turn !== state.turn) return;
-for (let i = 0; i < n; i++) W.plant(i, true, d(i) * 1.15);
+for (let i = 0; i < n; i++) W.plant(i, true, d(i) * 1.4 + (Math.sin(i * 12.9) + 1) * 0.09);
 };
 const cur = LIGHT[1].flat().map((x) => ({ x, v: 0 }));
 const lx = { x: innerWidth * 0.62, v: 0 };

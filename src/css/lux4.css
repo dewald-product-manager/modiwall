@@ -17,8 +17,8 @@ h2 { line-height: 1.02; }
 }
 @media (min-width: 1021px) {
   .top.is-stuck .lg-name, .top.is-stuck .top__logo:hover .lg-name { opacity: 0; }
-  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(31%); }
-  .top:not(.is-stuck) .top__logo::before, .top:not(.is-stuck) .top__logo::after { left: 16.5%; }
+  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(33.1%); }
+  .top:not(.is-stuck) .top__logo::before, .top:not(.is-stuck) .top__logo::after { left: 16.9%; }
 }
 /* ---- footer: the name under the mark ---- */
 .foot__mark { margin-bottom: 1.1rem; }
@@ -321,8 +321,8 @@ body:has(main > :is(.visit, .pl)) { background: #071611; }
 @media (max-width: 800px) { .prov__g { grid-template-columns: 1fr; } .prov__n { display: flex; gap: 1.4rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); } .prov__n button { white-space: nowrap; border-top: 0; border-bottom: 1px solid transparent; background-position: 0 100%; } .prov__n [aria-pressed=true] { padding-left: 0; } .prov__p ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 :root:not(.js) .prov__p { grid-area: auto; opacity: 1; visibility: visible; transform: none; margin-bottom: 2rem; }
 
-/* ---- the tank: brushed steel, always as wide as the wall */
-.vis__trough, .el__tank { background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0, rgba(255, 255, 255, 0) 7%, rgba(255, 255, 255, .16) 34%, rgba(0, 0, 0, .1) 62%, rgba(0, 0, 0, .46) 100%), repeating-linear-gradient(180deg, rgba(255, 255, 255, .045) 0 1px, rgba(0, 0, 0, .05) 1px 2px, transparent 2px 3px), linear-gradient(90deg, #6f7775, #a9b0ad 22%, #878e8c 48%, #b3bab7 74%, #6a7270); box-shadow: 0 26px 34px -10px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .55); }
+/* ---- the tank: charcoal powder-coated steel, as on the walls themselves (grey, never black), always as wide as the wall */
+.vis__trough, .el__tank { background: linear-gradient(180deg, rgba(255, 255, 255, .26) 0, rgba(255, 255, 255, .05) 4%, rgba(255, 255, 255, .07) 30%, rgba(0, 0, 0, .06) 64%, rgba(0, 0, 0, .3) 100%), linear-gradient(90deg, #393d42, #4a4f55 24%, #43474d 52%, #4d5258 78%, #383c41); box-shadow: 0 26px 34px -10px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 -1px 0 rgba(0, 0, 0, .3); }
 .el__tank { position: absolute; left: 0; top: 0; }
 @media (max-width: 800px) { .vis__tools { top: auto; bottom: .8rem; } }
 .js .com:not(.is-steps) .com__step:not(:first-child), .js .com:not(.is-steps) [data-back], .js .com:not(.is-steps) [type=submit] { display: none; } .com__main { align-content: start; } @media (min-width: 1001px) { .com__main { padding-top: calc(var(--top) + clamp(1rem, 6vh, 4rem)); } }

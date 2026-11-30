@@ -314,5 +314,37 @@
  "year-2025-02": {
   "src": "year-2025-02.avif",
   "alt": "The Hollard wall in February 2025"
+ },
+ "journey-seed": {
+  "src": "journey-seed.avif",
+  "alt": "Water falling from a hand on to young plants, from the first shoot to the fifth"
+ },
+ "imagine-loft": {
+  "src": "imagine-loft.avif",
+  "alt": "Illustration: an industrial loft with a Modiwall in the Velvet planting between steel columns"
+ },
+ "imagine-kitchen": {
+  "src": "imagine-kitchen.avif",
+  "alt": "Illustration: a pale, minimal kitchen with a Modiwall in the Gold leaf planting on its charcoal tank"
+ },
+ "imagine-brick": {
+  "src": "imagine-brick.avif",
+  "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting behind the sofa"
+ },
+ "imagine-sunlit": {
+  "src": "imagine-sunlit.avif",
+  "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting"
+ },
+ "imagine-office": {
+  "src": "imagine-office.avif",
+  "alt": "Illustration: a workplace lounge with a Modiwall in the Canopy planting"
+ },
+ "imagine-bath": {
+  "src": "imagine-bath.avif",
+  "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath"
+ },
+ "imagine-spa": {
+  "src": "imagine-spa.avif",
+  "alt": "Illustration: a patterned-tile bathroom with a tall Modiwall in the Velvet planting"
  }
 }

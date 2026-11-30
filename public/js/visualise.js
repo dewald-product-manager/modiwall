@@ -1,5 +1,5 @@
 
-import { frameWall } from './wall.js?v=ef5bcdf1';
+import { frameWall } from './wall.js?v=cccb5f5f';
 import { picture } from './gl.js?v=da570bfd';
 const STEP = 0.5; // metres per panel
 function quadMatrix(w, h, [a, b, c, d]) { // a top left, b top right, c bottom right, d bottom left
@@ -116,7 +116,7 @@ if (!state.source && bg) { // to scale, standing on its reservoir
 const X = (x) => (x - seen.x) / seen.w;
 const Y = (y) => 1 - (y - seen.y) / seen.h;
 const hw = (state.cols * STEP) / 2;
-const foot = place === 'in' ? 0.66 : 0.42;
+const foot = place === 'in' ? 0.7 : 0.46;
 state.pts = [{ x: X(-hw), y: Y(foot + state.rows * STEP) }, { x: X(hw), y: Y(foot + state.rows * STEP) }, { x: X(hw), y: Y(foot) }, { x: X(-hw), y: Y(foot) }];
 return;
 }
@@ -138,7 +138,7 @@ c.style.width = `${state.cols * m + pad * 2}px`;
 c.style.height = `${state.rows * m + pad * 2}px`;
 c.style.left = c.style.top = `${-pad}px`;
 const trough = root.querySelector('[data-vis-trough]');
-Object.assign(trough.style, { top: `${state.rows * m - 2}px`, left: `${-m * 0.03}px`, width: `${state.cols * m + m * 0.06}px`, height: `${Math.round(m * 0.36)}px` });
+Object.assign(trough.style, { top: `${state.rows * m - 2}px`, left: `${-m * 0.03}px`, width: `${state.cols * m + m * 0.06}px`, height: `${Math.round(m * 0.44)}px` });
 evening();
 frame.set({ cols: state.cols, rows: state.rows, m, pad, style: state.style });
 const area = state.cols * state.rows * STEP * STEP;
