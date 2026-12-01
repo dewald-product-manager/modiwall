@@ -101,9 +101,6 @@
 .faq a { font-weight: 600; }
 
 .cta { background: var(--night); color: var(--white); position: relative; padding-bottom: calc(var(--sec) + clamp(6rem, 11vw, 10rem)); }
-.strip { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(11rem, 20vw, 18rem); pointer-events: none; overflow: hidden; }
-.strip__stage { position: absolute; left: 0; right: 0; bottom: 0; height: 48%; }
-.strip__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cta .wrap { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
 .cta h2 { font-size: clamp(2.8rem, 7.4vw, 7.2rem); line-height: .98; }
 .cta__side { display: grid; gap: 1.5rem; justify-items: start; }

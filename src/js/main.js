@@ -184,16 +184,6 @@ if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches
   peek.addEventListener('pointerleave', () => card.classList.remove('on'));
 }
 
-/* ---- living strips along page closings, built only when near ---- */
-$$('[data-strip]').forEach((strip) => {
-  const near = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    near.disconnect();
-    quiet(strip, 0.7).then(() => import('./wall.js')).then((m) => m.stripWall(strip)).catch(() => strip.remove());
-  }, { rootMargin: '200% 0px' });
-  near.observe(strip);
-});
-
 /* ---- after dark: one lamp ---- */
 const night = $('[data-night]');
 if (night) {

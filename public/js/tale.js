@@ -1,5 +1,5 @@
 
-import { createWall } from './wall.js?v=ef2bd9a4';
+import { createWall } from './wall.js?v=fcae25df';
 import { page, scene, box, follow, clamp, smooth } from './frame.js?v=c5329617';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hash = (n) => {

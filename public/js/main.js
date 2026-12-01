@@ -92,12 +92,12 @@ if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('
 }));
 const hero = $('[data-hero]');
 if (hero) {
-const start = () => import('./wall.js?v=ef2bd9a4').then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
+const start = () => import('./wall.js?v=fcae25df').then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
 if (document.readyState === 'complete') start();
 else requestAnimationFrame(() => setTimeout(start, 0));
 }
 const vis = $('[data-vis]');
-if (vis) import('./visualise.js?v=e6408ef6').then((m) => m.initVisualiser(vis));
+if (vis) import('./visualise.js?v=ef2944b4').then((m) => m.initVisualiser(vis));
 const system = $('[data-system]');
 if (system) {
 const near = new IntersectionObserver(([e]) => {
@@ -157,14 +157,6 @@ raf = requestAnimationFrame(run);
 }, { passive: true });
 peek.addEventListener('pointerleave', () => card.classList.remove('on'));
 }
-$$('[data-strip]').forEach((strip) => {
-const near = new IntersectionObserver(([e]) => {
-if (!e.isIntersecting) return;
-near.disconnect();
-quiet(strip, 0.7).then(() => import('./wall.js?v=ef2bd9a4')).then((m) => m.stripWall(strip)).catch(() => strip.remove());
-}, { rootMargin: '200% 0px' });
-near.observe(strip);
-});
 const night = $('[data-night]');
 if (night) {
 const near = new IntersectionObserver(([e]) => {
@@ -385,16 +377,16 @@ const d = e.changedTouches[0].clientX - sx;
 if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
 }, { passive: true });
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=eef51a11', 'initBook'], ['[data-names]', './tale.js?v=3c21add0', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=eef51a11', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=eef51a11' ? import('./book.js?v=eef51a11') : import('./tale.js?v=3c21add0')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=eef51a11' ? import('./book.js?v=eef51a11') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=37ee7a39').then((x) => x.initVisit(visit));
 const plants = $('[data-plants]');
-if (plants) import('./plants.js?v=5436feca').then((x) => x.initPlants(plants));
+if (plants) import('./plants.js?v=65668109').then((x) => x.initPlants(plants));
 const cut = $('[data-cut]');
 if (cut) {
 const near = new IntersectionObserver(([e]) => {

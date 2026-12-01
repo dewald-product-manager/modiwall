@@ -82,9 +82,6 @@
 .switch[aria-pressed=true] i { background: rgba(255, 214, 150, .12); box-shadow: inset 0 0 0 1px rgba(255, 224, 176, .9); } .switch[aria-pressed=true] i::after { transform: translateX(1.7rem); background: #ffe3b4; box-shadow: 0 0 30px 4px rgba(255, 206, 130, .55); }
 @media (max-width: 800px) { .night { align-items: end; } .night::after { background: linear-gradient(0deg, rgba(4, 9, 12, .95) 26%, rgba(4, 9, 12, .5) 48%, transparent 68%); } .night__t { padding-bottom: 7.5rem; gap: 1.2rem; } .night__t h2 { font-size: clamp(3rem, 14vw, 4.8rem); } }
 
-/* ---- the strip ---- */
-.strip { height: clamp(13rem, 23vw, 22rem); }
-.strip__stage { height: 56%; }
 .cta { padding-bottom: calc(var(--sec) + clamp(9rem, 16vw, 15rem)); }
 
 /* ---- the commission: a room at full height, and the questions beside it ---- */
@@ -199,7 +196,7 @@ body:has(main > .com) .top { background: #fbfaf7; }
 .dusk .cards__p::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(3, 9, 6, .1), rgba(3, 9, 6, .42)); opacity: 1; transition: opacity .9s; }
 .dusk .cards a:is(:hover, :focus-visible) .cards__p::after { opacity: 0; }
 body:has(main > .hall) { background: #030906; }
-body:has(main > .hall) .top.is-stuck { background: rgba(3, 9, 6, .94); box-shadow: 0 1px 0 rgba(255, 255, 255, .08); color: #fff; --lg-m: #fff; }
+body:has(main > .hall) .top.is-stuck { background: rgba(255, 255, 255, .96); box-shadow: 0 1px 0 rgba(15, 42, 32, .08); color: var(--forest); --lg-m: var(--forest); }
 
 /* ---- client names never move or double: light is all that changes ---- */
 .lit .logos li:hover img { transform: none; opacity: .36; } .lit .lit__on li:hover img { opacity: 1 !important; transform: none; }
@@ -258,7 +255,7 @@ body:has(main > .hall) .top.is-stuck { background: rgba(3, 9, 6, .94); box-shado
 :is(.tale.is-flat, :root:not(.js) .tale) :is(.tale__c, .tale__m, .tale__in, .tale__vig) { display: none; } :is(.tale.is-flat, :root:not(.js) .tale) .tale__t { position: static; width: auto; max-width: 44rem; gap: 4rem; } :is(.tale.is-flat, :root:not(.js) .tale) .tale__t > div { grid-area: auto; visibility: visible !important; opacity: 1 !important; }
 @media (max-width: 800px) { .tale__vig { background: linear-gradient(0deg, rgba(3, 9, 6, .95) 18%, rgba(3, 9, 6, .6) 46%, transparent 66%), linear-gradient(180deg, rgba(3, 9, 6, .6), transparent 16%); } .tale__t { width: auto; right: var(--gut); align-items: end; padding-bottom: 8rem; } .tale__t :is(h1, h2) { font-size: clamp(2.5rem, 11vw, 3.8rem); } .tale__t > div { gap: .9rem; } .tale__m { display: none; } }
 body:has(main > :is(.book, .names, .tale)) { background: #030906; }
-body:has(main > :is(.book, .names, .tale)) .top:not(.is-stuck) { color: #fff; --lg-m: #fff; } body:has(main > :is(.book, .names, .tale)) .top.is-stuck { background: rgba(3, 9, 6, .94); box-shadow: 0 1px 0 rgba(255, 255, 255, .08); color: #fff; --lg-m: #fff; }
+body:has(main > :is(.book, .names, .tale)) .top:not(.is-stuck) { color: #fff; --lg-m: #fff; } body:has(main > :is(.book, .names, .tale)) .top.is-stuck { background: rgba(255, 255, 255, .96); box-shadow: 0 1px 0 rgba(15, 42, 32, .08); color: var(--forest); --lg-m: var(--forest); }
 
 @media (min-width: 801px) { .night__t h2 { font-size: clamp(2.8rem, 5.2vw, 6.2rem); } .night__t .lede { max-width: 17.5em; } .night::after { background: linear-gradient(90deg, rgba(3, 7, 9, .8), rgba(3, 7, 9, .58) 22%, transparent 37%); } }
 

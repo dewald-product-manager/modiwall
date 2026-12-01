@@ -893,32 +893,6 @@ return grow(dt) < 0.995; // behind the dark there is nothing to draw
 });
 hero.classList.add('wall-ready');
 }
-export async function stripWall(host) {
-const stage = host.querySelector('[data-stage]');
-const W = await createWall(host.querySelector('[data-wall]'), { anchor: [0.9, 0.5] });
-const layout = () => {
-const hr = host.getBoundingClientRect();
-const sh = stage.getBoundingClientRect().height;
-const rows = Math.max(2, Math.round(sh / (hr.width < 700 ? 62 : 84)));
-const m = sh / rows;
-const cols = Math.min(Math.floor(MAX_CELLS / (rows + 1)), Math.ceil(hr.width / m) + 1);
-if (W.place({ w: hr.width, h: hr.height, cols, rows: rows + 1, m, ox: (hr.width - cols * m) / 2, oy: hr.height - sh })) {
-for (let i = 0; i < cols * (rows + 1); i++) W.plant(i, true, Math.abs((i % cols) - cols / 2) * 0.07 + (rows - Math.floor(i / cols)) * 0.16 + (Math.sin(i * 12.9898) + 1) * 0.12);
-}
-};
-pointer(W, host.parentElement, host);
-W.L.w = host.clientWidth;
-W.L.h = host.clientHeight;
-W.draw();
-const seen = new IntersectionObserver(([e]) => {
-if (!e.isIntersecting) return;
-seen.disconnect();
-layout();
-new ResizeObserver(layout).observe(host);
-W.run(host);
-}, { rootMargin: '0px 0px -6% 0px' });
-seen.observe(host);
-}
 export async function frameWall(canvas, watch) {
 const W = await createWall(canvas, { shadow: true });
 let shown = 0;

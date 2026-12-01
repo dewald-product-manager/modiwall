@@ -95,7 +95,6 @@ body:has(main > .ph) .top:not(.is-stuck), body:has(main > .hall) .top:not(.is-st
 .ph__t h1 { font-size: clamp(3.6rem, 10.8vw, 11.6rem); line-height: .92; max-width: 5.4em; margin-left: -.03em; text-wrap: balance; }
 .ph__t .lede { max-width: 30em; color: #dbe7e0; }
 .ph .open__acts { margin-top: .6rem; }
-.ph__strip { height: clamp(9rem, 17vw, 15rem); z-index: 1; }
 @media (max-width: 800px) { .ph__img { inset: 0; } .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .94) 12%, rgba(6, 37, 28, .5) 55%, rgba(4, 27, 20, .7)); } .ph__t { align-self: end; padding-bottom: 9.5rem; gap: 1.4rem; } .ph__t h1 { font-size: clamp(3.6rem, 17.5vw, 6rem); } }
 @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
   .ph__t { animation: rise-away linear both; animation-timeline: scroll(); animation-range: 0 80vh; }
