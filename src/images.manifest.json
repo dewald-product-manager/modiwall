@@ -1107,7 +1107,7 @@
   "avg": "#677168"
  },
  "imagine-kitchen": {
-  "alt": "Illustration: a pale, minimal kitchen whose side wall is a Modiwall in the Gold leaf planting, floor to ceiling on its charcoal tank",
+  "alt": "Illustration: a pale, minimal kitchen whose side wall is a Modiwall in the Gold leaf planting, floor to ceiling on a tank in the cabinets' grey",
   "w": 2880,
   "h": 1922,
   "widths": [
@@ -1118,7 +1118,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#8d9595"
+  "avg": "#909797"
  },
  "imagine-brick": {
   "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting framing the sofa, from the floor to the ceiling",
