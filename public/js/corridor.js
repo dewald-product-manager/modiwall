@@ -88,15 +88,20 @@ col += (vec3(.05, .048, .044) + near * .3) * rim * float(uKind == 5) * .7; col *
 col *= 1. + .5 * pow(1. - abs(v.x), 4.);
 } else if (uKind == 7) {
 vec2 q = vUv;
-float frame = clamp(step(q.x, .035) + step(.965, q.x) + step(q.y, .022), 0., 1.);
-float brush = hash(vec2(floor(vP.y * 700.), 5.)) * .16 + .92;
-float lift = smoothstep(1., 0., q.y) * .4 + .8;
-vec3 bronze = vec3(.085, .062, .040) * brush * lift;
-col = mix(bronze, vec3(.16, .17, .16), frame);
-float pull = smoothstep(.016, .004, abs(q.x - .13)) * step(.40, q.y) * step(q.y, .62);
-col += vec3(.34, .26, .16) * pull;
-col += vec3(.75, .9, .55) * .5 * smoothstep(.975, 1., q.y);
-col += vec3(.75, .9, .55) * .05 * smoothstep(.04, 0., abs(q.x - .965)) * (1. - frame);
+float frame = clamp(step(q.x, .03) + step(.97, q.x) + step(q.y, .018), 0., 1.);
+float gap = max(max(smoothstep(.006, .0, abs(q.x - .03)), smoothstep(.006, .0, abs(q.x - .97))), smoothstep(.004, .0, abs(q.y - .018)));
+float brush = hash(vec2(floor(vP.z * 1600.), 5.)) * .10 + soft(vec2(vP.z * 60., vP.y * 1.5)) * .10 + .88;
+float low = smoothstep(.55, 1., q.y);                                   // lit from beneath, by the line under it
+vec3 bronze = vec3(.070, .052, .034) * brush * (.78 + .5 * low);
+float slide = exp(-pow(q.x - (.55 + (uCam.z - vP.z) * .18), 2.) * 26.) * (.6 + .4 * (1. - q.y));
+bronze += vec3(.11, .085, .055) * slide * brush;                        // the hall's light, sliding over the metal
+col = mix(bronze, vec3(.05, .052, .055) * (1. + .3 * low), frame) * (1. - gap * .75);
+float bar = smoothstep(.012, .004, abs(q.x - .15)) * smoothstep(.36, .38, q.y) * smoothstep(.66, .64, q.y);
+float edge = smoothstep(.007, .0, abs(q.x - .144)) * bar;
+col = mix(col, vec3(.20, .15, .095) * (.8 + .4 * low), bar) + vec3(.30, .24, .15) * edge;
+col *= 1. - .35 * smoothstep(.3, .0, abs(q.x - .165)) * smoothstep(.34, .40, q.y) * smoothstep(.70, .64, q.y) * (1. - bar);   // its shadow
+col += vec3(.75, .9, .55) * .65 * smoothstep(.982, 1., q.y);
+col += vec3(.75, .9, .55) * .04 * smoothstep(.035, 0., abs(q.x - .97)) * (1. - frame);
 } else if (uKind == 4) {
 vec3 v = normalize(vP - uCam);
 float face = abs(vUv.x - .5);
@@ -169,7 +174,8 @@ void main(){
 float x = abs(vU.x * 2. - 1.), y = vU.y, a; vec3 c = vec3(1., .86, .64);
 if (vU.z < .5) { a = pow(1. - x, 1.8) * smoothstep(.0, .42, y) * smoothstep(1., .35, y) * .085; }
 else if (vU.z < 1.5) { a = smoothstep(1., .55, x) * pow(1. - y, 2.2) * .13; c = vec3(1., .93, .74); }
-else { a = pow(1. - x, 2.6) * .10; c = vec3(1., .92, .78); }
+else if (vU.z < 2.5) { a = pow(1. - x, 2.6) * .10; c = vec3(1., .92, .78); }
+else { a = smoothstep(1., .25, x) * pow(1. - y, 2.6) * .30; c = vec3(.78, .92, .62); }   // the light from under the way out, along the floor
 float n = soft(vec2(vP.z * 1.3 + uT * .06, vP.y * 2. - uT * .16)) * .6 + soft(vec2(vP.z * 4. - uT * .1, vP.y * 5. + uT * .07)) * .4;
 a *= .55 + .9 * n;                                                     // air is never still
 float d = distance(vP, uCam); a *= smoothstep(.35, 1.5, d) * (1. - fogOf(vP));
@@ -302,11 +308,12 @@ at('teU', [xl, T, z1], [xr, T, z1], [xl, T, zf], [xr, T, zf]);
 at('teL', [xl, T, z1], [xl, T, zf], [xl, FLOOR, z1], [xl, FLOOR, zf]);
 at('teR', [xr, T, zf], [xr, T, z1], [xr, FLOOR, zf], [xr, FLOOR, z1]);
 const dx = HALF - 0.012;
-quad('door', [dx, FLOOR + 2.18, z1 + 1.22], [dx, FLOOR + 2.18, z1 + 0.22], [dx, FLOOR, z1 + 1.22], [dx, FLOOR, z1 + 0.22]);
-quads.doorAt = [dx, FLOOR + 1.1, z1 + 0.72];
-quads.soonAt = [dx, FLOOR + 2.55, z1 + 0.72];
-const fz0 = z1 + 0.22;
-const fz1 = z1 + 1.22;
+quad('door', [dx, FLOOR + 2.18, z1 + 1.46], [dx, FLOOR + 2.18, z1 + 0.5], [dx, FLOOR, z1 + 1.46], [dx, FLOOR, z1 + 0.5]);
+quads.doorAt = [dx, FLOOR + 0.78, z1 + 0.98];
+quads.endZ = z1;
+quads.soonAt = [dx, FLOOR + 2.5, z1 + 0.98];
+const fz0 = z1 + 0.5;
+const fz1 = z1 + 1.46;
 const fy = FLOOR + 2.18;
 const fw = 0.075;
 const xf = HALF - 0.055;
@@ -332,8 +339,9 @@ for (let n = -1; n <= list.length; n++) {
 const z = -n * GAP;
 const side = n % 2 ? -1 : 1;
 const x = side * (HALF - LEAF);
+const zb = n === list.length && side > 0 ? Math.max(z - 1.72, z1 + 1.62) : z - 1.72;
 const name = `g${n}`;
-quad(name, [x, ROOF, z + 1.72], [x, ROOF, z - 1.72], [x, FLOOR, z + 1.72], [x, FLOOR, z - 1.72]);
+quad(name, [x, ROOF, z + 1.72], [x, ROOF, zb], [x, FLOOR, z + 1.72], [x, FLOOR, zb]);
 quads.bays.push([quads[name], side, n]);
 const tf = side * (HALF - LEAF - 0.075);
 const tb = side * (HALF + 0.02);
@@ -343,13 +351,13 @@ const at = (nm, kind, ...q) => {
 quad(nm, ...q);
 quads.tanks.push([quads[nm], kind, side, n]);
 };
-at(`t${n}f`, 5, [tf, T, z + 1.72], [tf, T, z - 1.72], [tf, FLOOR, z + 1.72], [tf, FLOOR, z - 1.72]);
-at(`t${n}u`, 5, [tb, T, z + 1.72], [tb, T, z - 1.72], [tf, T, z + 1.72], [tf, T, z - 1.72]);
+at(`t${n}f`, 5, [tf, T, z + 1.72], [tf, T, zb], [tf, FLOOR, z + 1.72], [tf, FLOOR, zb]);
+at(`t${n}u`, 5, [tb, T, z + 1.72], [tb, T, zb], [tf, T, z + 1.72], [tf, T, zb]);
 at(`t${n}a`, 5, [tf, T, z + 1.72], [tb, T, z + 1.72], [tf, FLOOR, z + 1.72], [tb, FLOOR, z + 1.72]);
-at(`t${n}b`, 5, [tf, T, z - 1.72], [tb, T, z - 1.72], [tf, FLOOR, z - 1.72], [tb, FLOOR, z - 1.72]);
+at(`t${n}b`, 5, [tf, T, zb], [tb, T, zb], [tf, FLOOR, zb], [tb, FLOOR, zb]);
 const hf = side * (HALF - LEAF - 0.03);
-at(`t${n}h`, 6, [hf, ROOF, z + 1.72], [hf, ROOF, z - 1.72], [hf, K, z + 1.72], [hf, K, z - 1.72]);
-at(`t${n}k`, 6, [hf, K, z + 1.72], [hf, K, z - 1.72], [tb, K, z + 1.72], [tb, K, z - 1.72]);
+at(`t${n}h`, 6, [hf, ROOF, z + 1.72], [hf, ROOF, zb], [hf, K, z + 1.72], [hf, K, zb]);
+at(`t${n}k`, 6, [hf, K, z + 1.72], [hf, K, zb], [tb, K, z + 1.72], [tb, K, zb]);
 const zp = z - GAP / 2;
 const box = (nm, a, b, c, d) => {
 quad(nm, a, b, c, d);
@@ -400,6 +408,7 @@ sheet(0, [x0 - 0.04, ROOF, z + dz], [x0 + 0.04, ROOF, z + dz], [x1 - 0.4 * sd, 0
 for (const off of [0.26, 0.4]) sheet(1, [-sd * (HALF - off), ROOF + 0.06, z - 1.6], [-sd * (HALF - off), ROOF + 0.06, z + 1.6], [-sd * (HALF - off - 0.1), -0.4, z - 1.6], [-sd * (HALF - off - 0.1), -0.4, z + 1.6]);
 }
 sheet(2, [-0.5, ROOF - 0.004, z0], [0.5, ROOF - 0.004, z0], [-0.5, ROOF - 0.004, z1], [0.5, ROOF - 0.004, z1]);
+if (list.length) sheet(3, [HALF - 0.02, FLOOR + 0.004, z1 + 1.46], [HALF - 0.02, FLOOR + 0.004, z1 + 0.5], [HALF - 0.9, FLOOR + 0.004, z1 + 1.46], [HALF - 0.9, FLOOR + 0.004, z1 + 0.5]);
 gl.bindBuffer(gl.ARRAY_BUFFER, glowB);
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g), gl.STATIC_DRAW);
 glowN = g.length / 6;
@@ -420,6 +429,7 @@ let vp;
 const cam = { x: 0, y: 0, z: 2, yaw: 0, pitch: 0 };
 const mouse = { x: 0, y: 0, tx: 0, ty: 0, sx: { x: 0, v: 0 }, sy: { x: 0, v: 0 } };
 let hover = -1;
+let doorK = 0; // how far through the doorway: until it is crossed, the photos beyond cannot be reached
 const size = sized(stage, 2);
 const set = {}; // what the page has been told, so it is only told of changes
 function draw(t, walk, dt = 16) {
@@ -439,8 +449,8 @@ const tall = asp < 0.8;
 const stop = Math.min(list.length - 1, Math.max(0, walk));
 const i = Math.floor(walk);
 const f = walk - i;
-const e = smooth(f);
-const s = i + e * 0.82 + f * 0.18;
+const e = f * f * f * (f * (f * 6 - 15) + 10); // smootherstep: a longer, softer hold at each wall
+const s = i + e * 0.86 + f * 0.14;
 const back = tall ? 2.5 : 2.35; // how far before a wall we pause
 cam.z = -s * GAP + back + Math.max(0, walk - (list.length - 1)) * 0.4;
 let yaw = 0;
@@ -449,12 +459,20 @@ const side = k % 2 ? 1 : -1;
 yaw += side * Math.exp(-((s - k - 0.06) ** 2) * 5.2) * (tall ? 0.72 : 0.36);
 }
 const endK = Math.min(1, Math.max(0, walk - (list.length - 1.05)));
-yaw *= 1 - endK;
-cam.x = Math.sin(s * 1.3) * 0.05 - yaw * (tall ? 1.15 : 0.5);
-cam.y = 0.12 + Math.sin(s * Math.PI * 2) * 0.012;
-cam.yaw = yaw + mouse.x * 0.1;
-cam.pitch = mouse.y * 0.05;
-vp = mul(persp(tall ? 1.18 : 0.98, asp), viewM(cam.x, cam.y, cam.z, cam.yaw, cam.pitch));
+const inK = smooth(clamp((doorK - 0.3) / 0.7));
+yaw *= (1 - endK) * inK;
+cam.x = (Math.sin(s * 1.3) * 0.05) * inK - yaw * (tall ? 1.15 : 0.5);
+cam.y = 0.12 + Math.sin(s * Math.PI * 2) * 0.008 * inK;
+cam.yaw = yaw + mouse.x * 0.1 * inK;
+cam.pitch = mouse.y * 0.05 * inK;
+const fov = (tall ? 1.18 : 0.98) + (1 - inK) * (tall ? 0.06 : 0.09);
+if (quads.endZ !== undefined && endK > 0) {
+const ek = smooth(endK);
+cam.z += (quads.endZ + (tall ? 4.6 : 4.1) - cam.z) * ek;
+cam.x += ((tall ? -0.45 : -0.5) - cam.x) * ek;
+cam.yaw += (tall ? 0.42 : 0.24) * ek;
+}
+vp = mul(persp(fov, asp), viewM(cam.x, cam.y, cam.z, cam.yaw, cam.pitch));
 gl.viewport(0, 0, cw, ch);
 gl.clearColor(0.01, 0.02, 0.016, 1);
 gl.enable(gl.DEPTH_TEST);
@@ -620,12 +638,12 @@ stage.addEventListener('pointermove', (e) => {
 if (e.pointerType !== 'mouse') return;
 mouse.tx = e.clientX / page.w - 0.5;
 mouse.ty = e.clientY / page.h - 0.5;
-hover = e.target.closest('button, a') || !vp ? -1 : hit(e);
+hover = e.target.closest('button, a') || !vp || doorK < 0.9 ? -1 : hit(e);
 if (hover >= 0) stage.dataset.cursor = 'View';
 else delete stage.dataset.cursor;
 }, { passive: true });
 stage.addEventListener('click', (e) => {
-if (e.target.closest('button, a') || !vp) return;
+if (e.target.closest('button, a') || !vp || doorK < 0.9) return;
 const n = hit(e);
 if (n >= 0) open(list[n].a);
 });
@@ -646,6 +664,8 @@ if (lost) return;
 mouse.x = follow(mouse.sx, mouse.tx, dt, 300);
 mouse.y = follow(mouse.sy, mouse.ty, dt, 300);
 const d = follow(dz, clamp(-top / doorway()), dt, 160);
+doorK = d;
+if (d < 0.9 && hover >= 0) { hover = -1; delete stage.dataset.cursor; }
 const d3 = d.toFixed(3);
 if (d3 !== doorSet) {
 doorSet = d3;

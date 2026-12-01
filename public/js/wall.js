@@ -116,7 +116,7 @@ float at(vec2 uv){ ivec2 n = textureSize(uId, 0); ivec2 p = ivec2(floor(uv * vec
 float cover(){ vec2 n = vec2(textureSize(uId, 0)), a = dFdx(vUv), b = dFdy(vUv); a *= max(1., .95 / max(length(a * n), .01)); b *= max(1., .95 / max(length(b * n), .01)); return at(vUv + a * .125 + b * .375) + at(vUv - a * .125 - b * .375) + at(vUv + a * .375 - b * .125) + at(vUv - a * .375 + b * .125); }
 void main(){
 float al = cover();
-if (uMask > .5) { if (al < .01) discard; o = vec4(min(1., al)); return; }
+if (uMask > .5) { if (al < .01) discard; o = vec4(min(1., al) * mix(1., .5, smoothstep(12., 150., vH))); return; }   // a leaf far off the wall lets more sky under it
 al = min(1., al * 1.5) * vA;
 if (al < .06) discard;
 vec3 col = texture(uTex, vUv, -.5).rgb;
@@ -197,11 +197,14 @@ vec2 wp = uCentre + (px - uCentre) / uZoom;
 vec2 q = (wp - uOrigin) / uCell;
 vec2 f = smoothstep(vec2(-.02), vec2(.16), q) * smoothstep(vec2(-.02), vec2(.16), uGrid - q);
 float g = texture(uCells, q / uGrid).r * f.x * f.y;
-float sh = uShadowOn > .5 ? texture(uShadow, vQ).r : 0.;
+vec2 s0 = uShadowOn > .5 ? textureLod(uShadow, vQ, 0.).rg : vec2(0.), s2 = uShadowOn > .5 ? textureLod(uShadow, vQ, 2.2).rg : vec2(0.);
+float sh = uShadowOn > .5 ? clamp(s0.r * .62 + s2.r * .5, 0., 1.) * .8 + max(s0.g * .32, s2.g * .3) * (1. - s0.r * .5) : 0.;
+sh = clamp(sh + (hash(gl_FragCoord.xy) - .5) / 160., 0., 1.);
 float rag = noise(wp / uM * 11.) * .6 + noise(wp / uM * 27.) * .4;
 vec3 c = mix(vec3(.010, .020, .012), vec3(.028, .052, .026), rag) * uAmb;
 float a = smoothstep(.7, .8, g - rag * .2);
-o = vec4(c * uTint * a, a) + vec4(0., 0., 0., sh * .46 * uAmb) * (1. - a);
+float sa = sh * .42 * uAmb * (1. - a);
+o = vec4(c * uTint * a, a) + vec4(vec3(.030, .052, .040) * sa, sa);
 }`;
 const SOLID_VS = `#version 300 es
 layout(location=0) in vec2 aQ; void main(){ gl_Position = vec4(aQ * 2. - 1., .998, 1.); }`;
@@ -209,7 +212,7 @@ const SOLID_FS = `#version 300 es
 precision lowp float; out vec4 o; void main(){ o = vec4(1.); }`;
 const BLUR_FS = `#version 300 es
 precision mediump float; uniform sampler2D uTex; uniform vec2 uStep; in vec2 vQ; out vec4 o;
-void main(){ float s = texture(uTex, vQ).r * .2; for (int i = 1; i < 6; i++) { float w = exp(-float(i*i) / 11.) * .2; s += (texture(uTex, vQ + uStep * float(i)).r + texture(uTex, vQ - uStep * float(i)).r) * w; } o = vec4(min(s * .72, 1.)); }`;
+void main(){ vec2 s = texture(uTex, vQ).rg * .2; for (int i = 1; i < 6; i++) { float w = exp(-float(i*i) / 11.) * .2; s += (texture(uTex, vQ + uStep * float(i)).rg + texture(uTex, vQ - uStep * float(i)).rg) * w; } o = vec4(min(s * .72, vec2(1.)), 0., 1.); }`;
 const url = (f) => new URL(`../img/wall/${f}`, import.meta.url).href;
 const plates = {};
 let plants;
@@ -496,7 +499,7 @@ if (u.uMask) gl.uniform1f(u.uMask, mask);
 if (u.uDbg) gl.uniform1f(u.uDbg, globalThis.wallDbg || 0); // DEBUG
 gl.uniform1f(u.uN, S0.n + 1);
 gl.uniform1i(u.uRips, ripples);
-gl.uniform2f(u.uShade, mask * 0.62, mask * 0.78);
+gl.uniform2f(u.uShade, mask === 1 ? 0.62 : 0, mask === 1 ? 0.78 : 0); // the sun's shade is thrown; the sky's is not
 gl.bindVertexArray(S0.vao);
 if (coarse) gl.drawElementsInstanced(gl.TRIANGLES, gridI.length - FINE, gl.UNSIGNED_SHORT, FINE * 2, S0.n);
 else gl.drawElementsInstanced(gl.TRIANGLES, FINE, gl.UNSIGNED_SHORT, 0, S0.n);
@@ -541,7 +544,9 @@ shH = sh;
 for (const x of shade) {
 bind(6, x.t);
 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, x === shade[0] ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);   // the first is read wide as well as close
+if (x === shade[0]) gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
 gl.bindFramebuffer(gl.FRAMEBUFFER, x.f);
 gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x.t, 0);
@@ -555,7 +560,11 @@ gl.clear(gl.COLOR_BUFFER_BIT);
 gl.enable(gl.BLEND);
 gl.blendEquation(gl.MAX);
 gl.blendFunc(gl.ONE, gl.ONE);
+gl.colorMask(true, false, false, false);
 leaves(leafP, 1);
+gl.colorMask(false, true, false, false);
+leaves(leafP, 2);
+gl.colorMask(true, true, true, true);
 gl.blendEquation(gl.FUNC_ADD);
 gl.disable(gl.BLEND);
 gl.useProgram(blurP.p);
@@ -569,6 +578,7 @@ gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 bind(6, shade[0].t);
+gl.generateMipmap(gl.TEXTURE_2D);
 }
 gl.viewport(0, 0, cw, ch);
 gl.disable(gl.BLEND);
