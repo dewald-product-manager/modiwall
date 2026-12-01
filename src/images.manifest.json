@@ -1169,7 +1169,7 @@
   "avg": "#7f8980"
  },
  "imagine-bath": {
-  "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath, its tank clad in pale oak strips flush with the planting",
+  "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath, its tank clad in pale oak strips, in a bed of charcoal stones, a potted delicious monster in the corner",
   "w": 2880,
   "h": 1620,
   "widths": [
@@ -1180,7 +1180,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#adab9e"
+  "avg": "#a7a698"
  },
  "imagine-spa": {
   "alt": "Illustration: a patterned-tile bathroom with a Modiwall in the Velvet planting set into a recess in the wall behind the bath, on its charcoal tank, floor to ceiling",
