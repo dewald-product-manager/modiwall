@@ -362,6 +362,24 @@ $$('[data-lit]').forEach((sec) => {
   });
 }
 
+/* ---- every photograph is uncovered the same way, on its own time once it is in view (see .plate in edit.css) ---- */
+if (!reduced && 'IntersectionObserver' in window) {
+  const plates = $$('.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .sp__i');
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add('plate--in');
+      io.unobserve(e.target);
+    }
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+  plates.forEach((p) => {
+    // already on screen as the page opens: it is simply there
+    if (p.getBoundingClientRect().top < innerHeight * 0.85) return p.classList.add('plate--in');
+    p.classList.add('plate');
+    io.observe(p);
+  });
+}
+
 /* ---- every page's opening has a small arrow on to what follows it; a pinned opening keeps it on its pinned frame ---- */
 {
   const first = $('main > section:first-of-type:is(.ph, .names, .visit, .book, .pl, .vis-top)');
@@ -572,6 +590,16 @@ if (dock && hero) {
 }
 const end = $('.cta');
 if (dock && end) new IntersectionObserver(([e]) => dock.classList.toggle('away', e.isIntersecting)).observe(end);
+// read downward, the dock steps aside; turn up the page and it comes back
+if (dock) {
+  let last = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - last) < 8) return;
+    dock.classList.toggle('down', y > last && y > 320);
+    last = y;
+  }, { passive: true });
+}
 
 /* ---- fetch the next page while the visitor is still hovering the link ---- */
 const fetched = new Set([location.pathname]);

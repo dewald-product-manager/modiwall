@@ -315,6 +315,21 @@ setTimeout(() => { veil.remove(); busy = false; }, 1200);
 }, 560);
 });
 }
+if (!reduced && 'IntersectionObserver' in window) {
+const plates = $$('.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .sp__i');
+const io = new IntersectionObserver((es) => {
+for (const e of es) {
+if (!e.isIntersecting) continue;
+e.target.classList.add('plate--in');
+io.unobserve(e.target);
+}
+}, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+plates.forEach((p) => {
+if (p.getBoundingClientRect().top < innerHeight * 0.85) return p.classList.add('plate--in');
+p.classList.add('plate');
+io.observe(p);
+});
+}
 {
 const first = $('main > section:first-of-type:is(.ph, .names, .visit, .book, .pl, .vis-top)');
 let next = first?.nextElementSibling;
@@ -446,11 +461,11 @@ const d = e.changedTouches[0].clientX - sx;
 if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
 }, { passive: true });
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=17273c1a', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=883aedc3', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=17273c1a' ? import('./book.js?v=17273c1a') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=883aedc3' ? import('./book.js?v=883aedc3') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=487b5b28').then((x) => x.initVisit(visit));
@@ -503,6 +518,15 @@ addEventListener('scroll', () => dock.classList.toggle('on', scrollY > 320), { p
 }
 const end = $('.cta');
 if (dock && end) new IntersectionObserver(([e]) => dock.classList.toggle('away', e.isIntersecting)).observe(end);
+if (dock) {
+let last = scrollY;
+addEventListener('scroll', () => {
+const y = scrollY;
+if (Math.abs(y - last) < 8) return;
+dock.classList.toggle('down', y > last && y > 320);
+last = y;
+}, { passive: true });
+}
 const fetched = new Set([location.pathname]);
 const warm = (e) => {
 const a = e.target.closest?.('a[href*=".html"]:not([href^="http"])');

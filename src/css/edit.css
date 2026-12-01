@@ -42,12 +42,7 @@ body { background: var(--cream); }
 #pieces .head { margin-bottom: clamp(2.4rem, 4.4vw, 4.2rem); }
 .ed .pieces { gap: clamp(1.2rem, 2.2vw, 2.6rem); }
 .ed .pieces article { gap: 0; }
-/* each plate stands in low sun, broken by the shadow of a delicious monster */
-.pieces article > picture { position: relative; display: block; overflow: clip; }
-.pieces article > picture::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255, 236, 200, .2); mix-blend-mode: screen;
-  -webkit-mask: url(../img/fx/sun-a.webp) 70% 0 / 190% auto no-repeat; mask: url(../img/fx/sun-a.webp) 70% 0 / 190% auto no-repeat; }
-.pieces article:nth-child(2) > picture::after { -webkit-mask-position: 30% 0; mask-position: 30% 0; }
-.pieces article:nth-child(3) > picture::after { -webkit-mask-position: 100% 10%; mask-position: 100% 10%; }
+.pieces article > picture { display: block; overflow: clip; }
 .pieces__cap { display: grid; grid-template-columns: auto 1px minmax(0, 1fr); column-gap: clamp(1rem, 1.8vw, 1.9rem); row-gap: .55rem; margin-top: clamp(1.1rem, 1.9vw, 1.9rem); }
 .pieces__n { grid-column: 1; grid-row: 1 / span 2; padding-top: .95em; font: 400 1.05rem/1 var(--serif); font-variant-numeric: lining-nums; letter-spacing: .32em; }
 .pieces__cap::before { content: ''; grid-column: 2; grid-row: 1 / span 2; background: var(--olive); opacity: .75; margin-block: .4rem 1.2rem; }
@@ -349,7 +344,7 @@ body:has(.art) { background: var(--cream); }
 .ch--b .ch__par img { width: 122%; max-width: none; height: auto; aspect-ratio: 2880 / 2033; object-fit: cover;
   -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
 .ch--b .ch__img::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255, 236, 200, .16); mix-blend-mode: screen;
-  -webkit-mask: url(../img/fx/sun-a.webp) 80% 12% / 220% auto no-repeat; mask: url(../img/fx/sun-a.webp) 80% 12% / 220% auto no-repeat; }
+  -webkit-mask: url(../img/fx/beam-a.webp) 80% 12% / 220% auto no-repeat; mask: url(../img/fx/beam-a.webp) 80% 12% / 220% auto no-repeat; }
 .ch__k::after { content: ''; width: clamp(2.4rem, 5vw, 5rem); height: 1px; background: currentColor; opacity: .5; }
 .ch__t h3 { font-weight: 500; font-size: clamp(3.4rem, 6.4vw, 7.4rem); line-height: .92; letter-spacing: -.014em; }
 .ch__t > .ch__l { font-family: var(--serif); font-style: italic; font-size: clamp(1.35rem, 1.75vw, 1.75rem); line-height: 1.32; max-width: 24em; }
@@ -447,22 +442,11 @@ body:has(.art) { background: var(--cream); }
     /* the running head's rule is drawn across as its section arrives */
     .kick--rule::after { transform-origin: 0 50%; animation: ed-rule linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
     .jr__run::after { transform-origin: 100% 50%; }
-    /* plates are uncovered from the foot, as a page is turned, and settle as they come to rest */
-    /* every photograph enters the same way: a soft-edged blind lifts from its foot, and the picture eases back from close
-       and a little dim as it opens. On the record a fine gold rule is drawn under each plate as it settles */
-    :is(.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .rcd__i picture, .sp__i) {
-      -webkit-mask: linear-gradient(to top, #000 42%, transparent 58%) 0 0 / 100% 260% no-repeat; mask: linear-gradient(to top, #000 42%, transparent 58%) 0 0 / 100% 260% no-repeat;
-      animation: plate-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
-    :is(.im figure > a, .story__p, .record .ad__i, .case__i, .rcd__i, .sp__i) img { transform-origin: 50% 100%; animation: plate-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 72%; }
-    :is(.record .ad__i, .rcd__i)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold, var(--olive)); transform-origin: 0 50%; animation: ed-rule linear both; animation-timeline: view(); animation-range: entry 25% cover 45%; }
-    :is(.record .ad--flip .ad__i, .rcd--flip .rcd__i)::after { transform-origin: 100% 50%; }
     /* the timeline's years and the numbered rows come up on their own beat */
     :is(.jy__s, .rows--n > div, .jy-n li, .jy-v__l li) { animation: ed-rise linear both; animation-timeline: view(); animation-range: entry 5% cover 26%; }
   }
 }
 @keyframes ed-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes plate-in { from { -webkit-mask-position: 0 0; mask-position: 0 0; animation-timing-function: cubic-bezier(.45, 0, .2, 1); } to { -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
-@keyframes plate-settle { from { transform: scale(1.14) translateY(2.5%); filter: brightness(.74) saturate(.86); animation-timing-function: cubic-bezier(.22, .7, .3, 1); } to { transform: none; filter: none; } }
 @keyframes ed-rise { from { opacity: 0; transform: translate3d(0, 1.6rem, 0); } to { opacity: 1; transform: none; } }
 /* where a dark section hands over to paper, a soft shaded edge rather than a hard cut */
 :is(.lit, .jy, .prov, .dusk, .record) + :is(.sec, section):not(.lit, .jy, .prov, .dusk, .cta, .record) { box-shadow: inset 0 2.4rem 3rem -2.6rem rgba(4, 18, 13, .28); }
@@ -585,10 +569,12 @@ body:has(.art) { background: var(--cream); }
    philodendron, traced from the site's own cut-outs. On paper it is a pale beam with the leaves' shade inside it; on dark
    grounds it is the beam itself. Every edge fades to nothing, so no section meets the next on a line. It moves as
    leaves do, very slowly ---- */
-:is(.sec, .cta, .lit) { --sun-m: url(../img/fx/shade-a.webp); --sun-l: url(../img/fx/sun-a.webp); --sun-at: right top; --sun-o: 100% 0; --sun-c: rgba(70, 54, 28, .24); --sun-w: rgba(255, 253, 247, .75); position: relative; isolation: isolate; }
-:is(.sec, .cta, .lit):nth-of-type(even) { --sun-m: url(../img/fx/shade-b.webp); --sun-l: url(../img/fx/sun-b.webp); --sun-at: left top; --sun-o: 0 0; }
-:is(.dusk, .lit, .prov, .jy, .record, .cta, .im) { --sun-m: url(../img/fx/sun-a.webp); --sun-c: rgba(255, 230, 180, .13); }
-:is(.dusk, .lit, .prov, .jy, .record, .cta, .im):nth-of-type(even) { --sun-m: url(../img/fx/sun-b.webp); }
+:is(.sec, .cta, .lit) { --sun-m: url(../img/fx/beam-a.webp); --sun-l: url(../img/fx/beam-a.webp); --sun-at: right top; --sun-o: 100% 0; --sun-c: transparent; --sun-w: rgba(255, 253, 247, .6); position: relative; isolation: isolate; }
+:is(.sec, .cta, .lit):nth-of-type(even) { --sun-m: url(../img/fx/beam-b.webp); --sun-l: url(../img/fx/beam-b.webp); --sun-at: left top; --sun-o: 0 0; }
+/* no shadow without the plant that casts it: the grounds carry only window light; leaf shade comes with the potted plants */
+:is(.dusk, .lit, .prov, .jy, .record, .cta, .im) { --sun-m: url(../img/fx/beam-a.webp); --sun-c: rgba(255, 230, 180, .12); }
+:is(.dusk, .lit, .prov, .jy, .record, .cta, .im):nth-of-type(even) { --sun-m: url(../img/fx/beam-b.webp); }
+section.potted::before { content: none; }
 :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   --sun-fade: linear-gradient(transparent, rgba(0, 0, 0, .3) 4rem, #000 14rem);
   -webkit-mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat, var(--sun-fade) 0 0 / 100% 100% no-repeat; -webkit-mask-composite: source-in;
@@ -831,14 +817,17 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
    leaves' shade falls over it as it does over the page. Only where there is room for it ---- */
 @media (min-width: 1100px) {
   section.sec.potted { background-repeat: no-repeat; }
-  section.sec.potted--fern { background-image: url(../img/potted/fern.webp); }
+  section.sec.potted--fern { background-image: url(../img/potted/fern-plinth.webp); }
   /* the species: heart-leaf trailing down a tall plinth that runs out of the page's foot, its shade thrown right across the wall */
   section.sec.potted--heart { background-image: url(../img/potted/heart-plinth.webp); }
-  section.sec.sps.potted { background-position: left -1rem bottom -1px; background-size: auto min(36%, 34rem); }
+  section.sec.sps.potted { background-position: left -1rem bottom -1px; background-size: auto min(30%, 29rem); }
   /* asked about plants: monstera on a long stone ledge at the left edge, standing the full height; the heading moves right of it */
   section.sec.potted--monstera { background-image: url(../img/potted/monstera-ledge.webp); }
   section.sec.band.potted--monstera { background-position: left -2rem bottom -1px; background-size: auto 100%; }
   section.sec.band.potted--monstera .split__head { padding-left: clamp(13rem, 22vw, 23rem); }
+  /* three pieces: a dwarf umbrella on its stone in the corner under the captions, the foot of the section made room for it */
+  section.sec.potted--sche { background-image: url(../img/potted/sche-plinth.webp); }
+  section.sec.band.potted--sche { padding-bottom: calc(var(--sec) + 11rem); background-position: right -1.5rem bottom -1px; background-size: auto 21rem; }
   section.sec.fail.potted--fern { padding-bottom: calc(var(--sec) + 4rem); background-position: right -2.5rem bottom -1px; background-size: auto 17rem; }
 }
 
@@ -883,3 +872,68 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
 .com .pz { border-radius: 0; background: var(--olive); }
 .com .presets button[aria-pressed=true] .pz { background: var(--ink); }
 @media (max-width: 800px) { .cut__pins span { white-space: normal; width: 7.6rem; line-height: 1.25; } }
+
+/* ---- the care visit's steps, set as the home page's gallery of rooms: the names in the text face along one hairline,
+   a lime fill drawn across it as the visit goes on, the step you are on in lime and no rule beneath it ---- */
+.visit__m { justify-content: space-between; gap: .4rem 1.2rem; }
+.visit__m li { flex: none; }
+.visit__m button { font-family: var(--font); font-size: .92rem; letter-spacing: 0; text-transform: none; opacity: .64; transition: opacity .4s, color .4s; }
+.visit__m button::after { content: none; }
+.visit__m button:is(:hover, :focus-visible) { opacity: 1; }
+.visit__m [aria-current] { opacity: 1; color: var(--lime); }
+.visit__m::before, .visit__m::after { top: 0; }
+.visit__m::before { background: rgba(255, 255, 255, .24); }
+@media (max-width: 800px) { .visit__m button { font-size: .86rem; } }
+
+/* ---- calls to action, one editorial set: small tracked capitals, one hairline weight, and a fine arrow in place of the
+   dash. The filled button is the commission, the hairline its quieter partner; on hover the fill wipes across and the
+   arrow steps on, both on the site's own curves. The header carries the commission compact and without the arrow ---- */
+.btn, .btn--lime, .btn--forest, .btn--line { min-height: 3.4rem; padding: 0 1.45rem 0 1.85rem; gap: 1.05rem; font: 500 .72rem/1 var(--font); letter-spacing: .22em; }
+.btn.btn--line { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent); }
+.btn.btn--line::before { opacity: .06; }
+.btn::after { width: 1.45rem; height: 7px; background: currentColor; opacity: .85; transform: none; transform-origin: 0 50%;
+  clip-path: polygon(0 3px, calc(100% - 5px) 3px, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, calc(100% - 5px) 4px, 0 4px);
+  transition: transform var(--t-ui, .75s) var(--glide-in, cubic-bezier(.16, 1, .3, 1)), background-color .5s, opacity .5s; }
+@media (hover: hover) { .btn:hover::after { transform: translateX(.3rem); opacity: 1; } }
+.btn:focus-visible::after { transform: translateX(.3rem); opacity: 1; }
+.btn:not(.btn--line):focus-visible, .btn.btn--line:focus-visible { outline: 1px solid currentColor; outline-offset: 5px; }
+.btn:not(.btn--line):focus-visible { outline-color: var(--b-ink); }
+.top__nav .top__cta.btn { min-height: 2.6rem; padding: 0 1.25rem; font-size: .66rem; letter-spacing: .22em; }
+.top__nav .top__cta.btn::after { content: none; }
+@media (max-width: 420px) { .btn, .btn--lime, .btn--forest, .btn--line { padding: 0 1.1rem 0 1.4rem; gap: .8rem; letter-spacing: .16em; } }
+
+/* phones: the dock is two quiet cards on one hairline, and it steps aside while the page is read downward, coming back
+   the moment the reader turns up the page, so it never sits over the foot of a section being read */
+@media (max-width: 1020px) {
+  .dock a { min-height: 3.3rem; background: rgba(8, 30, 23, .96); box-shadow: inset 0 0 0 1px rgba(243, 238, 228, .16), 0 18px 40px -18px rgba(0, 0, 0, .6); font-size: .7rem; letter-spacing: .22em; }
+  .dock a + a { width: 3.3rem; margin-left: .4rem; background: rgba(8, 30, 23, .96); color: #f3eee4; }
+  .dock svg { width: 1.1rem; height: 1.1rem; stroke-width: 1.4; }
+  .dock.on.down:not(.away) { transform: translateY(160%); }
+}
+/* the rooms' names stop short of the arrow: below a wide screen every other one stands aside, as it already did on narrow ones */
+@media (min-width: 801px) and (max-width: 1380px) { .rooms2__nav li:nth-child(even) { display: none; } }
+/* a link beside a button is its italic aside, on every page alike */
+.vis__src > .link { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.15rem, 1.3vw, 1.3rem); letter-spacing: 0; }
+
+/* ---- every photograph enters the same way: a soft-edged blind lifts from its foot, and the picture eases back from close
+   and a little dim as it opens. It runs on its own time once the plate is in view, so a wheel turned in steps never
+   makes it jump. On the record a fine gold rule is drawn under each plate after it. Scripts mark the plates (.plate) ---- */
+.plate { -webkit-mask: linear-gradient(to top, #000 40%, transparent 60%) 0 0 / 100% 250% no-repeat; mask: linear-gradient(to top, #000 40%, transparent 60%) 0 0 / 100% 250% no-repeat;
+  transition: -webkit-mask-position 1.9s cubic-bezier(.65, 0, .35, 1), mask-position 1.9s cubic-bezier(.65, 0, .35, 1); }
+.plate img { transform-origin: 50% 100%; transform: scale(1.1) translate3d(0, 2%, 0); filter: brightness(.8) saturate(.88);
+  transition: transform 2.8s cubic-bezier(.16, 1, .3, 1), filter 2.2s cubic-bezier(.33, 1, .68, 1); }
+.plate.plate--in { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+.plate.plate--in img { transform: none; filter: none; }
+.record .ad__i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.5s .9s cubic-bezier(.65, 0, .35, 1); }
+.record .ad--flip .ad__i::after { transform-origin: 100% 50%; }
+.record .ad__i:has(.plate--in)::after { transform: scaleX(1); }
+
+/* ---- the plants page, set as the examples: the house list's column opens on a running head with its rule, then one
+   large italic statement over a short rule and a calm paragraph; asked about plants sets its title large beside the plant ---- */
+.sps__a { gap: 1.6rem; top: 7rem; }
+.sps__a .kick:not([hidden]) { display: flex; align-items: flex-start; gap: 1.2rem; line-height: 1.9; }
+.sps__a .kick::after { content: ''; flex: 1; max-width: 5.5rem; height: 1px; margin-top: .95em; background: currentColor; opacity: .35; }
+.sps__say { font-size: clamp(2.5rem, 3.4vw, 3.8rem); line-height: .98; letter-spacing: -.012em; padding-bottom: 2rem; }
+.sps__more { font-size: 1.02rem; line-height: 1.8; max-width: 18.5em; }
+section.sec.band.potted--monstera .split__head { align-self: start; gap: 1.1rem; }
+section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.6rem, 6.2vw, 6.8rem); line-height: .9; margin-bottom: 1.2rem; }

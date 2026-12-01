@@ -17,7 +17,7 @@ const HEAD = `#version 300 es
 precision highp float;
 uniform mat4 uVP; uniform float uTurn, uCurl, uBaseR, uBaseL, uThick, uW, uH, uRest;
 `;
-/* aV: along the page 0..1, up the page -1..1, face (0 top, 1 underside, 2 edges), side of the edge */
+/* aV: along the page 0..1, up the page -1..1, face (0 top, 1 underside, 2 head and foot, 3 the fore-edge), side of the edge */
 const PAGE_VS = `${HEAD}
 layout(location=0) in vec4 aV;
 out vec2 vUv; out vec3 vP, vN; out float vU; flat out float vFace;
@@ -36,7 +36,7 @@ void main(){
   float base = mix(uBaseR, uBaseL, smoothstep(0., 1., uTurn));
   vec2 q = p + nrm * (aV.z < .5 ? uThick : aV.z < 1.5 ? 0. : aV.w * uThick);
   vP = vec3(q.x, aV.y * uH * .5, q.y + base);
-  vN = aV.z < .5 ? vec3(nrm.x, 0., nrm.y) : aV.z < 1.5 ? -vec3(nrm.x, 0., nrm.y) : vec3(cos(a), 0., sin(a));
+  vN = aV.z < .5 ? vec3(nrm.x, 0., nrm.y) : aV.z < 1.5 ? -vec3(nrm.x, 0., nrm.y) : aV.z < 2.5 ? vec3(0., aV.y, 0.) : vec3(cos(a), 0., sin(a)); // the foot of a stack faces the reader and stands in its own shade
   vU = u; vFace = aV.z;
   vUv = vec2(aV.z > .5 && aV.z < 1.5 ? 1. - u : u, .5 - aV.y * .5);
   gl_Position = uVP * vec4(vP, 1.);
@@ -93,6 +93,7 @@ void main(){
   if (uShade > .001) { float x = vP.x; float under = uTip > 0. ? smoothstep(uTip + .34, uTip - .25, x) * smoothstep(-.25, .10, x) : smoothstep(uTip - .34, uTip + .25, x) * smoothstep(.25, -.10, x); sh = 1. - uShade * .50 * under; }
   vec3 amb = mix(vec3(.13, .115, .095), vec3(.27, .245, .205), N.z * .5 + .5);
   vec3 c = col * (amb + vec3(1.30, 1.09, .80) * lit * fall * 1.66 * sh) + vec3(1.2, 1.0, .72) * sp * fall * sh;
+  if (vFace > 1.5 && vFace < 2.5 && uBoard < .5) c *= .5; // the foot of the block, in its own shade: thickness as an edge, never as more page
   c *= uLamp;
   c = c * (c * 2.51 + .03) / (c * (c * 2.43 + .59) + .14);
   o = vec4(pow(c, vec3(1. / 2.2)) + (hash(gl_FragCoord.xy) - .5) / 200., 1.);
@@ -633,7 +634,7 @@ export async function initBook(sec) {
   }
   {
     const o = v.length / 4;
-    for (const y of [-1, 1]) for (const w of [0, 1]) v.push(1, y, 2, w);
+    for (const y of [-1, 1]) for (const w of [0, 1]) v.push(1, y, 3, w);
     idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3);
   }
   const vao = gl.createVertexArray();
@@ -747,12 +748,15 @@ export async function initBook(sec) {
   /* one turn per step: a pause on every spread, then the sheet goes over */
   const tall = () => size.w < size.h * 0.86;
   const REST = 0.42;
+  // on a phone the eye crosses from one page to the other within the pause, so the pause is longer and the eye has
+  // arrived and come to rest before the sheet lifts
   function place(p) {
     const steps = ENDS;
+    const rest = tall() ? 0.6 : REST;
     const x = clamp(p) * steps;
     const i = Math.min(steps - 1, Math.floor(x));
     const f = x - i;
-    return { x: i + smooth(clamp((f - REST * 0.5) / (1 - REST))), i, f };
+    return { x: i + smooth(clamp((f - rest * 0.5) / (1 - rest))), i, f };
   }
   function draw(t, dt, p) {
     if (!size.fit()) return;
@@ -779,7 +783,7 @@ export async function initBook(sec) {
     if (narrow) {
       const f = q.f;
       const after = q.i + (f > 0.5 ? 1 : 0); // how many sheets are over once this turn has been made
-      const side = after < 1 ? 0.5 : smooth(clamp((f - 0.04) / 0.22)) - 0.5;
+      const side = after < 1 ? 0.5 : smooth(clamp((f - 0.03) / 0.17)) - 0.5;
       cx = q.i < 1 && f <= 0.5 ? 0.5 : f > 0.5 ? -0.5 : side;
     }
     const mx = follow(mouse.x, mouse.tx, dt, 240);
@@ -791,7 +795,7 @@ export async function initBook(sec) {
     const ex = follow(eye.x, cx, dt, narrow ? 230 : 380);
     const lift = 0.22 + 0.10 * (1 - opened);
     const e = [ex + mx * 0.16, -d * Math.sin(lift) + my * -0.12, d * Math.cos(lift)];
-    VP = mul(persp(fov, asp, 0.1, 30), look(e, [ex, narrow ? -0.03 * (1 - opened) : -0.012, 0]));
+    VP = mul(persp(fov, asp, 0.1, 30), look(e, [ex + mx * 0.16, (narrow ? -0.03 * (1 - opened) : -0.012) + my * -0.12, 0])); // the pointer pans the eye, it never turns it, so one page is never nearer than the other
     lamp += (1 - lamp) * (1 - Math.exp(-dt / 900));
     const light = [-1.35 + mx * 0.5, 1.3 - my * 0.4, 2.0];
     gl.viewport(0, 0, cw, ch);
