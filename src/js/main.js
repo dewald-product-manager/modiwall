@@ -297,6 +297,31 @@ $$('[data-lit]').forEach((sec) => {
   io.observe(wall);
 });
 
+/* ---- every page's opening has a small arrow on to what follows it; a pinned opening keeps it on its pinned frame ---- */
+{
+  const first = $('main > section:first-of-type:is(.ph, .names, .visit, .book, .pl, .vis-top)');
+  let next = first?.nextElementSibling;
+  while (next && next.tagName !== 'SECTION') next = next.nextElementSibling;
+  if (first && next && !$('.mat__next', first)) {
+    if (!next.id) next.id = 'next';
+    const host = first.querySelector(':scope > [class$="__pin"], :scope > [data-names-pin]') || first;
+    const a = document.createElement('a');
+    a.className = 'mat__next page__next';
+    a.href = `#${next.id}`;
+    a.setAttribute('aria-label', 'On to the next section');
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M12 4v15M6 13l6 6 6-6');
+    svg.append(path);
+    a.append(svg);
+    if (getComputedStyle(host).position === 'static') host.classList.add('has-next');
+    host.append(a);
+  }
+}
+
 /* ---- questions: animated open and close ---- */
 $$('details.faq').forEach((d) => {
   const body = $('.faq__a', d);

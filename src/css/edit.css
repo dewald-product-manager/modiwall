@@ -436,13 +436,13 @@ body:has(.art) { background: var(--cream); }
 /* ---- on the record: the plate is uncovered from its foot and settles; a fine rule is drawn under it; the caption is
    set line by line beside it ---- */
 .rcd__i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--olive); transform-origin: 0 50%; transform: scaleX(1); opacity: .9; }
-.is-set .rcd__i picture { clip-path: inset(100% 0 0 0); transition: clip-path 1.7s cubic-bezier(.7, 0, .16, 1); }
-.is-set .rcd__i img { transform: scale(1.1); transition: transform 2.8s cubic-bezier(.16, .84, .24, 1); }
+.is-set .rcd__i picture { -webkit-mask: linear-gradient(to top, #000 42%, transparent 58%) 0 0 / 100% 260% no-repeat; mask: linear-gradient(to top, #000 42%, transparent 58%) 0 0 / 100% 260% no-repeat; transition: -webkit-mask-position 2.4s cubic-bezier(.45, 0, .15, 1), mask-position 2.4s cubic-bezier(.45, 0, .15, 1); }
+.is-set .rcd__i img { transform: scale(1.12) translate3d(0, 2%, 0); filter: saturate(.75) brightness(.92); transition: transform 3.6s cubic-bezier(.16, .84, .24, 1), filter 2.8s ease; }
 .is-set .rcd__i::after { transform: scaleX(0); transition: transform 1.4s .9s cubic-bezier(.6, 0, .2, 1); }
 .is-set .rcd__t > *, .is-set.rec > li { opacity: 0; transform: translate3d(0, 1.4rem, 0); transition: opacity 1.1s, transform 1.4s cubic-bezier(.16, .84, .24, 1); }
 .rcd--flip .rcd__i::after { transform-origin: 100% 50%; }
-.is-in .rcd__i picture { clip-path: inset(0 0 0 0); }
-.is-in .rcd__i img { transform: none; }
+.is-in .rcd__i picture { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+.is-in .rcd__i img { transform: none; filter: none; }
 .is-in .rcd__i::after { transform: scaleX(1); }
 .is-in .rcd__t > *, .is-in.rec > li { opacity: 1; transform: none; }
 .is-in .rcd__t > :nth-child(1) { transition-delay: .55s; } .is-in .rcd__t > :nth-child(2) { transition-delay: .68s; } .is-in .rcd__t > :nth-child(3) { transition-delay: .81s; }
@@ -512,3 +512,35 @@ body:has(.art) { background: var(--cream); }
 @keyframes ph-fact { to { opacity: 1; transform: none; } }
 @media (max-width: 800px) { .ph__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.4rem; } .ph--sys .ph__t { padding-bottom: 13.5rem; } .ph--sys .ph__img { inset: 0; } }
 @media (prefers-reduced-motion: reduce) { .ph__facts > div { animation: none; opacity: 1; transform: none; } }
+
+/* ---- the mark, arriving: no traced outline, no sweep and no glow. The m and then the w rise through their own
+   baseline as if pressed onto the page, and the shoot grows out of the w as before ---- */
+.lg-go .lg-line, .top__logo:hover .lg-line { display: none; }
+.lg-go .lg-fill, .top__logo:hover .lg-fill { mask: none; }
+.lg-in { transform-box: fill-box; transform-origin: 50% 100%; }
+.lg-go .lg-in { animation: lg-rise 1.3s cubic-bezier(.7, 0, .16, 1) both; }
+.lg-go .lg-in--m { animation-delay: .2s; } .lg-go .lg-in--w { animation-delay: .42s; }
+@keyframes lg-rise { 0% { clip-path: inset(100% -2% -2% -2%); transform: translateY(16%); } 100% { clip-path: inset(-2% -2% -2% -2%); transform: none; } }
+.lg-go .lg-stem { animation-delay: 1.3s; } .lg-go .lg-leaf--c { animation-delay: 1.72s; } .lg-go .lg-leaf--b { animation-delay: 1.88s; } .lg-go .lg-leaf--a { animation-delay: 2.04s; }
+.top__logo::before, .top__logo::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .lg-go .lg-in { animation: none; } }
+.first .loader { animation: lift 1.1s 2.75s cubic-bezier(.45, 0, .2, 1) forwards; }
+.has-next { position: relative; } .page__next { z-index: 9; right: var(--edge); bottom: clamp(1.6rem, 5vh, 3rem); width: 3rem; height: 3rem; } .page__next svg { width: 1.05rem; height: 1.05rem; }
+:is(.cream, .vis-top) .page__next { color: var(--ink); box-shadow: inset 0 0 0 1px rgba(15, 42, 32, .35); }
+@media (max-width: 800px) { .page__next { bottom: 1.2rem; right: var(--gut); } }
+.names .page__next { bottom: clamp(5.4rem, 12vh, 7rem); }
+@media (min-width: 1021px) { .top .logo { transform-origin: 16.55% 50%; } .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(33.1%) scale(1.2); } }
+
+/* ---- light through leaves: low sun falling across every section of text, broken by the shadows of plants we grow
+   (delicious monster, heart-leaf philodendron, dwarf umbrella, Boston fern), traced from the site's own cut-outs.
+   On paper it is warm shade; on dark grounds it is the sun itself. It moves as leaves do, very slowly ---- */
+:is(.sec, .cta, .lit) { --sun-m: url(/img/fx/shade-a.webp); --sun-at: right top; --sun-o: 100% 0; --sun-c: rgba(70, 54, 28, .26); position: relative; isolation: isolate; }
+:is(.sec, .cta, .lit):nth-of-type(even) { --sun-m: url(/img/fx/shade-b.webp); --sun-at: left top; --sun-o: 0 0; }
+:is(.dusk, .lit, .prov, .jy, .jr__more, .record, .cta, .im) { --sun-m: url(/img/fx/sun-a.webp); --sun-c: rgba(255, 230, 180, .13); }
+:is(.dusk, .lit, .prov, .jy, .jr__more, .record, .cta, .im):nth-of-type(even) { --sun-m: url(/img/fx/sun-b.webp); }
+:is(.sec, .cta, .lit)::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--sun-c);
+  -webkit-mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat; mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat;
+  transform-origin: var(--sun-o); animation: sun-sway 19s ease-in-out infinite alternate; }
+@keyframes sun-sway { 0% { transform: none; } 50% { transform: rotate(.5deg) translate3d(.4rem, .2rem, 0); } 100% { transform: rotate(-.35deg) translate3d(-.3rem, .35rem, 0); } }
+@media (prefers-reduced-motion: reduce) { :is(.sec, .cta, .lit)::after { animation: none; } }
+@media (max-width: 800px) { :is(.sec, .cta, .lit)::after { -webkit-mask-size: 170% auto; mask-size: 170% auto; } }
