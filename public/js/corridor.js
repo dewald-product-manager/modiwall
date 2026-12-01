@@ -10,7 +10,7 @@ const ROOF = 1.75;
 const NEAR = 0.05;
 const FAR = 44;
 const JAMB = 0.1; // how far the stone portals stand out
-const LEAF = 0.21; // how far the planting stands out
+const LEAF = 0.27; // how far the planting stands out
 const n2 = (v) => v.toFixed(3);
 const WALL_VS = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec2 aUv;
@@ -73,7 +73,7 @@ float sh = 0.;
 for (int k = 1; k <= 5; k++) { float q = float(k); sh = max(sh, textureLod(uDepth, uv - vec2(0., .011 * q), 1.).r - d0 - q * .045); }
 float shade = clamp(1. - smoothstep(0., .5, sh) * .62, .36, 1.);
 float spec = pow(max(facing, 0.), 3.) * smoothstep(.45, .95, d0);  // the waxy top of a leaf that faces the light
-col *= cav * shade * (.86 + .34 * facing);
+col *= cav * shade * (.84 + .38 * facing) * mix(.82, 1.12, smoothstep(.25, .95, d0));   // forward leaves take more of the light
 col += vec3(.95, 1., .9) * spec * .05 * (.4 + dot(col, vec3(.3, .55, .15)) * 6.);
 col *= 1. + .35 * pow(1. - abs(v.x), 3.);
 } else if (uKind == 5 || uKind == 6) {
@@ -214,6 +214,7 @@ const spare = [...words.children];
 const meter = sec.querySelector('[data-hall-meter]');
 const last = sec.querySelector('[data-hall-end]');
 const out = sec.querySelector('[data-hall-out]');
+const soon = sec.querySelector('[data-hall-soon]');
 const fail = () => {
 sec.classList.add('is-flat');
 return { filter() {} };
@@ -303,6 +304,29 @@ at('teR', [xr, T, zf], [xr, T, z1], [xr, FLOOR, zf], [xr, FLOOR, z1]);
 const dx = HALF - 0.012;
 quad('door', [dx, FLOOR + 2.18, z1 + 1.22], [dx, FLOOR + 2.18, z1 + 0.22], [dx, FLOOR, z1 + 1.22], [dx, FLOOR, z1 + 0.22]);
 quads.doorAt = [dx, FLOOR + 1.1, z1 + 0.72];
+quads.soonAt = [dx, FLOOR + 2.55, z1 + 0.72];
+const fz0 = z1 + 0.22;
+const fz1 = z1 + 1.22;
+const fy = FLOOR + 2.18;
+const fw = 0.075;
+const xf = HALF - 0.055;
+const xw = HALF - 0.004;
+const fr = (nm, a, b, c2, d) => {
+quad(nm, a, b, c2, d);
+quads.jambs.push([quads[nm], nEnd]);
+};
+for (const [za, zb, k] of [[fz1, fz1 + fw, 'a'], [fz0 - fw, fz0, 'b']]) {
+fr(`df${k}`, [xf, fy + fw, zb], [xf, fy + fw, za], [xf, FLOOR, zb], [xf, FLOOR, za]);
+fr(`ds${k}1`, [xw, fy + fw, za], [xf, fy + fw, za], [xw, FLOOR, za], [xf, FLOOR, za]);
+fr(`ds${k}2`, [xf, fy + fw, zb], [xw, fy + fw, zb], [xf, FLOOR, zb], [xw, FLOOR, zb]);
+}
+fr('dh', [xf, fy + fw, fz1 + fw], [xf, fy + fw, fz0 - fw], [xf, fy, fz1 + fw], [xf, fy, fz0 - fw]);
+fr('dhs', [xw, fy, fz1], [xf, fy, fz1], [xw, fy, fz0], [xf, fy, fz0]);
+fr('dht', [xw, fy + fw, fz1 + fw], [xw, fy + fw, fz0 - fw], [xf, fy + fw, fz1 + fw], [xf, fy + fw, fz0 - fw]);
+const hz = fz1 - 0.13;
+const hy = FLOOR + 1.02;
+fr('dk', [HALF - 0.075, hy + 0.17, hz], [HALF - 0.075, hy + 0.17, hz - 0.025], [HALF - 0.075, hy - 0.17, hz], [HALF - 0.075, hy - 0.17, hz - 0.025]);
+fr('dk2', [HALF - 0.012, hy + 0.17, hz - 0.012], [HALF - 0.075, hy + 0.17, hz - 0.012], [HALF - 0.012, hy - 0.17, hz - 0.012], [HALF - 0.075, hy - 0.17, hz - 0.012]);
 }
 for (let n = -1; n <= list.length; n++) {
 const z = -n * GAP;
@@ -552,6 +576,12 @@ set.end = e2;
 last.style.setProperty('--end', e2);
 last.classList.toggle('on', endK > 0.72);
 sec.classList.toggle('at-end', endK > 0.5);
+}
+if (soon && quads.soonAt) {
+const q = endK > 0.2 ? project(quads.soonAt) : null;
+const on = !!q && Math.abs(q[0]) < 1.1 && Math.abs(q[1]) < 1.1;
+if (on) soon.style.transform = `translate3d(${((q[0] * 0.5 + 0.5) * w).toFixed(1)}px,${((0.5 - q[1] * 0.5) * h).toFixed(1)}px,0) translate(-50%,-100%)`;
+if (set.soon !== on) soon.classList.toggle('on', (set.soon = on));
 }
 if (out && quads.doorAt) {
 const q = endK > 0.2 ? project(quads.doorAt) : null;

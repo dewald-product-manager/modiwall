@@ -37,6 +37,8 @@ for key, v in spec.items():
     if kind == "logo":
         im = trim(im)
     widths = [w for w in WIDTHS[kind] if w <= im.width] or [im.width]
+    if v.get("xl") and im.width >= 3840:  # a picture that is crossed into, larger than the screen
+        widths.append(3840)
     if kind == "photo" and im.width < WIDTHS["photo"][-1] and im.width > widths[-1] * 1.12:
         widths.append(im.width)
     fallback = min(widths, key=lambda w: abs(w - 960))

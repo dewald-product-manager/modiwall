@@ -349,6 +349,8 @@
   "alt": "Illustration: a patterned-tile bathroom with a tall Modiwall in the Velvet planting"
  },
  "hall-door": {
+  "xl": true,
+  "hq": true,
   "src": "hall-door.avif",
   "alt": "Illustration: a Modiwall around a doorway in a sunlit room; through it, the walk through our walls"
  },

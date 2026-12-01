@@ -1191,18 +1191,21 @@
   "avg": "#7c817b"
  },
  "hall-door": {
+  "xl": true,
+  "hq": true,
   "alt": "Illustration: a Modiwall around a doorway in a sunlit room; through it, the walk through our walls",
-  "w": 2880,
-  "h": 1607,
+  "w": 4096,
+  "h": 2286,
   "widths": [
    480,
    960,
    1440,
    2048,
-   2880
+   2880,
+   3840
   ],
   "fallback": 960,
-  "avg": "#535a4b"
+  "avg": "#545b4c"
  },
  "imagine-atrium": {
   "alt": "Illustration: a hotel atrium of glass and timber with a seven-metre Modiwall in the Gold leaf planting on its charcoal tank",

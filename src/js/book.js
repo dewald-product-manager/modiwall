@@ -506,7 +506,10 @@ export async function initBook(sec) {
       x.fillStyle = d;
       x.fillRect(0, 0, PXW, PXH);
       x.fillStyle = '#fbf8f0';
-      block(x, s.groupName, `400 $px ${DISP}`, 148, 138, 84, PXH - 330, 840);
+      // the title rises with its own length, so a second line never runs into the words under it
+      x.font = `400 148px ${DISP}`;
+      const n = wrap(x, s.groupName, 840).length;
+      block(x, s.groupName, `400 $px ${DISP}`, 148, 138, 84, PXH - 196 - n * 138, 840);
       block(x, s.groupSay, `400 $px ${DISP}`, 40, 48, 92, PXH - 172, 760);
     } else if (how === 'quote') {
       lay(0, 0, PXW, 820);
