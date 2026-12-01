@@ -130,3 +130,160 @@ export function years(sec) {
     tell(Math.min(n - 1, Math.max(0, Math.floor(at + 0.04))));
   });
 }
+
+/* the same wall as a timelapse: the five photographs, taken from the same spot, are laid over one another and the
+   years run through them. Each one holds, then dissolves into the next, while the whole frame is drawn slowly closer
+   and the year turns over beneath it like a counter. Paused with the space bar, closed with Escape, and played again
+   from the end. For anyone who prefers less motion it steps from year to year, with no push and no rolling figures */
+const ease = (x) => x * x * x * (x * (x * 6 - 15) + 10); // smootherstep: no edge to the dissolve
+const sway = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+export function timelapse(sec) {
+  const go = sec.querySelector('[data-timelapse-go]');
+  const figs = [...sec.querySelectorAll('figure')];
+  if (!go || figs.length < 2) return;
+  const shots = figs.map((f) => {
+    const [when, what] = [f.querySelector('figcaption span')?.textContent || '', f.querySelector('figcaption')?.lastChild?.textContent || ''];
+    return { pic: f.querySelector('picture'), when, what, year: Number(when.match(/\d{4}/)?.[0] || 0) };
+  });
+  const n = shots.length;
+  const HOLD = reduced ? 2.2 : 1.7; // seconds each year is held
+  const FADE = reduced ? 0.6 : 1.5; // seconds one dissolves into the next
+  const T = (n - 1) * (HOLD + FADE) + HOLD;
+  const y0 = shots[0].year;
+  const y1 = shots[n - 1].year;
+  const el = (tag, cls, parent) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    parent?.append(e);
+    return e;
+  };
+  let dlg, push, frames, col, when, what, bar, pause, again, raf = 0, t = 0, last = 0, held = false, ready;
+  const build = () => {
+    dlg = el('dialog', 'tl');
+    dlg.setAttribute('aria-label', `${sec.querySelector('h2')?.textContent || 'The wall'}: a timelapse`);
+    const stage = el('div', 'tl__stage', dlg);
+    stage.setAttribute('aria-hidden', 'true');
+    push = el('div', 'tl__push', stage);
+    frames = shots.map((s, k) => {
+      const f = el('div', 'tl__f', push);
+      const pic = s.pic.cloneNode(true);
+      pic.querySelectorAll('source, img').forEach((x) => x.setAttribute('sizes', 'min(100vw, 136vh)'));
+      const img = pic.querySelector('img');
+      img.loading = 'eager';
+      img.alt = '';
+      f.append(pic);
+      if (k) f.style.opacity = '0';
+      return f;
+    });
+    el('div', 'tl__vig', stage);
+    const hud = el('div', 'tl__hud', dlg);
+    const yr = el('p', 'tl__yr', hud);
+    yr.setAttribute('aria-hidden', 'true');
+    col = el('span', 'tl__col', yr);
+    for (let y = y0; y <= y1; y++) el('span', '', col).textContent = y;
+    const cap = el('p', 'tl__cap', hud);
+    cap.setAttribute('aria-live', 'polite');
+    when = el('b', '', cap);
+    what = el('span', '', cap);
+    const ctl = el('div', 'tl__ctl', hud);
+    pause = el('button', 'tl__b', ctl);
+    pause.type = 'button';
+    again = el('button', 'tl__b tl__again', ctl);
+    again.type = 'button';
+    again.textContent = 'Watch again';
+    again.hidden = true;
+    const shut = el('button', 'tl__b tl__x', ctl);
+    shut.type = 'button';
+    shut.setAttribute('aria-label', 'Close the timelapse');
+    shut.textContent = 'Close';
+    bar = el('i', '', el('div', 'tl__bar', dlg));
+    pause.addEventListener('click', () => toggle());
+    again.addEventListener('click', () => start());
+    shut.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => { cancelAnimationFrame(raf); raf = 0; go.focus(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); }
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    document.body.append(dlg);
+    // every photograph decoded before the first frame is drawn, so no dissolve waits on the network
+    ready = Promise.all(frames.map((f) => f.querySelector('img').decode().catch(() => {})));
+  };
+  let said = -1;
+  const tell = (k) => {
+    if (k === said) return;
+    said = k;
+    when.textContent = shots[k].when;
+    what.textContent = shots[k].what;
+  };
+  const label = () => {
+    pause.textContent = held ? 'Play' : 'Pause';
+    pause.setAttribute('aria-pressed', String(held));
+  };
+  const draw = () => {
+    const step = HOLD + FADE;
+    let year = shots[0].year;
+    for (let k = 1; k < n; k++) {
+      const a = reduced ? clamp((t - (k - 1) * step - HOLD) / FADE) : ease(clamp((t - (k - 1) * step - HOLD) / FADE));
+      frames[k].style.opacity = a.toFixed(4);
+      if (a > 0) year = shots[k - 1].year + (shots[k].year - shots[k - 1].year) * (reduced ? Math.round(a) : a);
+    }
+    // the year rolls through the ones between, the caption changes once the new year has the frame
+    col.style.transform = `translate3d(0,${(-(year - y0)).toFixed(4)}em,0)`;
+    tell(Math.min(n - 1, Math.floor((t + FADE * 0.5) / step)));
+    if (!reduced) {
+      const p = sway(clamp(t / T));
+      push.style.transform = `translate3d(0,${(-1.6 * p).toFixed(3)}%,0) scale(${(1.02 + 0.09 * p).toFixed(4)})`;
+    }
+    bar.style.transform = `scaleX(${clamp(t / T).toFixed(4)})`;
+  };
+  const tick = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!held) t = Math.min(T, t + dt);
+    draw();
+    if (t >= T) {
+      raf = 0;
+      dlg.classList.add('is-end');
+      pause.hidden = true;
+      again.hidden = false;
+      again.focus();
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const run = () => {
+    cancelAnimationFrame(raf);
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  };
+  const toggle = () => {
+    if (t >= T) return start();
+    held = !held;
+    label();
+    if (!held && !raf) run();
+  };
+  const start = () => {
+    t = 0;
+    held = false;
+    said = -1;
+    dlg.classList.remove('is-end');
+    pause.hidden = false;
+    again.hidden = true;
+    label();
+    draw();
+    pause.focus();
+    run();
+  };
+  go.addEventListener('click', async () => {
+    if (!dlg) build();
+    t = 0;
+    draw();
+    dlg.showModal();
+    dlg.classList.add('is-wait');
+    await ready;
+    dlg.classList.remove('is-wait');
+    if (dlg.open) start();
+  });
+  go.hidden = false;
+}

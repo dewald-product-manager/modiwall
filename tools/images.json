@@ -298,22 +298,27 @@
  },
  "year-2019-05": {
   "src": "year-2019-05.avif",
+  "hq": true,
   "alt": "The Hollard wall in May 2019, newly planted"
  },
  "year-2019-08": {
   "src": "year-2019-08.avif",
+  "hq": true,
   "alt": "The Hollard wall in August 2019"
  },
  "year-2022-01": {
   "src": "year-2022-01.avif",
+  "hq": true,
   "alt": "The Hollard wall in January 2022"
  },
  "year-2023-04": {
   "src": "year-2023-04.avif",
+  "hq": true,
   "alt": "The Hollard wall in April 2023"
  },
  "year-2025-02": {
   "src": "year-2025-02.avif",
+  "hq": true,
   "alt": "The Hollard wall in February 2025"
  },
  "journey-seed": {

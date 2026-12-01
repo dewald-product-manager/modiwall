@@ -1009,6 +1009,7 @@
   "avg": "#697374"
  },
  "year-2019-05": {
+  "hq": true,
   "alt": "The Hollard wall in May 2019, newly planted",
   "w": 2880,
   "h": 2112,
@@ -1023,6 +1024,7 @@
   "avg": "#656c58"
  },
  "year-2019-08": {
+  "hq": true,
   "alt": "The Hollard wall in August 2019",
   "w": 2880,
   "h": 2112,
@@ -1037,6 +1039,7 @@
   "avg": "#576b44"
  },
  "year-2022-01": {
+  "hq": true,
   "alt": "The Hollard wall in January 2022",
   "w": 2880,
   "h": 2112,
@@ -1051,6 +1054,7 @@
   "avg": "#6e794f"
  },
  "year-2023-04": {
+  "hq": true,
   "alt": "The Hollard wall in April 2023",
   "w": 2880,
   "h": 2112,
@@ -1065,6 +1069,7 @@
   "avg": "#68794f"
  },
  "year-2025-02": {
+  "hq": true,
   "alt": "The Hollard wall in February 2025",
   "w": 2880,
   "h": 2112,

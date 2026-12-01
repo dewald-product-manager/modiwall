@@ -165,7 +165,7 @@ body { background: var(--cream); }
   background: linear-gradient(currentColor, currentColor) 100% var(--u) / 0 1px no-repeat, linear-gradient(var(--gold), var(--gold)) 0 var(--u) / 100% 1px no-repeat; }
 
 /* ---- from the journal: numbered stories on white paper, a running head with the way to all of them ---- */
-.jr__more, .jr__more.dusk { background: #fdfcf9; color: var(--ink); --hair: color-mix(in srgb, var(--ink) 16%, transparent); }
+.jr__more { background: #fdfcf9; color: var(--ink); --hair: color-mix(in srgb, var(--ink) 16%, transparent); }
 .jr__more .head h2 { color: var(--ink); } .jr__more .head > .lede { color: #3d5249; }
 /* the title set in two lines, the name larger and in italic, its aside close beside it behind a hairline */
 .jr__more .head:has(> .lede) { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: clamp(1.8rem, 4.2vw, 4.6rem); }
@@ -448,25 +448,24 @@ body:has(.art) { background: var(--cream); }
     .kick--rule::after { transform-origin: 0 50%; animation: ed-rule linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
     .jr__run::after { transform-origin: 100% 50%; }
     /* plates are uncovered from the foot, as a page is turned, and settle as they come to rest */
-    :is(.im figure > a, .pieces article > picture, .jy-yr__l picture, .jr__more .story__p, .ad__i picture, .case__i) { animation: ed-plate linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
-    :is(.im figure > a, .jr__more .story__p, .ad__i, .case__i) img { animation: ed-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
-    /* on the record: each plate is drawn up from its foot like a blind, the photograph easing back from close as it opens */
-    .record .ad__i picture { animation: rec-plate linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
-    .record .ad__i img { transform-origin: 50% 100%; animation: rec-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 70%; }
-    .record .ad__i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold); transform-origin: 0 50%; animation: ed-rule linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; }
-    .record .ad--flip .ad__i::after { transform-origin: 100% 50%; }
+    /* every photograph enters the same way: a soft-edged blind lifts from its foot, and the picture eases back from close
+       and a little dim as it opens. On the record a fine gold rule is drawn under each plate as it settles */
+    :is(.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .rcd__i picture, .sp__i) {
+      -webkit-mask: linear-gradient(to top, #000 42%, transparent 58%) 0 0 / 100% 260% no-repeat; mask: linear-gradient(to top, #000 42%, transparent 58%) 0 0 / 100% 260% no-repeat;
+      animation: plate-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    :is(.im figure > a, .story__p, .record .ad__i, .case__i, .rcd__i, .sp__i) img { transform-origin: 50% 100%; animation: plate-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 72%; }
+    :is(.record .ad__i, .rcd__i)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold, var(--olive)); transform-origin: 0 50%; animation: ed-rule linear both; animation-timeline: view(); animation-range: entry 25% cover 45%; }
+    :is(.record .ad--flip .ad__i, .rcd--flip .rcd__i)::after { transform-origin: 100% 50%; }
     /* the timeline's years and the numbered rows come up on their own beat */
     :is(.jy__s, .rows--n > div, .jy-n li, .jy-v__l li) { animation: ed-rise linear both; animation-timeline: view(); animation-range: entry 5% cover 26%; }
   }
 }
 @keyframes ed-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes ed-plate { from { clip-path: inset(18% 0 0 0); opacity: .35; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
-@keyframes ed-settle { from { transform: scale(1.08); } to { transform: scale(1); } }
-@keyframes rec-plate { from { clip-path: inset(100% 0 0 0); animation-timing-function: cubic-bezier(.6, 0, .25, 1); } to { clip-path: inset(0 0 0 0); } }
-@keyframes rec-settle { from { transform: scale(1.16) translateY(3%); filter: brightness(.7); animation-timing-function: cubic-bezier(.25, .6, .3, 1); } to { transform: none; filter: none; } }
+@keyframes plate-in { from { -webkit-mask-position: 0 0; mask-position: 0 0; animation-timing-function: cubic-bezier(.45, 0, .2, 1); } to { -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
+@keyframes plate-settle { from { transform: scale(1.14) translateY(2.5%); filter: brightness(.74) saturate(.86); animation-timing-function: cubic-bezier(.22, .7, .3, 1); } to { transform: none; filter: none; } }
 @keyframes ed-rise { from { opacity: 0; transform: translate3d(0, 1.6rem, 0); } to { opacity: 1; transform: none; } }
 /* where a dark section hands over to paper, a soft shaded edge rather than a hard cut */
-:is(.lit, .jy, .prov, .dusk:not(.jr__more), .record) + :is(.sec, section):not(.lit, .jy, .prov, .dusk, .cta, .record) { box-shadow: inset 0 2.4rem 3rem -2.6rem rgba(4, 18, 13, .28); }
+:is(.lit, .jy, .prov, .dusk, .record) + :is(.sec, section):not(.lit, .jy, .prov, .dusk, .cta, .record) { box-shadow: inset 0 2.4rem 3rem -2.6rem rgba(4, 18, 13, .28); }
 
 /* ---- asked about: serif questions behind fine rules, and the links as italic asides ---- */
 .split__head > .link { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.2rem, 1.4vw, 1.4rem); letter-spacing: 0; }
@@ -588,8 +587,8 @@ body:has(.art) { background: var(--cream); }
    leaves do, very slowly ---- */
 :is(.sec, .cta, .lit) { --sun-m: url(../img/fx/shade-a.webp); --sun-l: url(../img/fx/sun-a.webp); --sun-at: right top; --sun-o: 100% 0; --sun-c: rgba(70, 54, 28, .24); --sun-w: rgba(255, 253, 247, .75); position: relative; isolation: isolate; }
 :is(.sec, .cta, .lit):nth-of-type(even) { --sun-m: url(../img/fx/shade-b.webp); --sun-l: url(../img/fx/sun-b.webp); --sun-at: left top; --sun-o: 0 0; }
-:is(.dusk:not(.jr__more), .lit, .prov, .jy, .record, .cta, .im) { --sun-m: url(../img/fx/sun-a.webp); --sun-c: rgba(255, 230, 180, .13); }
-:is(.dusk:not(.jr__more), .lit, .prov, .jy, .record, .cta, .im):nth-of-type(even) { --sun-m: url(../img/fx/sun-b.webp); }
+:is(.dusk, .lit, .prov, .jy, .record, .cta, .im) { --sun-m: url(../img/fx/sun-a.webp); --sun-c: rgba(255, 230, 180, .13); }
+:is(.dusk, .lit, .prov, .jy, .record, .cta, .im):nth-of-type(even) { --sun-m: url(../img/fx/sun-b.webp); }
 :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   --sun-fade: linear-gradient(transparent, rgba(0, 0, 0, .3) 4rem, #000 14rem);
   -webkit-mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat, var(--sun-fade) 0 0 / 100% 100% no-repeat; -webkit-mask-composite: source-in;
@@ -597,7 +596,7 @@ body:has(.art) { background: var(--cream); }
   transform-origin: var(--sun-o); animation: sun-sway 19s ease-in-out infinite alternate; }
 :is(.sec, .cta, .lit)::after { background: var(--sun-c); }
 :is(.sec, .cta, .lit)::before { background: var(--sun-w); -webkit-mask-image: var(--sun-l), var(--sun-fade); mask-image: var(--sun-l), var(--sun-fade); }
-:is(.dusk:not(.jr__more), .lit, .prov, .jy, .record, .cta, .im)::before { content: none; }
+:is(.dusk, .lit, .prov, .jy, .record, .cta, .im)::before { content: none; }
 @keyframes sun-sway { 0% { transform: none; } 50% { transform: rotate(.5deg) translate3d(.4rem, .2rem, 0); } 100% { transform: rotate(-.35deg) translate3d(-.3rem, .35rem, 0); } }
 @media (prefers-reduced-motion: reduce) { :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { animation: none; } }
 @media (max-width: 800px) { :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { -webkit-mask-size: 170% auto, 100% 100%; mask-size: 170% auto, 100% 100%; } }
@@ -661,3 +660,170 @@ body:has(.art) { background: var(--cream); }
 :is(.dusk .cards b, .pick__t, .tile__cap) { transition: transform .9s var(--glide-in); }
 .press a:hover b { transform: none; }
 @media (prefers-reduced-motion: reduce) { :is(.story, .mix):hover img, .case__i:hover img, .pick:hover img { scale: 1; } .cards a:hover img, .tile a:hover img { transform: none; } }
+
+/* ---- the visit, at the check: the section drawn from the CAD, framed on the joint between two panels, where the fixings,
+   the wicks and the water passing down are what is checked ---- */
+.visit__v--draw { background: #030906; }
+.visit__draw { position: relative; overflow: clip; }
+.visit__draw .sect { position: absolute; left: 6%; top: 50%; width: 88%; height: auto; transform: translateY(-47.3%); }
+.visit__draw .sect__flow { stroke-dasharray: 23 23; stroke-dashoffset: 0; animation: sect-damp 2.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .visit__draw .sect__flow { animation: none; } }
+
+/* ---- on to the next section: one arrow everywhere, the same size, at the page's edge and the same height from the foot.
+   Where a section closes on a row of steps or names, the arrow ends that row, centred on it, and the row stops short of it ---- */
+.mat__next { width: 3rem; height: 3rem; right: var(--edge); bottom: clamp(1.6rem, 5vh, 3rem); }
+.mat__next svg { width: 1.05rem; height: 1.05rem; }
+.visit__pin > .mat__next { position: absolute; }
+@media (min-width: 801px) {
+  .cut__next { bottom: calc(clamp(1.4rem, 4vh, 2.6rem) - .1rem); }
+  .visit .page__next { bottom: calc(clamp(1.2rem, 3.4vh, 2.2rem) - .1rem); }
+  .rooms2__next { bottom: calc(clamp(1.3rem, 3.6vh, 2.4rem) - .1rem); } .rooms2__nav { right: calc(var(--edge) + 4.6rem); }
+  .names .page__next { bottom: calc(clamp(1.6rem, 4vh, 2.8rem) - .125rem); } .names__m { padding-right: calc(var(--gut) + 4.6rem); }
+}
+@media (max-width: 800px) { .mat__next, .names .page__next { right: var(--gut); bottom: 1.2rem; } }
+
+/* ---- the care page opens as a spread: the column stands as tall as the film beside it, the running head level with the
+   film's top and the words set large against its foot ---- */
+@media (min-width: 1241px) {
+  .visit__l { align-self: center; height: min(74vh, 52rem); grid-template-rows: auto 1fr; align-content: stretch; gap: 0; }
+  .visit__k { align-self: start; }
+  .visit__t > div { align-content: end; gap: clamp(1.4rem, 2.6vh, 2.2rem); }
+  .visit__t :is(h1, h2) { font-size: clamp(3.8rem, 6vw, 7.4rem); line-height: .9; letter-spacing: -.024em; max-width: 6.2em; }
+  .visit__t .lede { font-size: clamp(1.4rem, 1.9vw, 1.95rem); line-height: 1.26; max-width: 15em; }
+}
+
+/* ---- on the record, on the home page: the same dark page as the clients' record, gold for olive ---- */
+.recs.record { color: #e4e7e3; --hair: rgba(243, 238, 228, .2); --olive: var(--gold); }
+.recs.record :is(h2, h3, .rec b) { color: #f3eee4; }
+.recs.record .head h2 { font-size: clamp(3.6rem, 8vw, 8.4rem); }
+.recs .rcd__t p, .recs .rcd__t blockquote p { color: #e4e7e3; }
+.recs .rcd__t cite { color: #cdd3cd; }
+.recs .rec { border-top-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+.recs .rec a { color: #e4e7e3; border-bottom-color: rgba(243, 238, 228, .16); }
+.recs .rec a::before { background: rgba(243, 238, 228, .06); }
+@media (hover: hover) { .recs .rec a:hover { color: #fff; } }
+.recs .rcd__t .link { --u: 100%; background: linear-gradient(currentColor, currentColor) 100% var(--u) / 0 1px no-repeat, linear-gradient(var(--gold), var(--gold)) 0 var(--u) / 100% 1px no-repeat; }
+.recs.record { background: linear-gradient(#030906, #06251c); }
+
+/* ---- from the journal, on the care page: deep green like the record, the low sun through leaves across it ---- */
+.jr__more.dusk { background: linear-gradient(#06251c, #0a2a20); color: #f3eee4; --hair: rgba(243, 238, 228, .2); }
+.jr__more.dusk :is(.head h2, .story, .story b, .jr__run > .link) { color: #f3eee4; }
+.jr__more.dusk .head > .lede { color: #dfe6e1; }
+.jr__more.dusk .story small { color: #e7e2d4; }
+.jr__more.dusk .story__t > span { color: #d9e1dc; }
+.jr__more.dusk .story__p { background: #0f3327; }
+
+/* ---- the commission: the header opens dark over the page, and turns to the white bar once the form is scrolled ---- */
+body:has(main > .com) .top:not(.is-stuck), body:has(main > .com) .top:not(.is-stuck) .top__nav--r { background: #071611; color: #fff; --lg-m: #fff; }
+body:has(main > .com) .top:not(.is-stuck) .top__nav--r { background: none; }
+body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
+
+/* ---- the commission, set as an order form: a ruled running head, each question numbered above it, the start-from
+   pictures with legible captions, labels in small tracked capitals over fine underlines, asides in italic, and the
+   way on ruled off beneath. The form takes half the page; the photograph the other half ---- */
+.com__top .kick { display: flex; align-items: center; gap: 1.4rem; }
+.com__top .kick::after { content: ''; flex: 1; height: 1px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.com__top .lede { max-width: 26em; }
+.com__q::before { display: block; margin-bottom: 1.1rem; font: 500 .68rem/1.4 var(--font); letter-spacing: .26em; text-transform: uppercase; color: var(--olive); }
+.com[data-at="0"] .com__q::before { content: 'Question I of V' / 'Question 1 of 5'; }
+.com[data-at="1"] .com__q::before { content: 'Question II of V' / 'Question 2 of 5'; }
+.com[data-at="2"] .com__q::before { content: 'Question III of V' / 'Question 3 of 5'; }
+.com[data-at="3"] .com__q::before { content: 'Question IV of V' / 'Question 4 of 5'; }
+.com[data-at="4"] .com__q::before { content: 'Question V of V' / 'Question 5 of 5'; }
+.com .pick__t { gap: .3rem; padding-top: .85rem; }
+.com .pick__t b { font-size: clamp(1.3rem, 1.5vw, 1.55rem); line-height: 1.1; }
+.com .pick__t span { font-size: clamp(1.02rem, 1.05vw, 1.12rem); line-height: 1.32; opacity: .78; }
+.com .pick:has(:checked) .pick__t { border-top-color: var(--ink); }
+.com .f :is(input:not([type=radio], [type=checkbox], [type=range]), textarea) { font-size: 1.25rem; padding-block: .5rem .55rem; transition: border-color .4s, box-shadow .4s; }
+.com .f :is(input:not([type=radio], [type=checkbox], [type=range]), textarea):focus-visible { outline: 0; border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+.com .f :is(input, textarea)[aria-invalid=true] { border-bottom-color: #8f2a12 !important; box-shadow: 0 1px 0 #8f2a12; }
+.com .f__e { font: italic 400 1.05rem/1.35 var(--serif); color: #8f2a12; }
+.com .f small, .com__hint { font-family: var(--serif); font-style: italic; font-size: 1.1rem; line-height: 1.35; color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.com .check span { font-family: var(--serif); font-size: 1.12rem; line-height: 1.4; }
+.com__nav { margin-top: .6rem; padding-top: 1.4rem; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.com__nav .plain { font: 500 .7rem/1 var(--font); letter-spacing: .24em; text-transform: uppercase; color: var(--ink); padding: .9rem 0; }
+.com__count { margin-left: auto; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.com .form__msg:not(:empty) { flex-basis: 100%; font: italic 400 1.1rem/1.4 var(--serif); }
+@media (min-width: 1001px) {
+  .com { grid-template-columns: minmax(0, 50%) minmax(0, 50%); }
+  .vine { left: 50%; }
+  .com__main { padding-right: clamp(4.5rem, 6.2vw, 7.4rem); }
+  .com__main > * { max-width: 40rem; }
+}
+.com .f > .f__e { font: italic 400 1.05rem/1.35 var(--serif); letter-spacing: 0; text-transform: none; color: #8f2a12; }
+.com .f label.check { font: 400 1.12rem/1.4 var(--serif); letter-spacing: 0; text-transform: none; }
+.com .slide label { font: 500 .68rem/1.8 var(--font); letter-spacing: .22em; text-transform: uppercase; }
+.com .slide output { font-family: var(--serif); font-size: 1.35rem; }
+
+/* ---- one wall, six years: the button under the five photographs, and the timelapse it opens. A dark room, the wall
+   as large as the screen allows, the year below it turning over like a counter, a hairline for the time ---- */
+.jy-yr__foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.6rem 3rem; }
+.jy-yr__foot .jy-yr__say { margin-bottom: 0; }
+.jy-yr__go { display: inline-flex; align-items: center; gap: .9rem; min-height: 2.9rem; padding: .3rem 0 .55rem; background: none; border: 0; color: var(--ink); cursor: pointer;
+  font: 500 .72rem/1 var(--font); letter-spacing: .24em; text-transform: uppercase;
+  background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat, linear-gradient(var(--olive), var(--olive)) 0 100% / 100% 1px no-repeat; transition: background-size .75s cubic-bezier(.65, 0, .35, 1); }
+.jy-yr__go svg { width: .95rem; height: .95rem; fill: currentColor; }
+.jy-yr__go:is(:hover, :focus-visible) { background-position: 0 100%, 0 100%; background-size: 100% 1px, 100% 1px; }
+.tl { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: clamp(1rem, 3vh, 2.2rem) var(--edge, 1.5rem) clamp(1.2rem, 3.4vh, 2.4rem); border: 0; background: #030906; color: #f3eee4;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: clamp(.9rem, 2.2vh, 1.6rem); overflow: hidden; }
+.tl:not([open]) { display: none; }
+.tl::backdrop { background: #030906; }
+.tl[open] { animation: tl-in .7s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes tl-in { from { opacity: 0; } to { opacity: 1; } }
+.tl__stage { position: relative; align-self: center; justify-self: center; width: min(100%, calc((100vh - 12rem) * 2880 / 2112)); aspect-ratio: 2880 / 2112; overflow: clip; background: #06130e; }
+.tl__push { position: absolute; inset: 0; will-change: transform; transform-origin: 50% 46%; }
+.tl__f { position: absolute; inset: 0; will-change: opacity; }
+.tl__f :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tl__vig { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 12rem rgba(3, 9, 6, .45); }
+.tl.is-wait .tl__stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(243, 238, 228, .5); transform-origin: 0 50%; animation: tl-wait 1.2s ease-in-out infinite alternate; }
+@keyframes tl-wait { from { transform: scaleX(.05); } to { transform: scaleX(.6); } }
+.tl__hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 1rem clamp(1.4rem, 3vw, 3rem); width: min(100%, calc((100vh - 12rem) * 2880 / 2112)); justify-self: center; }
+.tl__yr { margin: 0; height: 1em; overflow: clip; font: 500 clamp(3rem, 6.4vw, 5.6rem)/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.02em; }
+.tl__col { display: block; will-change: transform; } .tl__col > span { display: block; height: 1em; }
+.tl__cap { margin: 0 0 .4rem; display: grid; gap: .35rem; }
+.tl__cap b { font: 500 .7rem/1.4 var(--font); letter-spacing: .26em; text-transform: uppercase; color: #e7e2d4; }
+.tl__cap span { font: italic 400 clamp(1.3rem, 1.9vw, 1.8rem)/1.2 var(--serif); color: #f3eee4; }
+.tl__ctl { display: flex; gap: 1.4rem; margin-bottom: .4rem; }
+.tl__b { min-height: 2.75rem; padding: .3rem 0 .5rem; background: linear-gradient(rgba(243, 238, 228, .45), rgba(243, 238, 228, .45)) 0 100% / 100% 1px no-repeat; border: 0; color: #f3eee4; cursor: pointer;
+  font: 500 .7rem/1 var(--font); letter-spacing: .24em; text-transform: uppercase; transition: background-size .6s, color .4s; }
+.tl__b:is(:hover, :focus-visible) { background-image: linear-gradient(#f3eee4, #f3eee4); }
+.tl__again { color: #f3eee4; background-image: linear-gradient(#b9b16a, #b9b16a); }
+.tl__bar { height: 1px; background: rgba(243, 238, 228, .16); width: min(100%, calc((100vh - 12rem) * 2880 / 2112)); justify-self: center; }
+.tl__bar i { display: block; height: 100%; background: #b9b16a; transform: scaleX(0); transform-origin: 0 50%; }
+@media (max-width: 700px) { .tl__hud { grid-template-columns: auto minmax(0, 1fr); } .tl__ctl { grid-column: 1 / -1; } .tl__stage, .tl__hud, .tl__bar { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .tl[open] { animation: none; } }
+
+/* ---- leaving a scene. A long jump dissolves into the colour of where it lands (main.js), so no book, walk or wall is
+   run through on the way; and scrolled out of, a pinned scene eases back and fades as the next section rises over it,
+   its controls going first ---- */
+.hop { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .46s cubic-bezier(.65, 0, .35, 1); }
+.hop.on { opacity: 1; } .hop.off { transition: opacity .85s cubic-bezier(.33, 1, .68, 1); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.book, .hall, .mat) { view-timeline: --scene block; }
+    :is(.book__pin, .hall__pin, .mat__pin) { animation: scene-out linear both; animation-timeline: --scene; animation-range: exit 0% exit 70%; }
+    :is(.book__bar, .book__tools, .hall__ui, .mat__next, .page__next) { animation: scene-ui linear both; animation-timeline: --scene; animation-range: exit 0% exit 18%; }
+  }
+}
+@keyframes scene-out { to { opacity: .2; transform: translate3d(0, 9%, 0) scale(.975); } }
+@keyframes scene-ui { to { opacity: 0; visibility: hidden; } }
+@media (max-width: 700px) { .tl { grid-template-rows: auto auto auto; align-content: center; } }
+/* the plate is uncovered from the page itself, never from a placeholder block */
+:is(.record .ad__i, .rcd__i) { background: none; }
+
+/* ---- a potted plant at the edge of a light section: one of the species we plant, in stone on a stone plinth, rendered
+   with the site's own tracer (tools/render/potted.py). It stands on the section's ground, behind the words, and the
+   leaves' shade falls over it as it does over the page. Only where there is room for it ---- */
+@media (min-width: 1100px) {
+  section.sec.potted { background-repeat: no-repeat; }
+  section.sec.potted--heart { background-image: url(../img/potted/heart.webp); }
+  section.sec.potted--monstera { background-image: url(../img/potted/monstera.webp); }
+  section.sec.potted--fern { background-image: url(../img/potted/fern.webp); }
+  section.sec.sps.potted { background-position: left -5rem bottom -1px; background-size: auto min(24%, 21rem); }
+  section.sec.band.potted--monstera { background-position: left -3.5rem bottom -1px; background-size: auto min(46%, 18rem); }
+  section.sec.fail.potted--fern { padding-bottom: calc(var(--sec) + 4rem); background-position: right -2.5rem bottom -1px; background-size: auto 17rem; }
+}
+
+/* ---- the journal on a phone: shut, the book has no contents or bookmark to offer, so its page controls sit in their place,
+   lower, and the ribbon hangs clear of them; they rise to their own row as the book opens ---- */
+@media (max-width: 900px) { .book__bar { transition: bottom .7s cubic-bezier(.22, 1, .36, 1); } .book:not(.is-open) .book__bar { bottom: 5.5rem; } }

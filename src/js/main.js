@@ -25,14 +25,22 @@ if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) $$('.b
 
 /* ---- header: always there, settling into its compact bar once the page moves ---- */
 const top = $('[data-top]');
+// the commission scrolls inside its own column, so moving that column settles the header as well
+const pane = $('.com__main');
 let ticking = false;
 function onScroll() {
   const y = page.y = scrollY;
-  top.classList.toggle('is-stuck', y > 40);
+  top.classList.toggle('is-stuck', y > 40 || (pane?.scrollTop ?? 0) > 40);
   // the header stays: fixed at the top of every page, whichever way the page is moving
   ticking = false;
 }
 addEventListener('scroll', () => {
+  if (!ticking) {
+    ticking = true;
+    requestAnimationFrame(onScroll);
+  }
+}, { passive: true });
+pane?.addEventListener('scroll', () => {
   if (!ticking) {
     ticking = true;
     requestAnimationFrame(onScroll);
@@ -287,6 +295,55 @@ $$('[data-lit]').forEach((sec) => {
   io.observe(wall);
 });
 
+/* ---- leaving a scene: a link that would scroll a long way down the page, through a book, a walk or a wall, never runs
+   the scene through on the way. The page dissolves into the colour of where it is going, is there, and clears ---- */
+{
+  const paint = (el) => {
+    for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.backgroundImage !== 'none' && n === el) return cs.backgroundImage;
+      if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') return cs.backgroundColor;
+    }
+    return getComputedStyle(document.body).backgroundColor;
+  };
+  const pad = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  let busy = false;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href*="#"]');
+    if (!a || busy || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = new URL(a.href, location.href);
+    if (url.pathname !== location.pathname || url.search !== location.search || url.hash.length < 2) return;
+    const to = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!to) return;
+    const y = Math.max(0, to.getBoundingClientRect().top + scrollY - pad());
+    if (Math.abs(y - scrollY) < innerHeight * 1.6) return; // near: the page simply glides there
+    e.preventDefault();
+    const arrive = () => {
+      scrollTo({ top: y, behavior: 'instant' });
+      history.pushState(null, '', url.hash);
+      if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+      to.focus({ preventScroll: true });
+    };
+    if (reduced) return arrive();
+    busy = true;
+    const veil = document.createElement('div');
+    veil.className = 'hop';
+    veil.setAttribute('aria-hidden', 'true');
+    veil.style.background = paint(to);
+    document.body.append(veil);
+    void veil.offsetWidth;
+    veil.classList.add('on');
+    setTimeout(() => {
+      arrive();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        veil.classList.add('off');
+        veil.classList.remove('on');
+        setTimeout(() => { veil.remove(); busy = false; }, 900);
+      }));
+    }, 460);
+  });
+}
+
 /* ---- every page's opening has a small arrow on to what follows it; a pinned opening keeps it on its pinned frame ---- */
 {
   const first = $('main > section:first-of-type:is(.ph, .names, .visit, .book, .pl, .vis-top)');
@@ -477,7 +534,7 @@ if (provs) provs.addEventListener('click', (e) => {
 });
 
 /* ---- the film, and one wall through the years ---- */
-for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years']]) {
+for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years'], ['[data-timelapse]', 'timelapse']]) {
   const el = $(sel);
   if (el) import('./reel.js').then((m) => m[fn](el));
 }

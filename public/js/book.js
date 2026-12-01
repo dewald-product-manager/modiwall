@@ -103,12 +103,12 @@ float con = exp(-max(d, 0.) * 17.) * .62 + exp(-max(edge(vP + vec2(-.11, .10), v
 c *= (1. - clamp(con, 0., .9)) * uLamp;
 o = vec4(c + (hash(gl_FragCoord.xy + 2.) - .5) / 200., 1.);
 }`;
-const RIB_L = 1.36 + 0.36;
+const RIB_L = 1.36 + 0.2;
 const RIB_VS = `#version 300 es
 layout(location=0) in vec2 aR; uniform mat4 uVP; uniform vec3 uAt; uniform float uDy, uCast, uT; out vec2 vR; out vec3 vP, vN; out float vDrop;
 vec3 path(float s, float side){
 float y = .68 - s * ${RIB_L.toFixed(3)} - uDy; float past = max(0., -.68 - y), sg = sign(uAt.x + .0001);
-float drop = smoothstep(.0, .13, past), lie = smoothstep(.10, .34, past);
+float drop = smoothstep(.0, .09, past), lie = smoothstep(.07, .2, past);
 float hw = .043 * (1. - .10 * lie);
 float x = uAt.x + sin(y * 2.1 + .6) * .006 + sg * (.02 * drop + .075 * lie * lie) + side * hw * cos(lie * .5);
 float yy = y + (1. - cos(drop * 1.57)) * .018 + side * hw * lie * .32 * sg;
@@ -261,6 +261,14 @@ x.textAlign = align;
 x.fillText(text, left, base);
 x.textAlign = 'left';
 };
+const head = (x, text, left, base, align = 'left') => {
+x.font = `500 21px ${TEXT}`;
+x.letterSpacing = '4.5px';
+x.textAlign = align;
+x.fillText(text.toUpperCase(), left, base);
+x.textAlign = 'left';
+x.letterSpacing = '0px';
+};
 const rule = (x, left, top, w, a = 0.2) => {
 x.globalAlpha = a;
 x.fillRect(left, top, w, 1.5);
@@ -312,7 +320,7 @@ groups.forEach((g, k) => {
 rule(x, 96, y, 808, 0.2);
 x.font = `400 64px ${DISP}`;
 x.fillText(g.name, 94, y + 92);
-line(x, `${g.list.length} stories`, `450 $px ${TEXT}`, 25, 904, y + 90, 'right');
+head(x, `${g.list.length} stories`, 904, y + 86, 'right');
 pg.hits.push({ x: 76, y: y + 4, w: 848, h: 132, to: 2 + Math.floor((k + 1) / 2) });
 y += 140;
 });
@@ -335,16 +343,16 @@ x.drawImage(img, L + (E - L - img.width * k) / 2, 96 + (400 - img.height * k) / 
 x.restore();
 img.close();
 block(x, g.name, `400 $px ${DISP}`, 84, 84, L - 4, 530, E - L);
-block(x, g.say, `400 $px ${DISP}`, 32, 40, L, 636, E - L);
+block(x, g.say, `italic 500 $px ${DISP}`, 34, 42, L, 634, E - L);
 pg.hits = [];
 const rows = g.list.length + (g.id === 'plants' ? 1 : 0);
 const step = Math.min(64, (PXH - 92 - 716) / rows);
 let y = 716;
 const row = (text, to) => {
 rule(x, L, y, E - L, 0.16);
-let px = 33;
-x.font = `400 ${px}px ${STRONG}`;
-while (x.measureText(text).width > 700 && px > 24) x.font = `400 ${--px}px ${STRONG}`;
+let px = 37;
+x.font = `500 ${px}px ${STRONG}`;
+while (x.measureText(text).width > 700 && px > 27) x.font = `500 ${--px}px ${STRONG}`;
 x.fillText(text, L, y + step * 0.67);
 line(x, String(to * 2 + 1), `400 $px ${STRONG}`, 28, E, y + step * 0.67, 'right');
 pg.hits.push({ x: L - 20, y: y + 2, w: E - L + 40, h: step - 3, to });
@@ -368,7 +376,7 @@ const C = 318; // where the words begin
 const g = groups.find((q) => q.id === s.group);
 const n = g.list.indexOf(s);
 x.fillStyle = GREEN;
-line(x, s.groupName, `400 $px ${STRONG}`, 28, L, 108);
+head(x, s.groupName, L, 104);
 x.fillStyle = INK;
 backTo(x);
 let px = 108;
@@ -389,21 +397,19 @@ block(x, s.quote, `400 $px ${DISP}`, 46, 54, C, floor + 46, E - C);
 }
 const top = Math.max(y + 50, 452);
 rule(x, L, top, E - L, 0.22);
-x.globalAlpha = 0.86;
-block(x, s.stand, `500 $px ${TEXT}`, 21.5, 33, L, top + 30, C - L - 28);
-x.globalAlpha = 1;
-const lead = 43;
+block(x, s.stand, `italic 500 $px ${DISP}`, 31, 37, L, top + 28, C - L - 30, 9);
+const lead = 49;
 const body = s.open ?? '';
 const W = E - C;
 const room = Math.floor((floor - top - 34) / lead);
 const bits = body.split(' ').flatMap((w) => w.split(/(?<=[a-z]{2}-)(?=[a-z]{2})/).map((q, k) => [q, k > 0]));
 let row = 0;
 let xx = C;
-const space = 8.4;
+const space = 9.6;
 for (let k = 0; k < bits.length; k++) {
 const [word, joined] = bits[k];
 const strong = k < 5;
-x.font = strong ? `400 34px ${STRONG}` : `450 27.5px ${TEXT}`;
+x.font = strong ? `500 40px ${STRONG}` : `500 31px ${TEXT}`;
 const w = x.measureText(word).width;
 const gap = xx > C && !joined ? space : 0;
 if (xx + gap + w > C + W) {
@@ -412,7 +418,7 @@ xx = C;
 if (row >= room) break;
 }
 const last = row === room - 1 && bits[k + 1] && xx + (xx > C ? gap : 0) + w + space + x.measureText(`${bits[k + 1][0]} …`).width > C + W;
-x.fillText(last ? `${word.replace(/[,.;:]$/, '')} …` : word, xx + (xx > C ? gap : 0), top + 48 + row * lead);
+x.fillText(last ? `${word.replace(/[,.;:]$/, '')} …` : word, xx + (xx > C ? gap : 0), top + 52 + row * lead);
 xx += (xx > C ? gap : 0) + w;
 if (last) break;
 }
@@ -422,7 +428,7 @@ const w = x.measureText('Read the whole story').width;
 x.fillStyle = GREEN;
 x.fillRect(L, PXH - 70, w, 3);
 x.fillStyle = INK;
-line(x, `${s.minutes} minute read`, `450 $px ${TEXT}`, 24, L + w + 34, PXH - 84);
+head(x, `${s.minutes} minute read`, L + w + 40, PXH - 86);
 line(x, String(spreadOf(i) * 2 + 1), `400 $px ${STRONG}`, 28, E, PXH - 84, 'right');
 void n;
 pg.hits = [BACK, { x: L - 24, y: PXH - 136, w: w + 48, h: 90, url: s.url }, { x: L, y: 170, w: E - L, h: y - 170, url: s.url }];
@@ -431,7 +437,7 @@ return x.canvas;
 const plants = (list, name, href, right) => async (pg) => {
 const x = sheet();
 x.fillStyle = GREEN;
-line(x, right ? 'Exterior' : 'Interior', `400 $px ${STRONG}`, 29, 100, 109);
+head(x, right ? 'Exterior' : 'Interior', 100, 104);
 x.fillStyle = INK;
 if (right) backTo(x);
 block(x, name, `400 $px ${DISP}`, 78, 80, 96, 170, 800);
@@ -442,10 +448,8 @@ const xx = 100 + (i % 3) * (cw + 16);
 const yy = 300 + Math.floor(i / 3) * 452;
 if (pics[i]) x.drawImage(pics[i], xx, yy, cw, cw);
 pics[i]?.close();
-block(x, common, `400 $px ${STRONG}`, 27, 30, xx, yy + cw + 22, cw, 2);
-x.globalAlpha = 0.8;
-block(x, latin, `italic 450 $px ${TEXT}`, 21, 27, xx, yy + cw + 92, cw, 2);
-x.globalAlpha = 1;
+block(x, common, `500 $px ${STRONG}`, 31, 33, xx, yy + cw + 20, cw, 2);
+block(x, latin, `italic 500 $px ${DISP}`, 25, 29, xx, yy + cw + 92, cw, 2);
 });
 rule(x, 100, PXH - 138, 800, 0.18);
 line(x, 'See them grown on a wall', `500 $px ${TEXT}`, 27, 100, PXH - 84);
@@ -497,7 +501,7 @@ while (q > 44 && wrap(x, s.quote, 800).length > 4) x.font = `400 ${(q -= 2)}px $
 block(x, s.quote, `400 $px ${DISP}`, q, q * 1.12, 94, 922, 806);
 } else if (how === 'framed') {
 lay(96, 96, 808, 1010);
-block(x, s.alt ?? '', `450 $px ${TEXT}`, 23, 33, 96, 1136, 560, 2);
+block(x, s.alt ?? '', `italic 500 $px ${DISP}`, 28, 34, 96, 1140, 600, 2);
 line(x, String(spreadOf(i) * 2), `400 $px ${STRONG}`, 28, 96, PXH - 84);
 } else lay(0, 0, PXW, PXH);
 img.close();
@@ -530,16 +534,10 @@ sheets.push({ board: 2, a: () => endpaper(true), b: () => cover(true) });
 sheets.forEach((q) => { q.aPg = {}; q.bPg = {}; });
 const N = sheets.length;
 const ENDS = N - 1; // the back board stays where it is
-const BLOCK = TH * 6;
-const LEVEL = BOARD * 1.02 + BLOCK;
-const settle = (d, lo) => { const w = Math.floor(d); return w + smooth(clamp((d - w - lo) / 0.2)); };
-const boardR = (x) => Math.max(BOARD, LEVEL - settle(Math.max(0, N - 1 - x), 0.65) * TH); // top of the back board
-const boardL = (x) => Math.max(BOARD * 1.02, LEVEL - settle(Math.max(0, x - 1), 0.6) * TH); // the front endpaper
-const topR = (k, x) => {
-const level = Math.max(boardR(x) + TH, LEVEL - settle(Math.max(0, k - x), 0.65) * TH);
-return level + (BOARD + (N - 1 - k) * TH - level) * (1 - smooth(clamp(x)));
-};
-const faceL = (k, x) => Math.max(boardL(x) + TH, LEVEL - settle(Math.max(0, x - 1 - k), 0.6) * TH);
+const DEPTH = 0.14;
+const SH = Math.min(TH, DEPTH / Math.max(1, N - 2)); // one sheet of this block
+const topR = (k) => BOARD + (N - 1 - k) * SH;
+const faceL = (k) => BOARD + k * SH;
 const blank = gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D, blank);
 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([243, 239, 230, 0]));
@@ -612,7 +610,7 @@ const [pageP, deskP, ribP] = await making;
 const wood = await texture(gl, await deskPic, { mip: true, sharp: 8 });
 const bake = mul(persp(0.95, 2, 0.1, 30), look(BAKE_EYE, [0.12, 0, 0]));
 const rib = ribbon();
-await Promise.all([print(sheets[0], 'a'), print(sheets[0], 'b'), print(sheets[1], 'a')]);
+await Promise.all([print(sheets[0], 'a'), print(sheets[0], 'b'), print(sheets[1], 'a'), print(sheets[N - 1], 'a'), print(sheets[N - 1], 'b')]);
 const size = sized(canvas, 2);
 const turn = { x: -1, v: 0 };
 const eye = { x: { x: 0.5, v: 0 }, y: { x: 0, v: 0 }, d: { x: 3, v: 0 }, t: { x: 0, v: 0 } };
@@ -660,7 +658,7 @@ for (let y = 0; y < c.height; y += 9) {
 x.fillRect(12, y, 7, 2);
 x.fillRect(RW - 19, y, 7, 2);
 }
-const tail = Math.round(c.height * ((1.36 + 0.185) / RIB_L));
+const tail = Math.round(c.height * ((1.36 + 0.12) / RIB_L));
 mark(x, RW / 2, tail, 112, ['#f6f2e8', '#b4f23a']);
 mark(x, RW / 2, Math.round(c.height * 0.055), 112, ['#f6f2e8', '#b4f23a']);
 x.globalAlpha = 0.5;
@@ -714,7 +712,7 @@ const near = k > x - 2.6 && k < x + 3.4 && Math.abs(turn.v) < 0.0009; // pages t
 if (near) {
 print(s, 'a');
 print(s, 'b');
-} else if (Math.abs(k - x) > 6 && k > 0) for (const f of ['a', 'b']) if (s[`${f}T`]) {
+} else if (Math.abs(k - x) > 6 && !s.board) for (const f of ['a', 'b']) if (s[`${f}T`]) {
 gl.deleteTexture(s[`${f}T`]);
 s[`${f}T`] = null;
 s[`${f}B`] = false;
@@ -733,12 +731,12 @@ const mx = follow(mouse.x, mouse.tx, dt, 240);
 const my = follow(mouse.y, mouse.ty, dt, 240);
 const wide = narrow ? 1.2 : 1.12 + opened * 1.06;
 const fov = 0.5;
-const need = Math.max((PH * (narrow ? 1.28 : 1.55)) / (2 * Math.tan(fov / 2)), wide / (2 * Math.tan(fov / 2) * asp));
+const need = Math.max((PH * (narrow ? 1.28 + 0.2 * (1 - opened) : 1.55)) / (2 * Math.tan(fov / 2)), wide / (2 * Math.tan(fov / 2) * asp)); // on a phone the shut book stands a little smaller, its ribbon clear of the controls
 const d = follow(eye.d, need, dt, 420);
 const ex = follow(eye.x, cx, dt, narrow ? 230 : 380);
 const lift = 0.22 + 0.10 * (1 - opened);
 const e = [ex + mx * 0.16, -d * Math.sin(lift) + my * -0.12, d * Math.cos(lift)];
-VP = mul(persp(fov, asp, 0.1, 30), look(e, [ex, narrow ? 0.0 : -0.012, 0]));
+VP = mul(persp(fov, asp, 0.1, 30), look(e, [ex, narrow ? -0.03 * (1 - opened) : -0.012, 0]));
 lamp += (1 - lamp) * (1 - Math.exp(-dt / 900));
 const light = [-1.35 + mx * 0.5, 1.3 - my * 0.4, 2.0];
 gl.viewport(0, 0, cw, ch);
@@ -784,11 +782,11 @@ const moving = g > 0 && g < 1;
 gl.uniform1f(u.uTurn, g);
 gl.uniform1f(u.uCurl, s.board ? 0.0 : 1.55);
 gl.uniform1f(u.uRest, s.board ? 0.0 : 0.42 * clamp((x - 1) * 1.6) * clamp((ENDS - x) * 1.6)); // flat where a page faces a board, so the two stay one size
-gl.uniform1f(u.uThick, k === N - 1 ? boardR(x) : k === 0 ? BOARD + (boardL(x) - BOARD * 1.02) * g : TH); // a board under a thin side stands up to the level
+gl.uniform1f(u.uThick, s.board ? BOARD : SH);
 gl.uniform1f(u.uW, s.board ? PW * 1.022 : PW);
 gl.uniform1f(u.uH, s.board ? PH * 1.026 : PH);
-gl.uniform1f(u.uBaseR, k === N - 1 ? 0 : k === 0 ? under + (N - 2) * TH + TH * 2.2 : topR(k, x) - TH);
-gl.uniform1f(u.uBaseL, k === 0 ? boardL(x) : faceL(k, x));
+gl.uniform1f(u.uBaseR, k === N - 1 ? 0 : k === 0 ? under + (N - 2) * SH : topR(k) - SH);
+gl.uniform1f(u.uBaseL, k === 0 ? BOARD : faceL(k));
 gl.uniform1f(u.uBoard, s.board ?? 0);
 gl.uniform1f(u.uShade, moving ? 0 : Math.sin(th));
 gl.uniform2f(u.uHf, k === hl.sheet ? hl.x : 0, hl.face);
@@ -912,7 +910,7 @@ let p = onto(topR(Math.max(0, shown), Math.max(0, shown)));
 if (p[0] < 0 && shown > 0) p = onto(faceL(shown - 1, shown));
 const [x, y] = p;
 const side0 = turn.x * ENDS > ribAt + 0.5 ? -0.076 : 0.076;
-if (Math.abs(x - side0) < 0.06 && y < -PH / 2 - 0.01 && y > -PH / 2 - 0.2) return { s: 0, tail: true };
+if (Math.abs(x - side0) < 0.06 && y < -PH / 2 - 0.01 && y > -PH / 2 - 0.22) return { s: 0, tail: true };
 if (Math.abs(y) > PH / 2 || Math.abs(x) > 1.02 || (shown === 0 && x < 0)) return { s: 0 };
 const s = x > 0 ? 1 : -1;
 const sh = s > 0 ? shown : shown - 1;

@@ -18,13 +18,20 @@ b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.05).toFixed(1)}px
 b.addEventListener('pointerleave', () => { b.style.translate = ''; });
 });
 const top = $('[data-top]');
+const pane = $('.com__main');
 let ticking = false;
 function onScroll() {
 const y = page.y = scrollY;
-top.classList.toggle('is-stuck', y > 40);
+top.classList.toggle('is-stuck', y > 40 || (pane?.scrollTop ?? 0) > 40);
 ticking = false;
 }
 addEventListener('scroll', () => {
+if (!ticking) {
+ticking = true;
+requestAnimationFrame(onScroll);
+}
+}, { passive: true });
+pane?.addEventListener('scroll', () => {
 if (!ticking) {
 ticking = true;
 requestAnimationFrame(onScroll);
@@ -247,6 +254,52 @@ io.disconnect();
 io.observe(wall);
 });
 {
+const paint = (el) => {
+for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+const cs = getComputedStyle(n);
+if (cs.backgroundImage !== 'none' && n === el) return cs.backgroundImage;
+if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') return cs.backgroundColor;
+}
+return getComputedStyle(document.body).backgroundColor;
+};
+const pad = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+let busy = false;
+document.addEventListener('click', (e) => {
+const a = e.target.closest('a[href*="#"]');
+if (!a || busy || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+const url = new URL(a.href, location.href);
+if (url.pathname !== location.pathname || url.search !== location.search || url.hash.length < 2) return;
+const to = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+if (!to) return;
+const y = Math.max(0, to.getBoundingClientRect().top + scrollY - pad());
+if (Math.abs(y - scrollY) < innerHeight * 1.6) return; // near: the page simply glides there
+e.preventDefault();
+const arrive = () => {
+scrollTo({ top: y, behavior: 'instant' });
+history.pushState(null, '', url.hash);
+if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+to.focus({ preventScroll: true });
+};
+if (reduced) return arrive();
+busy = true;
+const veil = document.createElement('div');
+veil.className = 'hop';
+veil.setAttribute('aria-hidden', 'true');
+veil.style.background = paint(to);
+document.body.append(veil);
+void veil.offsetWidth;
+veil.classList.add('on');
+setTimeout(() => {
+arrive();
+requestAnimationFrame(() => requestAnimationFrame(() => {
+veil.classList.add('off');
+veil.classList.remove('on');
+setTimeout(() => { veil.remove(); busy = false; }, 900);
+}));
+}, 460);
+});
+}
+{
 const first = $('main > section:first-of-type:is(.ph, .names, .visit, .book, .pl, .vis-top)');
 let next = first?.nextElementSibling;
 while (next && next.tagName !== 'SECTION') next = next.nextElementSibling;
@@ -377,11 +430,11 @@ const d = e.changedTouches[0].clientX - sx;
 if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
 }, { passive: true });
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=eef51a11', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=33acbf94', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=eef51a11' ? import('./book.js?v=eef51a11') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=33acbf94' ? import('./book.js?v=33acbf94') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=487b5b28').then((x) => x.initVisit(visit));
@@ -418,9 +471,9 @@ if (!b) return;
 $$('[data-prov-at]', provs).forEach((x) => x.setAttribute('aria-pressed', x === b));
 $$('[data-prov]', provs).forEach((x) => x.classList.toggle('on', x.dataset.prov === b.dataset.provAt));
 });
-for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years']]) {
+for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years'], ['[data-timelapse]', 'timelapse']]) {
 const el = $(sel);
-if (el) import('./reel.js?v=61d99f51').then((m) => m[fn](el));
+if (el) import('./reel.js?v=9078a0c7').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
 if (form) import('./form.js?v=0fb5438a').then((m) => m.initForm(form));
