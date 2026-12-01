@@ -136,6 +136,7 @@ body { background: var(--cream); }
 
 /* ---- on the record: set as the magazine pages it quotes ---- */
 .record { --gold: #b9b16a; }
+.golds:has(+ .record) { padding-bottom: clamp(2.6rem, 4.6vw, 4.4rem); } .golds + .record { padding-top: clamp(2.6rem, 4.6vw, 4.4rem); }
 /* a masthead: the running head and the years it covers, over a fine gold rule */
 .record__mast { display: flex; justify-content: space-between; gap: 2rem; margin-bottom: clamp(1.8rem, 3.4vw, 3rem); padding-bottom: 1.1rem; border-bottom: 1px solid color-mix(in srgb, var(--gold) 70%, transparent); color: #ece7da; }
 .record .head { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: clamp(1.8rem, 3.8vw, 4rem); margin-bottom: clamp(2.6rem, 4.6vw, 4.4rem); }
@@ -281,26 +282,27 @@ body:has(.art) { background: var(--cream); }
 .lg-leaf--c { transform-origin: 592px 440px; }
 .lg-leaf--b { transform-origin: 611px 403px; }
 .lg-leaf--a { transform-origin: 594px 397px; }
-@keyframes lg-stem { from { transform: scale(.7, .2); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lg-leaf-l { 0% { transform: scale(.55) rotate(14deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes lg-leaf-r { 0% { transform: scale(.55) rotate(-14deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lg-stem { from { transform: scale(.9, .6); } to { transform: none; } }
+@keyframes lg-leaf-l { from { transform: scale(.82) rotate(6deg); } to { transform: none; } }
+@keyframes lg-leaf-r { from { transform: scale(.82) rotate(-6deg); } to { transform: none; } }
+@keyframes lg-fade { from { opacity: 0; } to { opacity: 1; } }
 .lg-go .lg-spr { animation: none; }
-.lg-go .lg-stem { animation: lg-stem 1.2s 1.45s cubic-bezier(.16, 1, .3, 1) both; }
-.lg-go .lg-leaf--c { animation: lg-leaf-l 1.5s 1.9s cubic-bezier(.16, 1, .3, 1) both; }
-.lg-go .lg-leaf--b { animation: lg-leaf-r 1.5s 2.08s cubic-bezier(.16, 1, .3, 1) both; }
-.lg-go .lg-leaf--a { animation: lg-leaf-l 1.6s 2.26s cubic-bezier(.16, 1, .3, 1) both; }
+.lg-go .lg-stem { animation: lg-fade 1.4s cubic-bezier(.37, 0, .63, 1) both, lg-stem 2.2s cubic-bezier(.22, 1, .36, 1) both; }
+.lg-go .lg-leaf--c { animation: lg-fade 1.4s cubic-bezier(.37, 0, .63, 1) both, lg-leaf-l 2.2s cubic-bezier(.22, 1, .36, 1) both; }
+.lg-go .lg-leaf--b { animation: lg-fade 1.4s cubic-bezier(.37, 0, .63, 1) both, lg-leaf-r 2.2s cubic-bezier(.22, 1, .36, 1) both; }
+.lg-go .lg-leaf--a { animation: lg-fade 1.4s cubic-bezier(.37, 0, .63, 1) both, lg-leaf-l 2.2s cubic-bezier(.22, 1, .36, 1) both; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .top__logo:hover .lg-spr { animation: none; }
-  .top__logo:hover .lg-stem { animation: lg-stem 1s .2s cubic-bezier(.16, 1, .3, 1) both; }
-  .top__logo:hover .lg-leaf--c { animation: lg-leaf-l 1.2s .45s cubic-bezier(.16, 1, .3, 1) both; }
-  .top__logo:hover .lg-leaf--b { animation: lg-leaf-r 1.2s .58s cubic-bezier(.16, 1, .3, 1) both; }
-  .top__logo:hover .lg-leaf--a { animation: lg-leaf-l 1.3s .71s cubic-bezier(.16, 1, .3, 1) both; }
+  .top__logo:hover .lg-stem { animation: lg-stem 1s .2s cubic-bezier(.33, 1, .68, 1) both; }
+  .top__logo:hover .lg-leaf--c { animation: lg-leaf-l 1.2s .45s cubic-bezier(.33, 1, .68, 1) both; }
+  .top__logo:hover .lg-leaf--b { animation: lg-leaf-r 1.2s .58s cubic-bezier(.33, 1, .68, 1) both; }
+  .top__logo:hover .lg-leaf--a { animation: lg-leaf-l 1.3s .71s cubic-bezier(.33, 1, .68, 1) both; }
 }
 /* on arrival, the name in the header comes softly into focus, once */
 @media (prefers-reduced-motion: no-preference) {
-  .top .lg-name { animation: lg-name 1.8s .55s cubic-bezier(.22, .61, .36, 1) backwards; }
+  .top .lg-name { animation: lg-fade 1.6s .55s cubic-bezier(.37, 0, .63, 1) backwards, lg-name 2.6s .55s cubic-bezier(.22, 1, .36, 1) backwards; }
 }
-@keyframes lg-name { from { opacity: 0; filter: blur(5px); transform: translateX(-2%); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes lg-name { from { transform: translateX(-1%); } to { transform: none; } }
 
 /* ---- imagine with us: rooms that could hold a Modiwall, set as a magazine portfolio, each marked as a render ---- */
 .im { background: var(--cream); color: var(--ink); --hair: color-mix(in srgb, var(--ink) 18%, transparent); }
@@ -448,6 +450,11 @@ body:has(.art) { background: var(--cream); }
     /* plates are uncovered from the foot, as a page is turned, and settle as they come to rest */
     :is(.im figure > a, .pieces article > picture, .jy-yr__l picture, .jr__more .story__p, .ad__i picture, .case__i) { animation: ed-plate linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
     :is(.im figure > a, .jr__more .story__p, .ad__i, .case__i) img { animation: ed-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+    /* on the record: each plate is drawn up from its foot like a blind, the photograph easing back from close as it opens */
+    .record .ad__i picture { animation: rec-plate linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    .record .ad__i img { transform-origin: 50% 100%; animation: rec-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 70%; }
+    .record .ad__i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold); transform-origin: 0 50%; animation: ed-rule linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; }
+    .record .ad--flip .ad__i::after { transform-origin: 100% 50%; }
     /* the timeline's years and the numbered rows come up on their own beat */
     :is(.jy__s, .rows--n > div, .jy-n li, .jy-v__l li) { animation: ed-rise linear both; animation-timeline: view(); animation-range: entry 5% cover 26%; }
   }
@@ -455,6 +462,8 @@ body:has(.art) { background: var(--cream); }
 @keyframes ed-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes ed-plate { from { clip-path: inset(18% 0 0 0); opacity: .35; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
 @keyframes ed-settle { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes rec-plate { from { clip-path: inset(100% 0 0 0); animation-timing-function: cubic-bezier(.6, 0, .25, 1); } to { clip-path: inset(0 0 0 0); } }
+@keyframes rec-settle { from { transform: scale(1.16) translateY(3%); filter: brightness(.7); animation-timing-function: cubic-bezier(.25, .6, .3, 1); } to { transform: none; filter: none; } }
 @keyframes ed-rise { from { opacity: 0; transform: translate3d(0, 1.6rem, 0); } to { opacity: 1; transform: none; } }
 /* where a dark section hands over to paper, a soft shaded edge rather than a hard cut */
 :is(.lit, .jy, .prov, .dusk:not(.jr__more), .record) + :is(.sec, section):not(.lit, .jy, .prov, .dusk, .cta, .record) { box-shadow: inset 0 2.4rem 3rem -2.6rem rgba(4, 18, 13, .28); }
@@ -482,9 +491,9 @@ body:has(.art) { background: var(--cream); }
 .is-in.rec > li:nth-child(2) { transition-delay: .16s; }
 
 /* ---- in good company: no lamp, no glare; the names are set in quietly across the grid, and its hairlines are drawn ---- */
-.lit .logos img { opacity: .62; filter: brightness(0) invert(1); transition: opacity .7s, transform 1s cubic-bezier(.16, .84, .24, 1), filter 1s; }
+.lit .logos img { opacity: .62; filter: brightness(0) invert(1) drop-shadow(0 0 1.6rem rgba(255, 244, 218, 0)); transition: opacity 1s ease, transform 1.4s cubic-bezier(.16, .84, .24, 1), filter 1.4s ease; }
 /* a name drawn closer on the pointer: it grows a little and takes on a soft warm glow */
-.lit .logos li:hover img { opacity: 1; transform: scale(1.08); filter: brightness(0) invert(1) drop-shadow(0 0 .9rem rgba(255, 244, 218, .5)) drop-shadow(0 0 .2rem rgba(255, 255, 255, .4)); }
+.lit .logos li:hover img { opacity: 1; transform: scale(1.05); filter: brightness(0) invert(1) drop-shadow(0 0 1.6rem rgba(255, 244, 218, .22)); }
 @media (prefers-reduced-motion: reduce) { .lit .logos li:hover img { transform: none; } }
 .lit__w.is-set .logos li { opacity: 0; transform: translate3d(0, .6rem, 0) scale(.97); transition: opacity 1.8s cubic-bezier(.33, 0, .2, 1), transform 2.2s cubic-bezier(.16, .84, .24, 1); transition-delay: calc(var(--i, 0) * 140ms + .15s); will-change: opacity, transform; }
 .lit__w.is-in .logos li { opacity: 1; transform: none; }
@@ -552,10 +561,10 @@ body:has(.art) { background: var(--cream); }
 .lg-go .lg-line, .top__logo:hover .lg-line { display: none; }
 .lg-go .lg-fill, .top__logo:hover .lg-fill { mask: none; }
 .lg-in { transform-box: fill-box; transform-origin: 50% 100%; }
-.lg-go .lg-in { animation: lg-rise 1.7s cubic-bezier(.22, .61, .36, 1) backwards; }
-.lg-go .lg-in--m { animation-delay: .2s; } .lg-go .lg-in--w { animation-delay: .42s; }
-@keyframes lg-rise { 0% { opacity: 0; filter: blur(6px); transform: translateY(7%); } 100% { opacity: 1; filter: none; transform: none; } }
-.lg-go .lg-stem { animation-delay: 1.3s; } .lg-go .lg-leaf--c { animation-delay: 1.72s; } .lg-go .lg-leaf--b { animation-delay: 1.88s; } .lg-go .lg-leaf--a { animation-delay: 2.04s; }
+.lg-go .lg-in { animation: lg-fade 1.5s cubic-bezier(.37, 0, .63, 1) backwards, lg-rise 2.4s cubic-bezier(.22, 1, .36, 1) backwards; }
+.lg-go .lg-in--m { animation-delay: .15s; } .lg-go .lg-in--w { animation-delay: .35s; }
+@keyframes lg-rise { from { transform: translateY(3%); } to { transform: none; } }
+.lg-go .lg-stem { animation-delay: .95s; } .lg-go .lg-leaf--c { animation-delay: 1.2s; } .lg-go .lg-leaf--b { animation-delay: 1.32s; } .lg-go .lg-leaf--a { animation-delay: 1.44s; }
 .top__logo::before, .top__logo::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .lg-go .lg-in { animation: none; } }
 .first .loader { animation: lift 1.1s 2.75s cubic-bezier(.45, 0, .2, 1) forwards; }
@@ -563,7 +572,15 @@ body:has(.art) { background: var(--cream); }
 :is(.cream, .vis-top) .page__next { color: var(--ink); box-shadow: inset 0 0 0 1px rgba(15, 42, 32, .35); }
 @media (max-width: 800px) { .page__next { bottom: 1.2rem; right: var(--gut); } }
 .names .page__next { bottom: clamp(5.4rem, 12vh, 7rem); }
-@media (min-width: 1021px) { .top .logo { transform-origin: 16.55% 50%; } .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(33.1%) scale(1.2); } }
+/* the header on scroll: the wordmark recedes into the mark, then the mark glides to the centre and grows. Back at the
+   top the order turns round: the mark returns first and the wordmark comes out from behind it */
+@media (min-width: 1021px) {
+  .top .logo { transform-origin: 16.55% 50%; transition: transform 1.15s .05s cubic-bezier(.65, 0, .35, 1); }
+  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(33.1%) scale(1.2); transition: transform 1.15s .12s cubic-bezier(.65, 0, .35, 1); }
+  .top .lg-name { transform-box: fill-box; transform-origin: 0 50%; transition: opacity .9s .55s cubic-bezier(.37, 0, .63, 1), transform 1.2s .45s cubic-bezier(.22, 1, .36, 1); }
+  .top.is-stuck .lg-name, .top.is-stuck .top__logo:hover .lg-name { opacity: 0; transform: translateX(-3%) scale(.97); transition: opacity .45s cubic-bezier(.37, 0, .63, 1), transform .6s cubic-bezier(.55, 0, .45, 1); }
+}
+@media (min-width: 1021px) and (prefers-reduced-motion: reduce) { .top .logo, .top .lg-name { transition-duration: .01s; transition-delay: 0s; } }
 
 /* ---- light through leaves: low sun from a window, broken by the shadows of a delicious monster and a heart-leaf
    philodendron, traced from the site's own cut-outs. On paper it is a pale beam with the leaves' shade inside it; on dark
@@ -574,14 +591,16 @@ body:has(.art) { background: var(--cream); }
 :is(.dusk:not(.jr__more), .lit, .prov, .jy, .record, .cta, .im) { --sun-m: url(../img/fx/sun-a.webp); --sun-c: rgba(255, 230, 180, .13); }
 :is(.dusk:not(.jr__more), .lit, .prov, .jy, .record, .cta, .im):nth-of-type(even) { --sun-m: url(../img/fx/sun-b.webp); }
 :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  -webkit-mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat; mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat;
+  --sun-fade: linear-gradient(transparent, rgba(0, 0, 0, .3) 4rem, #000 14rem);
+  -webkit-mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat, var(--sun-fade) 0 0 / 100% 100% no-repeat; -webkit-mask-composite: source-in;
+  mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat, var(--sun-fade) 0 0 / 100% 100% no-repeat; mask-composite: intersect;
   transform-origin: var(--sun-o); animation: sun-sway 19s ease-in-out infinite alternate; }
 :is(.sec, .cta, .lit)::after { background: var(--sun-c); }
-:is(.sec, .cta, .lit)::before { background: var(--sun-w); -webkit-mask-image: var(--sun-l); mask-image: var(--sun-l); }
+:is(.sec, .cta, .lit)::before { background: var(--sun-w); -webkit-mask-image: var(--sun-l), var(--sun-fade); mask-image: var(--sun-l), var(--sun-fade); }
 :is(.dusk:not(.jr__more), .lit, .prov, .jy, .record, .cta, .im)::before { content: none; }
 @keyframes sun-sway { 0% { transform: none; } 50% { transform: rotate(.5deg) translate3d(.4rem, .2rem, 0); } 100% { transform: rotate(-.35deg) translate3d(-.3rem, .35rem, 0); } }
 @media (prefers-reduced-motion: reduce) { :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { animation: none; } }
-@media (max-width: 800px) { :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { -webkit-mask-size: 170% auto; mask-size: 170% auto; } }
+@media (max-width: 800px) { :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { -webkit-mask-size: 170% auto, 100% 100%; mask-size: 170% auto, 100% 100%; } }
 .cta { padding-bottom: var(--sec); }
 
 /* ---- cut through the wall: a section drawing, fine lines on the dark ground, cut material hatched, the water live ---- */
@@ -639,5 +658,6 @@ body:has(.art) { background: var(--cream); }
   .cards a:hover img, .tile a:hover img { transform: scale(1.04); }
 }
 .story b { transition: background-size var(--t-ui) var(--wipe); }
-:is(.press b, .dusk .cards b, .pick__t, .tile__cap) { transition: transform .9s var(--glide-in); }
+:is(.dusk .cards b, .pick__t, .tile__cap) { transition: transform .9s var(--glide-in); }
+.press a:hover b { transform: none; }
 @media (prefers-reduced-motion: reduce) { :is(.story, .mix):hover img, .case__i:hover img, .pick:hover img { scale: 1; } .cards a:hover img, .tile a:hover img { transform: none; } }

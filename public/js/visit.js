@@ -38,6 +38,12 @@ s.classList.toggle('gone', i < k);
 tasks.forEach((t) => t.classList.toggle('done', Number(t.dataset.visitTask) <= k));
 marks.forEach((m, i) => (i === k ? m.setAttribute('aria-current', 'step') : m.removeAttribute('aria-current')));
 };
+const near = new IntersectionObserver(([e]) => {
+if (!e.isIntersecting) return;
+near.disconnect();
+views.forEach((w, i) => load(i));
+}, { rootMargin: '150% 0px' });
+if (!reduced) near.observe(sec);
 sec.classList.add('is-ready');
 const key = views.map(() => -1);
 const draw = (p) => {

@@ -384,7 +384,7 @@ if (reduced) el.classList.add('is-flat');
 else (file === './book.js?v=eef51a11' ? import('./book.js?v=eef51a11') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
-if (visit) import('./visit.js?v=37ee7a39').then((x) => x.initVisit(visit));
+if (visit) import('./visit.js?v=487b5b28').then((x) => x.initVisit(visit));
 const plants = $('[data-plants]');
 if (plants) import('./plants.js?v=65668109').then((x) => x.initPlants(plants));
 const cut = $('[data-cut]');
