@@ -38,7 +38,7 @@ vec3 lin(vec3 c, float s){ return pow(c, vec3(2.4)) * s; }
 const WALL_FS = `#version 300 es
 ${COMMON}
 in vec3 vP; in vec2 vUv;
-uniform sampler2D uElev, uDepth, uCeil; uniform int uKind; uniform float uStops, uSide; uniform vec4 uS;
+uniform sampler2D uElev, uDepth, uCeil; uniform int uKind; uniform float uStops, uSide, uQ; uniform vec4 uS;
 out vec4 o;
 float along(float z){ return (${n2(GAP / 2)} - z - (uSide > 0. ? ${n2(GAP)} : 0.)) / ${n2(GAP * 2)}; }
 float up(float y){ return (${n2(ROOF)} - y) / ${n2(ROOF - FLOOR)}; }
@@ -52,40 +52,75 @@ void main(){
     vec2 uv = vec2(.75 + vP.x * .107, up(vP.y));
     col = elev(uv, 0.) * 1.35;
   } else if (uKind == 3) {
-    // walk into the planting until a leaf is met
-    vec3 v = normalize(vP - uCam); float inX = max(v.x * uSide, .05);
-    vec3 st = v * (${n2(LEAF + 0.15)} / inX);                    // from the front of the leaves to the panel behind
+    // walk into the planting until a leaf is met: the bay is a volume LEAF deep, its depth baked from the same leaves
+    // as its picture. More steps the more obliquely it is seen, fewer on a phone
+    vec3 v = normalize(vP - uCam); float inX = max(v.x * uSide, .035);
+    vec3 st = v * (${n2(LEAF + 0.15)} / inX);
     float bay = floor(-vP.z / ${n2(GAP)} + .5) * -${n2(GAP)};
-    float h = 1., hit = -1., last = 0.; const int N = 64;
-    float jit = hash(gl_FragCoord.xy) ;
-    for (int i = 0; i <= N; i++) {
-      float f = (float(i) + jit * .9) / float(N); vec3 p = vP + st * f;
-      if (abs(p.z - bay) > 1.70 || p.y > ${n2(ROOF - 0.03)}) break;
-      float d = textureLod(uDepth, vec2(along(p.z), up(p.y)), .8).r;   // a little blurred: the depth is 8-bit, and its steps would show as layers
-      if (d * ${n2(0.36 / (LEAF + 0.15))} >= 1. - f) { hit = f; break; }
+    const float K = ${n2(0.36 / (LEAF + 0.15))};
+    int N = int(mix(36., 112., smoothstep(.75, .08, inX)) * uQ);
+    float hit = -1., last = 0.;
+    float jit = hash(gl_FragCoord.xy + fract(uT) * 17.);
+    for (int i = 0; i < 112; i++) {
+      if (i > N) break;
+      float f = (float(i) + jit) / float(N); vec3 p = vP + st * f;
+      if (abs(p.z - bay) > 1.61 || p.y > ${n2(ROOF - 0.03)}) break;
+      float d = textureLod(uDepth, vec2(along(p.z), up(p.y)), .6).r;
+      if (d * K >= 1. - f) { hit = f; break; }
       last = f;
     }
-    if (hit < 0.) discard;
+    if (hit < 0.) discard;                                               // through a gap, past the last leaf: the hall shows
     float a = last, b = hit;
-    for (int i = 0; i < 7; i++) { float m = (a + b) * .5; vec3 p = vP + st * m; float d = textureLod(uDepth, vec2(along(p.z), up(p.y)), .8).r; if (d * ${n2(0.36 / (LEAF + 0.15))} >= 1. - m) b = m; else a = m; }
+    for (int i = 0; i < 8; i++) { float m = (a + b) * .5; vec3 p = vP + st * m; float d = textureLod(uDepth, vec2(along(p.z), up(p.y)), .4).r; if (d * K >= 1. - m) b = m; else a = m; }
     vec3 p = vP + st * b; vec2 uv = vec2(along(p.z), up(p.y));
-    float sway = .0016 * textureLod(uDepth, uv, 2.).r; uv += vec2(sin(uT * .7 + p.z * 2.1 + p.y), cos(uT * .55 + p.z * 1.7)) * sway;
-    col = elev(uv, -.4);
-    // light the relief itself, so every leaf reads as a form and not as a print: faces that turn up catch the line of
-    // light in the ceiling, the deep places between leaves fall into shade, and a leaf throws a soft shadow on the ones below
-    float d0 = textureLod(uDepth, uv, .8).r;
-    const vec2 e = vec2(.0019, .0042);
-    float gx = textureLod(uDepth, uv + vec2(e.x, 0.), 1.2).r - textureLod(uDepth, uv - vec2(e.x, 0.), 1.2).r;
-    float gy = textureLod(uDepth, uv + vec2(0., e.y), 1.2).r - textureLod(uDepth, uv - vec2(0., e.y), 1.2).r;
-    float facing = clamp(gy * 4.6 - abs(gx) * 1.5, -1., 1.);           // up, towards the ceiling light, is bright
-    float cav = mix(.26, 1.12, smoothstep(.04, .9, d0));                  // deeper hollows: the planting has real depth                // the hollows between leaves
-    float sh = 0.;
-    for (int k = 1; k <= 5; k++) { float q = float(k); sh = max(sh, textureLod(uDepth, uv - vec2(0., .011 * q), 1.).r - d0 - q * .045); }
-    float shade = clamp(1. - smoothstep(0., .5, sh) * .62, .36, 1.);
-    float spec = pow(max(facing, 0.), 3.) * smoothstep(.45, .95, d0);  // the waxy top of a leaf that faces the light
-    col *= cav * shade * (.84 + .38 * facing) * mix(.82, 1.12, smoothstep(.25, .95, d0));   // forward leaves take more of the light
-    col += vec3(.95, 1., .9) * spec * .05 * (.4 + dot(col, vec3(.3, .55, .15)) * 6.);
-    col *= 1. + .35 * pow(1. - abs(v.x), 3.);
+    // the leaves stir, a few millimetres, the front ones more
+    float d0 = textureLod(uDepth, uv, .6).r;
+    uv += vec2(soft(vec2(p.z * 3.1 + uT * .35, p.y * 2.3)) - .5, soft(vec2(p.y * 2.7 - uT * .28, p.z * 2.9)) - .5) * .0011 * d0;
+    // an explicit level of detail from the distance and the angle: neighbouring pixels can land on different leaves, and
+    // screen derivatives across that jump would pick a blurred level and draw a seam
+    float lodE = clamp(log2(distance(p, uCam) * .0011 / (.25 + .75 * inX) / .0036) - .35, 0., 6.);
+    col = lin(textureLod(uElev, vec2(uv.x, clamp(uv.y, .002, .998)), lodE).rgb, uS.x);
+    // the shape of each leaf, from the depth: a normal in the hall's own space
+    const float H = .36;
+    vec2 tx = vec2(1.6 / 1512., 1.6 / 651.);
+    float dl = textureLod(uDepth, uv - vec2(tx.x, 0.), 1.).r, dr = textureLod(uDepth, uv + vec2(tx.x, 0.), 1.).r;
+    float dd = textureLod(uDepth, uv - vec2(0., tx.y), 1.).r, du = textureLod(uDepth, uv + vec2(0., tx.y), 1.).r;
+    float su = clamp((dr - dl) * H / (2. * tx.x * ${n2(GAP * 2)}), -2.5, 2.5);          // rise per metre along the bay
+    float sv = clamp((du - dd) * H / (2. * tx.y * ${n2(ROOF - FLOOR)}), -2.5, 2.5);     // and down it
+    vec3 N0 = vec3(-uSide, 0., 0.);
+    vec3 n = normalize(N0 + vec3(0., -sv, -su));
+    // the bay's light: a slot in the head above the front of the leaves, and the line along the ceiling
+    vec3 Ls = vec3(uSide * ${n2(HALF - LEAF - 0.06)}, ${n2(ROOF - 0.08)}, p.z);
+    vec3 l = normalize(Ls - p);
+    vec3 l2 = normalize(vec3(0., ${n2(ROOF)}, p.z + .6) - p);
+    // self-shadow: from the leaf toward the slot, through the depth field; a leaf above shades the one beneath
+    float vis = 1., t = .012;
+    float hp = d0 * H;
+    for (int k = 0; k < 10; k++) {
+      vec3 q = p + l * t;
+      float hq = hp + t * dot(l, N0);                                   // how far out from the panel the ray now is
+      float dq = textureLod(uDepth, vec2(along(q.z), up(q.y)), 1.2).r * H;
+      vis = min(vis, clamp(12. * (hq - dq) / t + .5, 0., 1.));
+      t *= 1.45;
+      if (t > .3) break;
+    }
+    vis = mix(.42, 1., smoothstep(0., 1., vis));
+    // the hollows between leaves fall away into shade
+    float wide = textureLod(uDepth, uv, 4.).r;
+    float ao = clamp(1. - max(wide - d0, 0.) * 2.6, .30, 1.) * mix(.55, 1.08, smoothstep(.05, .9, d0));
+    float wrap = clamp((dot(n, l) + .45) / 1.45, 0., 1.), wrap0 = clamp((dot(N0, l) + .45) / 1.45, .15, 1.);
+    float relit = mix(1., wrap / wrap0, .55) * vis + .18 * max(dot(n, l2), 0.);   // relief on top of the baked light
+    col *= relit * ao;
+    // where the ray meets the steep flank of a leaf (the heightfield's cliffs, which would smear the picture sideways) it is
+    // looking into the gap between two layers of leaves: that is shade, not more leaf
+    float cliff = smoothstep(.9, 2.3, length(vec2(su, sv * .6)));
+    col *= 1. - cliff * .62;
+    // a waxy glint where a leaf turns its face between the light and the eye: it moves as you walk, so leaves read as forms
+    vec3 hv = normalize(l - v);
+    float leaf = smoothstep(.25, .8, d0);
+    col += vec3(.80, .86, .72) * pow(max(dot(n, hv), 0.), 46.) * .10 * vis * leaf;
+    col += col * vec3(.25, .45, .12) * pow(max(dot(v, l), 0.), 3.) * (1. - vis) * leaf;   // light through a leaf, from behind
+    col *= 1. + .30 * pow(1. - abs(v.x), 3.);
   } else if (uKind == 5 || uKind == 6) {
     // charcoal powder-coated steel, grey and never black: a soft sheen that takes a little of the leaves above it and of the light line
     vec3 v = normalize(vP - uCam);
@@ -236,6 +271,29 @@ const viewM = (x, y, z, yaw, pitch) => {
   return mul(r, t);
 };
 
+async function depth16(gl, url) {
+  const img = await picture(url, true);
+  const { width: w, height: h } = img;
+  const c = new OffscreenCanvas(w, h);
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  img.close();
+  const px = x.getImageData(0, 0, w, h).data;
+  const f = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) f[i] = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535;
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, f);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (gl.getError() !== gl.NO_ERROR) throw new Error('depth16');
+  return t;
+}
+
 export async function initCorridor(sec, frames, open) {
   const stage = sec.querySelector('[data-hall]');
   const canvas = sec.querySelector('[data-hall-canvas]');
@@ -269,6 +327,13 @@ export async function initCorridor(sec, frames, open) {
       T.push(await texture(gl, p, { mip: true, wrap: 's', sharp: 8 }));
       p.close();
     }
+    // the planting's relief at sixteen bits, unpacked to a half-float texture, so the leaves have no eight-bit steps;
+    // if it cannot be had, the eight-bit relief above stays
+    try {
+      const d16 = await depth16(gl, new URL('../img/room/hall-depth16.webp', import.meta.url).href);
+      gl.deleteTexture(T[1]);
+      T[1] = d16;
+    } catch { /* keeps the eight-bit relief */ }
   } catch {
     return fail();
   }
@@ -538,6 +603,7 @@ export async function initCorridor(sec, frames, open) {
       gl.uniform1f(P.u.uFlip, flip);
       for (const [n, i] of [['uTex', 0], ['uElev', 1], ['uDepth', 2], ['uCeil', 3], ['uFloor', 4], ['uMirror', 5]]) if (P.u[n]) gl.uniform1i(P.u[n], i);
       if (P.u.uS) gl.uniform4f(P.u.uS, ROOM.hall.elev, ROOM.hall.ceil, ROOM.hall.floor, 0);
+      if (P.u.uQ) gl.uniform1f(P.u.uQ, page.w < 800 ? 0.62 : 1);
     };
     T.forEach((x, i) => bind(i + 1, x));
     const seen = list.map((p, n) => ({ p, n })).filter(({ n }) => Math.abs(n - s) < 8.5);

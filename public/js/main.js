@@ -169,7 +169,7 @@ if (night) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(night, 1).then(() => import('./room.js?v=293d82a9')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
+quiet(night, 1).then(() => import('./room.js?v=2e0877f2')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
 }, { rootMargin: '220% 0px' });
 near.observe(night);
 }
@@ -184,7 +184,7 @@ let begun = false;
 const begin = () => {
 if (begun) return;
 begun = true;
-import('./materials.js?v=71e21760').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
+import('./materials.js?v=39930762').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
 };
 if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
 const near = new IntersectionObserver(([e]) => {
@@ -368,7 +368,7 @@ body.animate({ height: ['0px', `${body.offsetHeight}px`] }, ease);
 });
 const filters = $('[data-filters]');
 const hall = $('[data-hall-page]');
-if (hall) import('./corridor.js?v=3e5d9abe').then(async (m) => {
+if (hall) import('./corridor.js?v=b5e15334').then(async (m) => {
 const frames = $$('[data-frame]');
 const rows = $$('.cards li');
 const status = $('[data-filter-status]');

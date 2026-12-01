@@ -45,10 +45,20 @@ def rooms(k,exp=.78):
     h,w=ids.shape; M=np.zeros((h,w,3)); pl=(ids>0)&(A[...,0,3]<1e5)&(ids<=max(rec)); M[pl,0]=L[ids[pl],0]/12; M[pl,1]=L[ids[pl],1]/5; M[pl,2]=.08+.9*np.round(A[...,2,2][pl].clip(0,1)*6)/6
     P=A[...,3,:3]; bk=(~pl)&(P[...,2]<.06)&(np.abs(P[...,0])<6)&(P[...,1]>.14)&(P[...,1]<5.14)&(A[...,1,:3].max(-1)<.03)&(A[...,0,3]<1e5); M[bk,0]=(P[...,0][bk]+6)/12; M[bk,1]=(P[...,1][bk]-.16)/5; M[bk,2]=.04
     Image.fromarray((M[::2,::2].clip(0,1)*255+.5).astype('u1')).save(f'{OUT}/{k}-map.webp',lossless=True,method=6); print(k,{f:os.path.getsize(f'{OUT}/{f}')//1024 for f in os.listdir(OUT) if f.startswith(k+'-')})
+def depth16(X,name,blur=1.1):
+    """the planting's depth at sixteen bits, high byte in red and low in green, lossless: the hall unpacks it to a float
+    texture, so the leaves' relief has no eight-bit steps"""
+    d=np.clip((X+2.15+.15)/.5,0,1); d=gaussian_filter(d,blur)
+    if d.shape[1]>2016: d=np.asarray(Image.fromarray(d.astype(np.float32),'F').resize((2016,round(d.shape[0]*2016/d.shape[1])),Image.LANCZOS))
+    v=(np.round(np.clip(d,0,1)*4095).astype(np.uint32)<<4)                         # twelve bits: sixteen times finer than eight, and small
+    Image.fromarray(np.dstack([(v>>8).astype('u1'),(v&255).astype('u1'),np.zeros(v.shape,'u1')]),'RGB').save(f'{OUT}/{name}.webp',lossless=True,method=6)
 def hall():
     sc={}
+    only=os.environ.get('ONLY','elev,floor,ceil').split(',')
     for n,q in(('elev',62),('floor',58),('ceil',52)):
+        if n not in only: sc[n]=json.loads(open(DATA).read().split('export const ROOM = ')[1].strip().rstrip(';'))['hall'][n]; continue
         a,al,c=rt.load('hall_'+n); A=rt.aov('hall_'+n); x=denoise(a.sum(2),A,keep=.1,levels=5); s=min(float(np.percentile(x.max(-1),99.7)),2.4); sc[n]=round(s,4); e=(np.clip(x/s,0,1))**(1/2.4); avif(e,'hall-'+n,q); rt.save(f'out/ex_hall_{n}.png',x,.8)
+        if n=='elev': depth16(A[...,3,0],'hall-depth16')
         if n=='elev': X=A[...,3,0]; d=np.clip((X+2.15+.15)/.5,0,1); Image.fromarray((gaussian_filter(d,2.2)*255+.5).astype('u1')).resize((1512,651),Image.LANCZOS).convert('RGB').save(f'{OUT}/hall-depth.avif',quality=84,speed=4)
     data('hall',sc); print(sc,{f:os.path.getsize(f'{OUT}/{f}')//1024 for f in os.listdir(OUT) if f.startswith('hall')})
 if __name__=='__main__':

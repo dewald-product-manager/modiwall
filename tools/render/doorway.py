@@ -26,7 +26,7 @@ TY, TZ = .30, .48                     # the reservoirs: height, and how far they
 def pebbles(x0, x1, z0, z1, y, seed):
     """White river pebbles laid two deep on the grid over the water: flattened, every one its own size and turn."""
     r = np.random.default_rng(seed); pts = []
-    for layer, (n_per, lift) in enumerate(((560, 0.), (330, .026))):
+    for layer, (n_per, lift) in enumerate(((900, 0.), (560, .02))):
         n = int(n_per * (x1 - x0) * (z1 - z0))
         c = np.stack([r.uniform(x0 + .02, x1 - .02, n), np.full(n, y + lift), r.uniform(z0 + .02, z1 - .02, n)], 1)
         pts.append(c)
@@ -39,7 +39,7 @@ def pebbles(x0, x1, z0, z1, y, seed):
     F0 = np.concatenate([F0[:, [0, 1, 2]], F0[:, [0, 2, 3]]])
     P, F = [], []
     for k, p in enumerate(c):
-        a = r.uniform(.026, .046); e = np.array([a * r.uniform(1., 1.5), a * r.uniform(.45, .62), a])
+        a = r.uniform(.024, .040); e = np.array([a * r.uniform(1., 1.5), a * r.uniform(.45, .62), a])
         th = r.uniform(0, np.pi); R = np.array([[np.cos(th), 0, np.sin(th)], [0, 1, 0], [-np.sin(th), 0, np.cos(th)]])
         q = (S * e) @ R.T + p + [0, e[1] * .85, 0]
         F.append(F0 + len(P) * len(S)); P.append(q)
@@ -49,8 +49,8 @@ def pebbles(x0, x1, z0, z1, y, seed):
 def build(name):
     s = Scene(name, tex=2048)
     m = darks(s)
-    conc = s.mat('conc', (.70, .68, .64), .52, spec=.42, tBase='ptex/cem_d.png', tNorm='ptex/cem_n.png', tRough='ptex/cem_r.png', scale=1 / 3.4, box=True, nStr=.25)
-    char = s.mat('char', (.034, .035, .036), .42, metal=1, spec=.5)          # charcoal steel: the portal and the tanks
+    conc = s.mat('conc', (.70, .68, .64), .34, spec=.42, tBase='ptex/cem_d.png', tNorm='ptex/cem_n.png', tRough='ptex/cem_r.png', scale=1 / 3.4, box=True, nStr=.25)
+    char = s.mat('char', (.05, .051, .052), .38, metal=1, spec=.5)          # charcoal steel: the portal and the tanks
     peb = s.mat('peb', (.80, .78, .74), .62, spec=.25)
     dark = s.mat('hallin', (.012, .018, .015), .9)
     plaster = m['lime']
@@ -78,35 +78,39 @@ def build(name):
     plantwall(s, K, keep, 13, 1, frame=xf(t=(XL, TY, -.06)), scale=1.0)
     # the portal: a slim charcoal steel frame lining the opening through the wall, its face proud of the leaves
     zf = .24
-    s.box((-DW - PF, 0, -DEEP), (-DW, DH + PF, zf), char, .003)
-    s.box((DW, 0, -DEEP), (DW + PF, DH + PF, zf), char, .003)
-    s.box((-DW - PF, DH, -DEEP), (DW + PF, DH + PF, zf), char, .003)
-    s.box((-DW, -.002, -DEEP), (DW, .006, zf), char, .002)                      # a steel threshold
+    bz = s.mat('portal', (.20, .155, .11), .32, metal=1, spec=.5)               # dark bronze, softly brushed
+    s.box((-DW - PF, 0, -DEEP), (-DW, DH + PF, zf), bz, .004)
+    s.box((DW, 0, -DEEP), (DW + PF, DH + PF, zf), bz, .004)
+    s.box((-DW - PF, DH, -DEEP), (DW + PF, DH + PF, zf), bz, .004)
+    # a concealed light in the head, washing down the reveals and onto the threshold
+    s.quad((-DW + .02, DH - .004, zf - .03), (2 * DW - .04, 0, 0), (0, 0, -.05), (34, 30, 23), 0)
+    # a threshold of travertine, one block, running out a little into the room
+    s.box((-DW - PF - .04, 0, -DEEP), (DW + PF + .04, .014, zf + .30), m['tvb'], .004)
     # beyond it, the hall: dark, so the reveal is lit only from this side (the page draws the hall itself there)
     s.box((-1.6, -.2, -9.), (1.6, 0, -DEEP), dark); s.box((-1.6, DH + PF, -9.), (1.6, 3.2, -DEEP), dark)
     s.box((-1.7, 0, -9.), (-DW - PF, 3.2, -DEEP - .01), dark); s.box((DW + PF, 0, -9.), (1.7, 3.2, -DEEP - .01), dark)
     # the reservoirs, one each side, charcoal steel with a folded lip; pebbles on the grid over the water
     for x0, x1 in ((XL, -DW - PF - .02), (DW + PF + .02, XR)):
-        s.box((x0, .012, -.30), (x1, TY - .012, TZ), char, .004)
-        s.box((x0, TY - .012, -.30), (x1, TY, TZ + .008), char, .002)
-        s.box((x0 + .012, TY - .05, -.28), (x1 - .012, TY - .044, TZ - .012), m['black'])      # the grid's shadow line
-        P, F = pebbles(x0 + .015, x1 - .015, -.25, TZ - .015, TY - .044, int(abs(x0) * 100))
+        s.box((x0, .012, -.30), (x1, TY - .03, TZ), char, .004)                          # the tank, below its lip
+        s.box((x0, TY - .03, TZ - .012), (x1, TY, TZ), char, .002)                     # the folded lip, front
+        s.box((x0 + (0 if x0 < 0 else 0), TY - .03, -.30), (x0 + .012, TY, TZ), char, .002); s.box((x1 - .012, TY - .03, -.30), (x1, TY, TZ), char, .002)
+        s.box((x0 + .012, TY - .07, -.28), (x1 - .012, TY - .054, TZ - .012), m['black'])      # the grid, in shadow
+        P, F = pebbles(x0 + .02, x1 - .02, -.25, TZ - .022, TY - .054, int(abs(x0) * 100))
         s.add(s.mesh(P, F, peb))
     # the room: a long low bench of walnut at the left with two vessels; two tall stone jars at the right
-    bx0, bx1, bz0, bz1 = -2.72, -1.32, .95, 1.37
-    s.box((bx0 + .05, 0, bz0 + .05), (bx0 + .13, .38, bz1 - .05), m['smokeb'], .004); s.box((bx1 - .13, 0, bz0 + .05), (bx1 - .05, .38, bz1 - .05), m['smokeb'], .004)
-    s.box((bx0, .38, bz0), (bx1, .44, bz1), m['smokeb'], .006)
-    gltf(s, 'ceramic_vase_01', place((-2.38, .44, 1.16), .4), height=.36)
-    gltf(s, 'ceramic_vase_04', place((-1.98, .44, 1.12), 1.3), height=.22)
+    # a long block of travertine for a bench, a dark vessel and a pale one on it
+    s.box((-2.85, 0, .95), (-1.30, .40, 1.40), m['tvb'], .012)
+    gltf(s, 'ceramic_vase_04', place((-2.45, .40, 1.15), .4), height=.30, tint=(.22, .21, .19))
+    gltf(s, 'ceramic_vase_01', place((-2.05, .40, 1.20), 1.3), height=.22)
     gltf(s, 'ceramic_vase_02', place((2.05, 0, .95), .3), height=.74)
     gltf(s, 'ceramic_vase_01', place((2.5, 0, 1.15), 2.0), height=.5)
     # low sun through the windows, from the left and a little behind the camera, and the sky beyond
-    s.sun = dict(dir=[-.80, .42, .43], size=.06, e=[9.0, 7.9, 6.2], group=0)
+    s.sun = dict(dir=[-.80, .42, .43], size=.06, e=[13.0, 11.4, 8.9], group=0)
     s.sky = dict(up=[.42, .55, .78], hor=[.92, .88, .80], down=[.18, .17, .15], e=1.3, group=0)
     # a rooflight the length of the wall, a little in front of it, so the planting is washed from above as it is grown
-    s.quad((XL, CE - .004, .30), (XR - XL, 0, 0), (0, 0, .55), (11, 10.4, 9.4), 0)
+    s.quad((XL, CE - .004, .02), (XR - XL, 0, 0), (0, 0, .42), (12, 11.2, 10), 0)
     # and the room behind the camera, open to the garden: its light fills the room softly from the front
-    s.quad((XL, .2, 6.2), (XR - XL, 0, 0), (0, 2.9, 0), (1.5, 1.55, 1.6), 0)
+    s.quad((XL, .2, 6.2), (XR - XL, 0, 0), (0, 2.9, 0), (1.0, 1.04, 1.08), 0)
     s.save()
     return s
 

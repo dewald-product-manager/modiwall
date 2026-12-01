@@ -71,7 +71,9 @@ if __name__ == '__main__':
     spp = int(sys.argv[2])
     build()
     js = []
+    only = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None   # ONLY=elev: bake just these
     for n, v in V.items():
+        if only and n not in only: continue
         v = dict(v)
         v['w'] = int(v['w'] * k) // 2 * 2
         v['h'] = int(v['h'] * k) // 2 * 2

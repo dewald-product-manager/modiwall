@@ -1013,3 +1013,6 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
 
 /* ---- the doorway: a soft shade from the top, so the header reads over the bright planting ---- */
 .hall__door::before { content: ''; position: absolute; inset: 0 0 auto; height: clamp(7rem, 18vh, 11rem); z-index: 2; pointer-events: none; background: linear-gradient(rgba(3, 12, 8, .72), rgba(3, 12, 8, .3) 55%, transparent); }
+
+/* ---- the walk's way out stands at the top right, under the header, clear of the sound and the filters below ---- */
+@media (min-width: 801px) { .hall__exit { top: clamp(6.2rem, 12vh, 7.6rem); bottom: auto; } }
