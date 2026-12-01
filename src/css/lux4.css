@@ -34,16 +34,26 @@ h2 { line-height: 1.02; }
 .rm picture, .rm img { display: block; width: 100%; height: 100%; object-fit: cover; background: none; }
 .rooms2__end p { font-family: var(--disp); font-size: clamp(2.4rem, 4.6vw, 5rem); line-height: 1.04; letter-spacing: -.03em; margin: 0; text-wrap: balance; }
 @media (min-width: 801px) {
-  .rooms2 { height: 940vh; }
+  .rooms2 { height: 940vh; --open: 1; --open-s: 1; --end: 1; --end-s: 1; }
+  .rooms2.is-live { --end: 0; --end-s: 0; }
   .rooms2__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
   .rooms2__track { display: flex; width: max-content; height: 100%; will-change: transform; cursor: grab; user-select: none; } .rooms2__track:active { cursor: grabbing; }
-  .rooms2__head { flex: none; width: min(46rem, 62vw); display: grid; align-content: center; gap: 1.8rem; padding: 0 clamp(2rem, 5vw, 6rem) 4rem var(--edge); }
+  /* the title and the last words lie over the rooms, each on its own fade; they are never carried off with the rooms */
+  .rooms2__head, .rooms2__end { position: absolute; inset: 0; z-index: 1; display: grid; align-content: center; padding: 0 var(--edge) 4rem; pointer-events: none; }
+  .rooms2__head::before, .rooms2__end::before { content: ''; position: absolute; inset: 0; z-index: -1; }
+  .rooms2__head::before { opacity: var(--open-s); background: linear-gradient(90deg, rgba(6, 13, 10, .94), rgba(6, 13, 10, .86) 24%, rgba(6, 13, 10, .58) 42%, rgba(6, 13, 10, .2) 60%, rgba(6, 13, 10, 0) 76%), linear-gradient(0deg, rgba(6, 13, 10, .5), rgba(6, 13, 10, 0) 40%); }
+  .rooms2__head > div { display: grid; gap: 1.8rem; max-width: min(46rem, 56vw); opacity: var(--open); transform: translate3d(0, calc((1 - var(--open)) * -2.2rem), 0); text-shadow: 0 2px 30px rgba(4, 10, 7, .45); }
+  .rooms2__end { justify-content: end; }
+  .rooms2__end::before { opacity: var(--end-s); background: linear-gradient(270deg, rgba(6, 13, 10, .94), rgba(6, 13, 10, .86) 26%, rgba(6, 13, 10, .56) 46%, rgba(6, 13, 10, .18) 64%, rgba(6, 13, 10, 0) 80%), linear-gradient(0deg, rgba(6, 13, 10, .5), rgba(6, 13, 10, 0) 40%); }
+  .rooms2__end > div { width: min(36rem, 42vw); display: grid; justify-items: start; gap: 2rem; opacity: var(--end); transform: translate3d(0, calc((1 - var(--end)) * 2.2rem), 0); text-shadow: 0 2px 30px rgba(4, 10, 7, .45); }
+  .rooms2__end.on a { pointer-events: auto; }
+  .rooms2:not(.is-live) .rooms2__end a { pointer-events: auto; }
+  .rooms2 :is(.rooms2__names, .rooms2__nav, .rooms2__next) { z-index: 2; }
   .rooms2 ul { display: flex; height: 100%; gap: clamp(.5rem, .7vw, .9rem); }
   .rm { position: relative; height: 100%; overflow: clip; }
   .rm--wide { width: 112vh; } .rm--tall { width: 58vh; } .rm--sq { width: 82vh; }
   .rm a { filter: none; } .rm a::after { content: ''; position: absolute; inset: 0; background: #060d0a; opacity: calc((1 - var(--in, 0)) * .58); pointer-events: none; }
   .rm__cap { display: none; }
-  .rooms2__end { flex: none; width: 40rem; display: grid; align-content: center; justify-items: start; gap: 2rem; padding: 0 var(--edge) 4rem clamp(3rem, 6vw, 7rem); }
   .rooms2__veil { position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(0deg, rgba(4, 10, 7, .92), rgba(4, 10, 7, .5) 44%, transparent); pointer-events: none; }
   .rooms2__names { position: absolute; left: var(--edge); bottom: clamp(5.6rem, 13vh, 8rem); display: grid; pointer-events: none; }
   .rooms2__names p { grid-area: 1 / 1; align-self: end; margin: 0; display: grid; gap: .45rem; opacity: 0; transform: translate3d(0, 1.4rem, 0); transition: opacity .4s, transform .5s; }
@@ -58,14 +68,14 @@ h2 { line-height: 1.02; }
   .rooms2__next svg { width: 1.05rem; height: 1.05rem; }
 }
 @media (max-width: 800px) {
-  .rooms2__head { padding: var(--sec) var(--gut) 3.5rem; display: grid; gap: 1.2rem; }
+  .rooms2__head { padding: var(--sec) var(--gut) 3.5rem; } .rooms2__head > div { display: grid; gap: 1.2rem; }
   .rooms2 :is(.rooms2__names, .rooms2__nav, .rooms2__veil, .rooms2__next) { display: none; }
   .rm { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
   .rm a::after { content: ''; position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, rgba(4, 10, 7, .86)); }
   .rm__cap { position: absolute; left: var(--gut); right: var(--gut); bottom: 7rem; margin: 0; display: grid; gap: .5rem; pointer-events: none; } .rm__cap b { font-family: var(--disp); font-weight: 400; font-size: clamp(2.6rem, 12vw, 4.2rem); line-height: .98; letter-spacing: -.034em; } .rm__cap span { color: #dbe6e0; }
-  .rooms2__end { position: relative; z-index: 1; background: #060d0a; padding: var(--sec) var(--gut); display: grid; gap: 1.8rem; justify-items: start; }
+  .rooms2__end { position: relative; z-index: 1; background: #060d0a; padding: var(--sec) var(--gut); } .rooms2__end > div { display: grid; gap: 1.8rem; justify-items: start; }
 }
-@media (min-width: 801px) and (prefers-reduced-motion: reduce) { .rooms2 { height: auto; } .rooms2__pin { position: static; overflow-x: auto; } .rooms2__track { height: 80vh; } .rooms2 :is(.rooms2__names, .rooms2__nav, .rooms2__veil, .rooms2__next) { display: none; } .rm__cap { display: grid; position: absolute; left: 1.5rem; bottom: 1rem; text-shadow: 0 1px 12px #000; } }
+@media (min-width: 801px) and (prefers-reduced-motion: reduce) { .rooms2 { height: auto; } .rooms2__pin { position: static; overflow-x: auto; } .rooms2__track { height: 80vh; } .rooms2 :is(.rooms2__head, .rooms2__end) { position: static; padding: var(--sec) var(--edge) 3rem; } .rooms2 :is(.rooms2__head, .rooms2__end)::before { display: none; } .rooms2__end a { pointer-events: auto; } .rooms2 :is(.rooms2__names, .rooms2__nav, .rooms2__veil, .rooms2__next) { display: none; } .rm__cap { display: grid; position: absolute; left: 1.5rem; bottom: 1rem; text-shadow: 0 1px 12px #000; } }
 
 /* ---- come home to it: the page holds here for a while ---- */
 .night--hold { display: block; min-height: 0; height: 240vh; overflow: visible; }

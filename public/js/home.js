@@ -8,14 +8,17 @@ const list = [...sec.querySelectorAll('[data-room-at]')];
 const marks = [...sec.querySelectorAll('[data-room-go]')];
 const names = [...sec.querySelectorAll('[data-room-name]')];
 const line = sec.querySelector('[data-room-line]');
-const intro = sec.querySelector('[data-room-intro]');
+const end = sec.querySelector('[data-room-end]');
 const wide = () => page.w > 800;
 const hold = () => Math.min(0.24, (page.h * 1.5) / Math.max(1, box(sec).height - page.h));
+const last = () => Math.min(0.16, (page.h * 1.1) / Math.max(1, box(sec).height - page.h));
+const walk = () => Math.max(0.2, 1 - hold() - last());
 const ease = (p) => (p < 0.15 ? (p * p) / 0.3 : p - 0.075) / 0.925;
 const unease = (f) => { const g = f * 0.925; return g < 0.075 ? Math.sqrt(g * 0.3) : g + 0.075; };
 let span0 = 0;
 let at = [];
 let now = -2;
+let nowMark = -2;
 const measure = () => {
 if (!wide()) {
 track.style.transform = '';
@@ -31,12 +34,17 @@ const go = (k) => {
 const b = box(sec);
 const f = clamp((at[k].x + at[k].w / 2 - page.w / 2) / span0);
 const hd = reduced ? 0 : hold();
-scrollTo({ top: b.top + (hd + unease(f) * (1 - hd)) * (b.height - page.h), behavior: reduced ? 'instant' : 'smooth' });
+scrollTo({ top: b.top + (hd + unease(f) * (reduced ? 1 : walk())) * (b.height - page.h), behavior: reduced ? 'instant' : 'smooth' });
 };
 marks.forEach((m, k) => m.addEventListener('click', () => go(k)));
 track.addEventListener('focusin', (e) => {
 const k = list.indexOf(e.target.closest('[data-room-at]'));
 if (k >= 0 && wide() && e.target.matches(':focus-visible')) go(k);
+});
+end.addEventListener('focusin', (e) => {
+if (!wide() || reduced || !e.target.matches(':focus-visible')) return;
+const b = box(sec);
+scrollTo({ top: b.top + (b.height - page.h) - 2, behavior: 'smooth' });
 });
 let from = null;
 if (fine) {
@@ -45,7 +53,7 @@ addEventListener('pointermove', (e) => {
 if (!from) return;
 const b = box(sec);
 from.moved = Math.max(from.moved, Math.abs(e.clientX - from.x));
-if (from.moved > 5) scrollTo({ top: from.y - ((e.clientX - from.x) / span0) * (b.height - page.h) * 1.15, behavior: 'instant' });
+if (from.moved > 5) scrollTo({ top: from.y - ((e.clientX - from.x) / span0) * (b.height - page.h) * walk() * 1.1, behavior: 'instant' });
 });
 addEventListener('pointerup', () => setTimeout(() => { from = null; }, 0));
 track.addEventListener('click', (e) => {
@@ -62,7 +70,18 @@ const cur = { x: -1, v: 0 };
 onScreen(sec, (dt, t, top, h) => {
 if (!wide()) return;
 const hd = hold();
-const to = ease(clamp((clamp(-top / Math.max(1, h - page.h)) - hd) / (1 - hd)));
+const he = last();
+const f = clamp(-top / Math.max(1, h - page.h));
+const to = ease(clamp((f - hd) / walk()));
+const open = 1 - span(f, hd * 0.42, hd * 0.96);
+const shade = 1 - span(f, hd * 0.55, hd + walk() * 0.06);
+const fin = span(f, 1 - he * 1.5, 1 - he * 0.45);
+const finS = span(f, 1 - he * 1.9, 1 - he * 0.6);
+sec.style.setProperty('--open', open.toFixed(3));
+sec.style.setProperty('--open-s', shade.toFixed(3));
+sec.style.setProperty('--end', fin.toFixed(3));
+sec.style.setProperty('--end-s', finS.toFixed(3));
+end.classList.toggle('on', fin > 0.5);
 if (cur.x < 0) cur.x = to;
 const p = follow(cur, to, dt, 170);
 const x = p * span0;
@@ -82,13 +101,13 @@ list[k].firstElementChild.style.transform = `translate3d(${(off * -7).toFixed(3)
 list[k].style.setProperty('--in', clamp(1.25 - Math.abs(off) * 1.5).toFixed(3));
 }
 line.style.transform = `scaleX(${p.toFixed(4)})`;
-const open = 1 - span(x, page.w * 0.12, page.w * 0.5);
-intro.style.opacity = open.toFixed(3);
-const shown = open > 0.35 ? -1 : best;
-if (shown !== now) {
+const shown = open > 0.2 || fin > 0.25 ? -1 : best;
+const mark = open > 0.2 ? -1 : best;
+if (shown !== now || mark !== nowMark) {
 now = shown;
+nowMark = mark;
 names.forEach((n, k) => n.classList.toggle('on', k === now));
-marks.forEach((m, k) => (k === now ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current')));
+marks.forEach((m, k) => (k === mark ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current')));
 }
 });
 }

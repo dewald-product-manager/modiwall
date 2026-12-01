@@ -109,7 +109,7 @@ near.observe(system);
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
-if (el) import('./home.js?v=95dd49ec').then((m) => m[fn](el));
+if (el) import('./home.js?v=9054c3ff').then((m) => m[fn](el));
 }
 const peek = $('[data-peeks]');
 if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {

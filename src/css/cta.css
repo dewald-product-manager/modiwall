@@ -37,7 +37,7 @@
   transition: background-size .8s cubic-bezier(.7, 0, .1, 1); }
 .link:is(:hover, :focus-visible) { animation: none; background-position: 0 var(--u), 0 var(--u); background-size: 100% 1px, 100% 1px; }
 /* a link standing beside a button is a step of its own: give it the reach of one */
-:is(.cta__acts, .hero__acts, .open__acts, .rooms2__end, .menu__foot, .lost, .vis__src) > .link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-bottom: 0; --u: calc(100% - .5rem); }
+:is(.cta__acts, .hero__acts, .open__acts, .rooms2__end > div, .menu__foot, .lost, .vis__src) > .link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-bottom: 0; --u: calc(100% - .5rem); }
 
 /* ---- the closing invitation ---- */
 .cta .wrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }
