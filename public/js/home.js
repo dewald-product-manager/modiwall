@@ -10,7 +10,9 @@ const names = [...sec.querySelectorAll('[data-room-name]')];
 const line = sec.querySelector('[data-room-line]');
 const intro = sec.querySelector('[data-room-intro]');
 const wide = () => page.w > 800;
-const hold = () => Math.min(0.2, (page.h * 0.7) / Math.max(1, box(sec).height - page.h));
+const hold = () => Math.min(0.24, (page.h * 1.5) / Math.max(1, box(sec).height - page.h));
+const ease = (p) => (p < 0.15 ? (p * p) / 0.3 : p - 0.075) / 0.925;
+const unease = (f) => { const g = f * 0.925; return g < 0.075 ? Math.sqrt(g * 0.3) : g + 0.075; };
 let span0 = 0;
 let at = [];
 let now = -2;
@@ -29,7 +31,7 @@ const go = (k) => {
 const b = box(sec);
 const f = clamp((at[k].x + at[k].w / 2 - page.w / 2) / span0);
 const hd = reduced ? 0 : hold();
-scrollTo({ top: b.top + (hd + f * (1 - hd)) * (b.height - page.h), behavior: reduced ? 'instant' : 'smooth' });
+scrollTo({ top: b.top + (hd + unease(f) * (1 - hd)) * (b.height - page.h), behavior: reduced ? 'instant' : 'smooth' });
 };
 marks.forEach((m, k) => m.addEventListener('click', () => go(k)));
 track.addEventListener('focusin', (e) => {
@@ -60,7 +62,7 @@ const cur = { x: -1, v: 0 };
 onScreen(sec, (dt, t, top, h) => {
 if (!wide()) return;
 const hd = hold();
-const to = clamp((clamp(-top / Math.max(1, h - page.h)) - hd) / (1 - hd));
+const to = ease(clamp((clamp(-top / Math.max(1, h - page.h)) - hd) / (1 - hd)));
 if (cur.x < 0) cur.x = to;
 const p = follow(cur, to, dt, 170);
 const x = p * span0;

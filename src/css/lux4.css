@@ -34,7 +34,7 @@ h2 { line-height: 1.02; }
 .rm picture, .rm img { display: block; width: 100%; height: 100%; object-fit: cover; background: none; }
 .rooms2__end p { font-family: var(--disp); font-size: clamp(2.4rem, 4.6vw, 5rem); line-height: 1.04; letter-spacing: -.03em; margin: 0; text-wrap: balance; }
 @media (min-width: 801px) {
-  .rooms2 { height: 820vh; }
+  .rooms2 { height: 940vh; }
   .rooms2__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
   .rooms2__track { display: flex; width: max-content; height: 100%; will-change: transform; cursor: grab; user-select: none; } .rooms2__track:active { cursor: grabbing; }
   .rooms2__head { flex: none; width: min(46rem, 62vw); display: grid; align-content: center; gap: 1.8rem; padding: 0 clamp(2rem, 5vw, 6rem) 4rem var(--edge); }
