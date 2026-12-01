@@ -1140,7 +1140,7 @@
   "avg": "#83836a"
  },
  "imagine-sunlit": {
-  "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting behind a yellow sofa, on its charcoal tank",
+  "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting behind a yellow sofa, on a tank in the wall's own concrete",
   "w": 2880,
   "h": 2160,
   "widths": [
@@ -1151,7 +1151,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#919579"
+  "avg": "#888d6e"
  },
  "imagine-office": {
   "alt": "Illustration: a workplace lounge with a Modiwall in the Canopy planting",
