@@ -14,6 +14,7 @@ __pycache__/
 # references, mockups and licensed stock originals: never published as they are
 /img/
 /img2/
+/fixes/
 /*.png
 /*.jpg
 /*.psd

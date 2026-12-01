@@ -45,6 +45,8 @@ for key, v in spec.items():
             h = round(im.height * w / im.width)
             # the larger the picture, the closer its pixels stand, and the harder it can be packed
             q = 60 if kind != "photo" else 66 if w <= 480 else 63 if w <= 960 else 60 if w <= 1440 else 57 if w <= 2048 else 53
+            if v.get("hq"):  # a hero that fills the screen: packed more lightly
+                q = min(80, q + 16)
             o = im.resize((w, h), Image.LANCZOS)
             if kind == "photo" and w < im.width:
                 o = o.filter(ImageFilter.UnsharpMask(.6, 38, 1))

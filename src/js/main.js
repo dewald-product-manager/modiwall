@@ -23,28 +23,15 @@ if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) $$('.b
   b.addEventListener('pointerleave', () => { b.style.translate = ''; });
 });
 
-/* ---- header: hides going down, returns going up ---- */
+/* ---- header: always there, settling into its compact bar once the page moves ---- */
 const top = $('[data-top]');
-let lastY = 0;
-let run = 0; // how far the page has moved without turning back
 let ticking = false;
 function onScroll() {
   const y = page.y = scrollY;
   top.classList.toggle('is-stuck', y > 40);
-  const d = y - lastY;
-  run = d * run < 0 ? d : run + d;
-  // away after a little movement down, back only after a clear movement up, and never part-way through a pinned scene
-  if (y < 420) top.classList.remove('is-away');
-  else if (run > 14) top.classList.add('is-away');
-  else if (run < -90 && !pinned()) top.classList.remove('is-away');
-  lastY = y;
+  // the header stays: fixed at the top of every page, whichever way the page is moving
   ticking = false;
 }
-const scenes = $$('[data-rooms], [data-night], [data-names], [data-visit], [data-cut], [data-years], [data-hall-page]');
-const pinned = () => innerWidth > 800 && scenes.some((s) => {
-  const b = box(s);
-  return page.y > b.top + 4 && page.y < b.top + b.height - innerHeight - 4;
-});
 addEventListener('scroll', () => {
   if (!ticking) {
     ticking = true;
@@ -294,65 +281,20 @@ if (chapters.length && !reduced) {
   });
 }
 
-/* ---- client names, found by lamplight: follows the pointer, wanders when left alone ---- */
+/* ---- client names: set in quietly, one after another across the grid, as a list of patrons is printed ---- */
 $$('[data-lit]').forEach((sec) => {
   const wall = $('[data-lit-wall]', sec);
-  const glow = $('[data-lit-glow]', sec);
-  if (reduced) {
-    wall.style.setProperty('--mx', '50%');
-    wall.style.setProperty('--my', '50%');
-    sec.classList.add('is-bright');
-    return;
-  }
-  // a window of light that slides over the names while the names stay still: nothing is ever repainted
-  const names = $('.lit__on', wall);
-  const spot = document.createElement('div');
-  spot.className = 'lit__spot';
-  names.replaceWith(spot);
-  spot.append(names);
-  const x = { x: 0.2, v: 0 };
-  const y = { x: 0.4, v: 0 };
-  let tx = 0.2;
-  let ty = 0.4;
-  let held = -1e9;
-  let cx = null;
-  let cy = 0;
-  let half = 0;
-  box(sec);
-  box(wall);
-  const measure = () => {
-    half = Math.round(spot.offsetWidth / 2);
-    const r = wall.getBoundingClientRect();
-    names.style.width = `${r.width}px`;
-    names.style.height = `${r.height}px`;
-  };
-  new ResizeObserver(measure).observe(wall);
-  sec.addEventListener('pointermove', (e) => {
-    cx = e.clientX;
-    cy = e.clientY;
-    held = performance.now();
-  }, { passive: true });
-  let drift = 1;
-  scene(sec, (dt, t) => {
-    const b = box(wall);
-    const a = box(sec);
-    const alone = t - held > 1600;
-    if (cx !== null && !alone) {
-      tx = (cx - b.left) / b.width;
-      ty = (cy + page.y - b.top) / b.height;
-    } else {
-      tx = 0.5 + Math.sin(t / 3100) * 0.42;
-      ty = 0.5 + Math.sin(t / 1900) * 0.34;
-    }
-    drift += ((alone ? 1 : 0) - drift) * (1 - Math.exp(-dt / 500)); // hand to lamp and back without a jerk
-    const lag = 170 + drift * 520;
-    // whole pixels, so the lit names lie exactly over the unlit ones
-    const px = Math.round(follow(x, tx, dt, lag) * b.width);
-    const py = Math.round(follow(y, ty, dt, lag) * b.height);
-    spot.style.transform = `translate3d(${px - half}px,${py - half}px,0)`;
-    names.style.transform = `translate3d(${half - px}px,${half - py}px,0)`;
-    glow.style.transform = `translate3d(${(b.left - a.left + px).toFixed(1)}px,${(b.top - a.top + py).toFixed(1)}px,0)`;
-  });
+  $('.lit__on', wall)?.remove();
+  $('[data-lit-glow]', sec)?.remove();
+  if (reduced) { sec.classList.add('is-bright'); return; }
+  $$('.logos li', wall).forEach((li, i) => li.style.setProperty('--i', (i % 4) + Math.floor(i / 4)));
+  wall.classList.add('is-set');
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    wall.classList.add('is-in');
+    io.disconnect();
+  }, { rootMargin: '0px 0px -20% 0px', threshold: 0.1 });
+  io.observe(wall);
 });
 
 /* ---- questions: animated open and close ---- */

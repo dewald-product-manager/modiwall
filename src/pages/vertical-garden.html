@@ -28,12 +28,21 @@
       </div>
       <div class="hall__line" aria-hidden="true"><i data-hall-meter></i></div>
     </div>
+    <div class="hall__door" data-hall-door>
+      <div class="hall__room">{{eager hall-door | (min-width:800px) 120vw, 220vh}}</div>
+      <div class="hall__at">
+          <p class="hall__kick">The walk through our walls</p>
+          <button class="hall__enter" type="button" data-hall-enter><span>Step inside</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+    </div>
+    <a class="hall__exit" href="#every" aria-label="Leave the walk, on to every wall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+    <a class="hall__out" href="#every" data-hall-out><span>Exit</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
     <div class="hall__end" data-hall-end><p>The next wall is yours.</p><a class="btn" href="/get-a-quote.html">Commission a wall</a></div>
   </div>
 </section>
 <p class="vh" role="status" data-filter-status></p>
 
-<section class="sec dusk" aria-labelledby="idx-h">
+<section class="sec dusk" id="every" aria-labelledby="idx-h">
   <div class="wrap">
     <div class="head"><h2 id="idx-h">Every wall</h2><p class="lede">Each was drawn for one place.</p></div>
     <ul class="cards">

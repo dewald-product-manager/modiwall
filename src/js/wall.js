@@ -142,26 +142,42 @@ void main(){
   vec3 N0 = vec3(n.x, -n.y, N.z), S = normalize(SUN);
   // what stands between this point and the sun, and how far it is: near leaves throw dark crisp shade, far ones a soft one
   float mm = uM / 500. * uZoom, tx = uRes.x / float(textureSize(uH, 0).x), sh = 0.;
-  vec2 to = normalize(S.xy) * mm / (S.z / length(S.xy));
-  for (int i = 0; i < 4; i++) {
-    float d = 4. * pow(2.3, float(i));                            // millimetres the light climbs: 4, 9, 21, 49
-    float over = hAt(vPx + to * d, max(.8, log2(d * mm * .5 / tx))) - vH - d - 2.;
-    sh = max(sh, clamp(over / (3. + d * .7), 0., 1.) * (1. - float(i) * .12));
+  vec2 to = normalize(S.xy) * mm / (S.z / length(S.xy)), side = vec2(-to.y, to.x);
+  // the sun is not a point and the sky around it is bright: a shadow is crisp where a leaf nearly touches, and opens into
+  // a wide soft penumbra the further its caster stands off: two rays across the disc at every step, read ever coarser.
+  for (int i = 0; i < 5; i++) {
+    float d = 3.6 * pow(2.05, float(i));                           // millimetres the light climbs: about 4 to 64
+    float lod = max(1., log2(d * mm * .75 / tx)), pen = d * .16;
+    vec2 a = vPx + to * d, o2 = side * pen * .7;
+    float h = .5 * (hAt(a + o2, lod) + hAt(a - o2, lod));
+    float over = h - vH - d - 1.5;
+    sh = max(sh, smoothstep(0., 1., over / (5. + d * 1.25)) * (1. - float(i) * .1));
   }
-  // the hollows: a leaf deep among others, or close to the wall, has less sky
-  float r1 = 24. * mm, r2 = 70. * mm;
-  float ao = clamp((hAt(vPx, log2(r1 / tx)) - vH) / 30., 0., 1.) * .6 + clamp((hAt(vPx, log2(r2 / tx)) - vH) / 70., 0., 1.) * .4;
-  ao = ao * .62 + (1. - smoothstep(-25., 140., vH)) * .3;
+  sh *= .86;                                                      // a little sky always reaches under a leaf
+  // the hollows: a leaf deep among others, or close to the wall, has less sky; read at three reaches
+  float r0 = 10. * mm, r1 = 26. * mm, r2 = 72. * mm;
+  float ao = smoothstep(0., 1., (hAt(vPx, log2(r0 / tx)) - vH) / 16.) * .3
+           + smoothstep(0., 1., (hAt(vPx, log2(r1 / tx)) - vH) / 34.) * .42
+           + smoothstep(0., 1., (hAt(vPx, log2(r2 / tx)) - vH) / 80.) * .28;
+  ao = ao * .7 + (1. - smoothstep(-25., 150., vH)) * .26;
   float lit = 1. - sh * .9;
   float rel = clamp((max(dot(N, S), 0.) + .12) / (max(dot(N0, S), 0.) + .12), .6, 1.5);  // turned towards the sun or away from it
   col *= 1. - x.r + x.r * mix(1., vSun, uKey) * lit * rel;      // only the direct part of the light moves
   col *= 1. + (max(dot(N, S), 0.) - .54) * .5 * x.r * lit;       // and a little more of the leaf's own form
-  col *= (1. - ao * mix(.8, .5, x.r)) * (1. - sh * .28 * (1. - x.r));
-  col *= mix(vec3(1.), vec3(.88, .98, 1.05), clamp(sh * x.r * .9 + ao * .7, 0., 1.)); // shade is lit by the sky and through other leaves: cooler, greener
-  // the waxed skin of a leaf takes a soft sheen, and moves as the eye moves; thin leaves glow with sun behind them
+  col *= (1. - ao * mix(.78, .5, x.r)) * (1. - sh * .28 * (1. - x.r));
+  // shade among leaves is lit by the sky and by light that has passed through other leaves: it stays a deep, rich green,
+  // a touch cooler, never grey
+  float shade = clamp(sh * x.r * .9 + ao * .75, 0., 1.);
+  float ly = dot(col, vec3(.2126, .7152, .0722));
+  col = mix(col, max(vec3(0.), ly + (col - ly) * 1.22), shade * .8) * mix(vec3(1.), vec3(.9, 1., 1.02), shade);
+  // the waxed skin of a leaf: a soft broad sheen with a small bright core, stronger at a glancing angle, and moving as
+  // the eye moves; it takes a little of the sky's colour, never chalk. Thin leaves glow with the sun behind them.
   vec3 V = normalize(vec3(-uPar * .7, 1.)), Hv = normalize(S + V);
-  float nh = max(dot(N, Hv), 0.), sun = x.r * lit * mix(1., vSun, uKey) * (1. - ao);
-  col += vec3(.9, .95, .84) * (pow(nh, 60.) * .1 + pow(nh, 14.) * .022) * sun * (.6 + .4 * vSeed);
+  float nh = max(dot(N, Hv), 0.), nv = max(dot(N, V), 0.), sun = x.r * lit * mix(1., vSun, uKey) * (1. - ao);
+  float fres = .04 + .96 * pow(1. - nv, 5.), gloss = .55 + .45 * vSeed;
+  vec3 spec = vec3(.94, .97, .9) * (pow(nh, 90. * gloss) * .14 * gloss + pow(nh, 16.) * .03) * (1. + fres * 3.);
+  col += spec * sun * smoothstep(.0, .25, ly + .05);
+  col += vec3(.7, .8, .78) * fres * .05 * (1. - ao) * (1. - sh * .6);   // the sky along a leaf's turned edge
   col += col * vec3(.38, .6, .05) * clamp(-dot(N, S) + .15, 0., 1.) * lit * (1. - ao) * .5;
   float s2 = fract(vSeed * 7.31);                               // no two leaves quite the same green
   col *= vec3(1. + (s2 - .5) * .07, 1. + (vSeed - .5) * .05, 1. - (s2 - .5) * .06);
@@ -177,10 +193,13 @@ void main(){
   vec2 ld = vPx - uLamp.xy; float fall = uLamp.w / (1. + dot(ld, ld) / (uLamp.z * uLamp.z) * 1.35);
   vec2 ln = normalize(ld + .01); float lf = clamp(.82 - dot(nd, ln) * .75 + vZ * .25, .25, 1.4) * (1. - ao * .6);
   col *= vec3(uAmb) * mix(vec3(.55, .78, 1.15), vec3(1.), uAmb) + vec3(1.5, 1.2, .8) * fall * lf;
-  col = col / (1. + max(col - .78, 0.) * .9);
+  // a soft shoulder on brightness alone, so a sunlit leaf keeps its green instead of bleaching to yellow
+  float lb = dot(col, vec3(.2126, .7152, .0722));
+  col *= (lb > .72 ? (.72 + (lb - .72) / (1. + (lb - .72) * 2.2)) / lb : 1.);
+  col = mix(col, vec3(dot(col, vec3(.333))), smoothstep(.95, 1.3, max(col.r, max(col.g, col.b))) * .4);
   // the light this very point has in the traced wall; with nothing above it, the sky still reaches it
   vec3 L = texture(uLight, vRest).rgb; L *= L * 2.;
-  L = mix(L, max(L, vec3(.50 + .42 * vZ)) , vOpen * .85);
+  L = mix(L, max(L, vec3(.46 + .36 * vZ) * (1. - ao * .5)), vOpen * .7);
   L *= 1. - vUnder * .42 * (1. - vZ * .75) * smoothstep(.0, .8, vT * .6 + .4);   // it turns under at its foot
   L = mix(L, vec3(1.), vYoung * .5);
   col *= L;

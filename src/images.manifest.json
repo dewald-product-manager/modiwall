@@ -858,6 +858,7 @@
   "avg": "#757968"
  },
  "water-base": {
+  "hq": true,
   "alt": "Pebbles and a steel planter at the foot of a living wall and water feature",
   "w": 2880,
   "h": 1619,
@@ -1103,7 +1104,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#68716a"
+  "avg": "#677067"
  },
  "imagine-kitchen": {
   "alt": "Illustration: a pale, minimal kitchen with a Modiwall in the Gold leaf planting on its charcoal tank",
@@ -1117,7 +1118,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#969d9d"
+  "avg": "#8f9796"
  },
  "imagine-brick": {
   "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting behind the sofa",
@@ -1131,7 +1132,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#958a75"
+  "avg": "#858468"
  },
  "imagine-sunlit": {
   "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting",
@@ -1145,7 +1146,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#a6a693"
+  "avg": "#8a8c72"
  },
  "imagine-office": {
   "alt": "Illustration: a workplace lounge with a Modiwall in the Canopy planting",
@@ -1159,7 +1160,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#89938e"
+  "avg": "#7e887f"
  },
  "imagine-bath": {
   "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath",
@@ -1173,7 +1174,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#b1afa4"
+  "avg": "#aeac9f"
  },
  "imagine-spa": {
   "alt": "Illustration: a patterned-tile bathroom with a tall Modiwall in the Velvet planting",
@@ -1187,6 +1188,20 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#7f847e"
+  "avg": "#7c817b"
+ },
+ "hall-door": {
+  "alt": "Illustration: a Modiwall around a doorway in a sunlit room; through it, the walk through our walls",
+  "w": 2880,
+  "h": 1607,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#535a4b"
  }
 }

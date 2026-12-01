@@ -54,21 +54,24 @@ h2 { line-height: 1.02; }
   .rooms2__nav ol { display: flex; justify-content: space-between; gap: .4rem 1.2rem; list-style: none; margin: 0; padding: 0; }
   .rooms2__nav button { min-height: 2.8rem; padding: .6rem 0; background: none; border: 0; color: #fff; font: inherit; font-size: .92rem; opacity: .64; cursor: pointer; transition: opacity .4s; white-space: nowrap; } .rooms2__nav button:is(:hover, :focus-visible, [aria-current]) { opacity: 1; } .rooms2__nav [aria-current] { color: var(--lime); }
   @media (max-width: 1180px) { .rooms2__nav li:nth-child(even) { display: none; } }
+  .rooms2__next { right: var(--edge); bottom: clamp(5.6rem, 13vh, 8rem); width: 3rem; height: 3rem; }
+  .rooms2__next svg { width: 1.05rem; height: 1.05rem; }
 }
 @media (max-width: 800px) {
   .rooms2__head { padding: var(--sec) var(--gut) 3.5rem; display: grid; gap: 1.2rem; }
-  .rooms2 :is(.rooms2__names, .rooms2__nav, .rooms2__veil) { display: none; }
+  .rooms2 :is(.rooms2__names, .rooms2__nav, .rooms2__veil, .rooms2__next) { display: none; }
   .rm { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
   .rm a::after { content: ''; position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, rgba(4, 10, 7, .86)); }
   .rm__cap { position: absolute; left: var(--gut); right: var(--gut); bottom: 7rem; margin: 0; display: grid; gap: .5rem; pointer-events: none; } .rm__cap b { font-family: var(--disp); font-weight: 400; font-size: clamp(2.6rem, 12vw, 4.2rem); line-height: .98; letter-spacing: -.034em; } .rm__cap span { color: #dbe6e0; }
   .rooms2__end { position: relative; z-index: 1; background: #060d0a; padding: var(--sec) var(--gut); display: grid; gap: 1.8rem; justify-items: start; }
 }
-@media (min-width: 801px) and (prefers-reduced-motion: reduce) { .rooms2 { height: auto; } .rooms2__pin { position: static; overflow-x: auto; } .rooms2__track { height: 80vh; } .rooms2 :is(.rooms2__names, .rooms2__nav, .rooms2__veil) { display: none; } .rm__cap { display: grid; position: absolute; left: 1.5rem; bottom: 1rem; text-shadow: 0 1px 12px #000; } }
+@media (min-width: 801px) and (prefers-reduced-motion: reduce) { .rooms2 { height: auto; } .rooms2__pin { position: static; overflow-x: auto; } .rooms2__track { height: 80vh; } .rooms2 :is(.rooms2__names, .rooms2__nav, .rooms2__veil, .rooms2__next) { display: none; } .rm__cap { display: grid; position: absolute; left: 1.5rem; bottom: 1rem; text-shadow: 0 1px 12px #000; } }
 
 /* ---- come home to it: the page holds here for a while ---- */
 .night--hold { display: block; min-height: 0; height: 240vh; overflow: visible; }
 .night__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; display: grid; align-items: center; isolation: isolate; }
 .night--hold::after { display: none; }
+.night__next { z-index: 3; right: var(--edge); width: 3rem; height: 3rem; } .night__next svg { width: 1.05rem; height: 1.05rem; }
 .night__pin::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(3, 7, 9, .8), rgba(3, 7, 9, .58) 22%, transparent 37%); }
 .dim { display: grid; gap: 1.6rem; justify-items: start; }
 .dim__set { display: grid; gap: .5rem; width: min(17.5rem, 78vw); padding-top: 1.3rem; border-top: 1px solid rgba(255, 255, 255, .18); opacity: .0; transform: translate3d(0, .8rem, 0); transition: opacity .9s .5s, transform 1.2s .5s var(--glide); pointer-events: none; }
@@ -89,11 +92,6 @@ h2 { line-height: 1.02; }
 .rcd--flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); margin-top: clamp(5rem, 10vw, 10rem); } .rcd--flip .rcd__i { order: 2; }
 .rcd__i { position: relative; display: block; aspect-ratio: 16 / 10.4; overflow: clip; background: #e6e6df; }
 .rcd__i :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: cover; background: none; }
-.is-shut > picture { opacity: 0; } .is-shut.is-open > picture { opacity: 1; }
-.shut { position: absolute; inset: 0; display: flex; transition: opacity .5s .1s; } .is-open .shut { opacity: 0; }
-.shut i { position: relative; flex: 1; overflow: hidden; transform-origin: 0 50%; backface-visibility: hidden; will-change: transform; }
-.shut img { position: absolute; top: 0; height: 100%; max-width: none; object-fit: cover; will-change: transform; }
-.shut b { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 21, 17, .2), rgba(10, 21, 17, .86)); pointer-events: none; }
 .rcd__t { display: grid; gap: 1.1rem; justify-items: start; padding-bottom: .4rem; }
 .rcd__t > p { margin: 0; font-size: 1.1rem; line-height: 1.6; } .rcd .rcd__m { font-family: var(--strong); font-size: 1.15rem; color: #4d8a0b; }
 .rcd h3 { font-family: var(--disp); font-weight: 400; font-size: clamp(2.2rem, 3.6vw, 3.8rem); line-height: 1.04; text-wrap: balance; }
@@ -209,7 +207,6 @@ body:has(main > :is(.visit, .pl)) { background: #071611; }
   .book__tools { left: 0; right: 0; justify-content: center; } .book__t { font-size: .88rem; min-height: 2.75rem; padding: 0 .9rem; } .book__t svg { width: 1rem; } }
 .sp[hidden] { display: none; }
 @media (max-width: 900px) { .book__bar { bottom: 8.8rem; } .book__tools { bottom: 5.5rem; } }
-.shut i + i { margin-left: -1px; }
 .seg--day { background: rgba(20, 63, 51, .09); color: #143f33; margin-top: clamp(1.6rem, 3vw, 3rem); } .seg--day [aria-pressed=true] { background: #143f33; color: #fff; }
 .sp[data-pal=tr] .sp__i { aspect-ratio: 4 / 5; }
 @media (max-width: 480px) { .seg button { padding: .62rem 1rem; } }

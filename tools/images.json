@@ -252,6 +252,7 @@
   "alt": "Looking up along a living wall and a water feature to the ceiling of an atrium"
  },
  "water-base": {
+  "hq": true,
   "src": "water-base.avif",
   "alt": "Pebbles and a steel planter at the foot of a living wall and water feature"
  },
@@ -346,5 +347,9 @@
  "imagine-spa": {
   "src": "imagine-spa.avif",
   "alt": "Illustration: a patterned-tile bathroom with a tall Modiwall in the Velvet planting"
+ },
+ "hall-door": {
+  "src": "hall-door.avif",
+  "alt": "Illustration: a Modiwall around a doorway in a sunlit room; through it, the walk through our walls"
  }
 }

@@ -56,32 +56,32 @@ void main(){
     vec3 v = normalize(vP - uCam); float inX = max(v.x * uSide, .05);
     vec3 st = v * (${n2(LEAF + 0.15)} / inX);                    // from the front of the leaves to the panel behind
     float bay = floor(-vP.z / ${n2(GAP)} + .5) * -${n2(GAP)};
-    float h = 1., hit = -1., last = 0.; const int N = 40;
+    float h = 1., hit = -1., last = 0.; const int N = 64;
     float jit = hash(gl_FragCoord.xy) ;
     for (int i = 0; i <= N; i++) {
       float f = (float(i) + jit * .9) / float(N); vec3 p = vP + st * f;
       if (abs(p.z - bay) > 1.70 || p.y > ${n2(ROOF - 0.03)}) break;
-      float d = textureLod(uDepth, vec2(along(p.z), up(p.y)), 0.).r;
+      float d = textureLod(uDepth, vec2(along(p.z), up(p.y)), .8).r;   // a little blurred: the depth is 8-bit, and its steps would show as layers
       if (d * ${n2(0.36 / (LEAF + 0.15))} >= 1. - f) { hit = f; break; }
       last = f;
     }
     if (hit < 0.) discard;
     float a = last, b = hit;
-    for (int i = 0; i < 5; i++) { float m = (a + b) * .5; vec3 p = vP + st * m; float d = textureLod(uDepth, vec2(along(p.z), up(p.y)), 0.).r; if (d * ${n2(0.36 / (LEAF + 0.15))} >= 1. - m) b = m; else a = m; }
+    for (int i = 0; i < 7; i++) { float m = (a + b) * .5; vec3 p = vP + st * m; float d = textureLod(uDepth, vec2(along(p.z), up(p.y)), .8).r; if (d * ${n2(0.36 / (LEAF + 0.15))} >= 1. - m) b = m; else a = m; }
     vec3 p = vP + st * b; vec2 uv = vec2(along(p.z), up(p.y));
     float sway = .0016 * textureLod(uDepth, uv, 2.).r; uv += vec2(sin(uT * .7 + p.z * 2.1 + p.y), cos(uT * .55 + p.z * 1.7)) * sway;
     col = elev(uv, -.4);
     // light the relief itself, so every leaf reads as a form and not as a print: faces that turn up catch the line of
     // light in the ceiling, the deep places between leaves fall into shade, and a leaf throws a soft shadow on the ones below
-    float d0 = textureLod(uDepth, uv, 0.).r;
-    const vec2 e = vec2(.0011, .0026);
-    float gx = textureLod(uDepth, uv + vec2(e.x, 0.), 0.).r - textureLod(uDepth, uv - vec2(e.x, 0.), 0.).r;
-    float gy = textureLod(uDepth, uv + vec2(0., e.y), 0.).r - textureLod(uDepth, uv - vec2(0., e.y), 0.).r;
-    float facing = clamp(gy * 7. - abs(gx) * 2.2, -1., 1.);           // up, towards the ceiling light, is bright
-    float cav = mix(.34, 1.1, smoothstep(.04, .9, d0));                // the hollows between leaves
+    float d0 = textureLod(uDepth, uv, .8).r;
+    const vec2 e = vec2(.0019, .0042);
+    float gx = textureLod(uDepth, uv + vec2(e.x, 0.), 1.2).r - textureLod(uDepth, uv - vec2(e.x, 0.), 1.2).r;
+    float gy = textureLod(uDepth, uv + vec2(0., e.y), 1.2).r - textureLod(uDepth, uv - vec2(0., e.y), 1.2).r;
+    float facing = clamp(gy * 4.6 - abs(gx) * 1.5, -1., 1.);           // up, towards the ceiling light, is bright
+    float cav = mix(.26, 1.12, smoothstep(.04, .9, d0));                  // deeper hollows: the planting has real depth                // the hollows between leaves
     float sh = 0.;
     for (int k = 1; k <= 5; k++) { float q = float(k); sh = max(sh, textureLod(uDepth, uv - vec2(0., .011 * q), 1.).r - d0 - q * .045); }
-    float shade = clamp(1. - sh * 2.6, .42, 1.);
+    float shade = clamp(1. - smoothstep(0., .5, sh) * .62, .36, 1.);
     float spec = pow(max(facing, 0.), 3.) * smoothstep(.45, .95, d0);  // the waxy top of a leaf that faces the light
     col *= cav * shade * (.86 + .34 * facing);
     col += vec3(.95, 1., .9) * spec * .05 * (.4 + dot(col, vec3(.3, .55, .15)) * 6.);
@@ -97,6 +97,18 @@ void main(){
     col = uKind == 6 ? vec3(.012, .013, .012) + near * .10 : steel * .95 + (near * vec3(.9, .95, .9) + vec3(.012, .013, .014)) * (.08 + sheen * .22);
     col += (vec3(.05, .048, .044) + near * .3) * rim * float(uKind == 5) * .7; col *= 1. - foot * .6;
     col *= 1. + .5 * pow(1. - abs(v.x), 4.);
+  } else if (uKind == 7) {
+    // the way out: a tall door of dark bronze in a slim steel frame, a pull, and a thin line of light beneath it
+    vec2 q = vUv;
+    float frame = clamp(step(q.x, .035) + step(.965, q.x) + step(q.y, .022), 0., 1.);
+    float brush = hash(vec2(floor(vP.y * 700.), 5.)) * .16 + .92;
+    float lift = smoothstep(1., 0., q.y) * .4 + .8;
+    vec3 bronze = vec3(.085, .062, .040) * brush * lift;
+    col = mix(bronze, vec3(.16, .17, .16), frame);
+    float pull = smoothstep(.016, .004, abs(q.x - .13)) * step(.40, q.y) * step(q.y, .62);
+    col += vec3(.34, .26, .16) * pull;
+    col += vec3(.75, .9, .55) * .5 * smoothstep(.975, 1., q.y);
+    col += vec3(.75, .9, .55) * .05 * smoothstep(.04, 0., abs(q.x - .965)) * (1. - frame);
   } else if (uKind == 4) {
     // a slim bronze fin: dark metal that takes the light of whatever is beside it
     vec3 v = normalize(vP - uCam);
@@ -224,6 +236,7 @@ export async function initCorridor(sec, frames, open) {
   const spare = [...words.children];
   const meter = sec.querySelector('[data-hall-meter]');
   const last = sec.querySelector('[data-hall-end]');
+  const out = sec.querySelector('[data-hall-out]');
   const fail = () => {
     sec.classList.add('is-flat');
     return { filter() {} };
@@ -296,11 +309,31 @@ export async function initCorridor(sec, frames, open) {
     quad('right', [HALF, ROOF, z0], [HALF, ROOF, z1], [HALF, FLOOR, z0], [HALF, FLOOR, z1]);
     quad('roof', [-HALF, ROOF, z0], [HALF, ROOF, z0], [-HALF, ROOF, z1], [HALF, ROOF, z1]);
     quad('floor', [-HALF, FLOOR, z0], [HALF, FLOOR, z0], [-HALF, FLOOR, z1], [HALF, FLOOR, z1]);
-    quad('end', [-HALF, ROOF, z1], [HALF, ROOF, z1], [-HALF, FLOOR, z1], [HALF, FLOOR, z1]);
-    // planted bays opposite each photo, and the stone portal between one stop and the next
     quads.bays = [];
     quads.tanks = [];
     quads.jambs = [];
+    quad('end', [-HALF, ROOF, z1], [HALF, ROOF, z1], [-HALF, FLOOR, z1], [HALF, FLOOR, z1]);
+    // the last wall stands in its own reservoir, right in front of us
+    {
+      const T = FLOOR + 0.33;
+      const zf = z1 + 0.4;
+      const xl = -HALF + 0.03;
+      const xr = HALF - 0.03;
+      const nEnd = list.length - 1;
+      const at = (nm, ...q) => {
+        quad(nm, ...q);
+        quads.tanks.push([quads[nm], 5, 0, nEnd]);
+      };
+      at('teF', [xl, T, zf], [xr, T, zf], [xl, FLOOR, zf], [xr, FLOOR, zf]);
+      at('teU', [xl, T, z1], [xr, T, z1], [xl, T, zf], [xr, T, zf]);
+      at('teL', [xl, T, z1], [xl, T, zf], [xl, FLOOR, z1], [xl, FLOOR, zf]);
+      at('teR', [xr, T, zf], [xr, T, z1], [xr, FLOOR, zf], [xr, FLOOR, z1]);
+      // and in the wall on the right, the way out
+      const dx = HALF - 0.012;
+      quad('door', [dx, FLOOR + 2.18, z1 + 1.22], [dx, FLOOR + 2.18, z1 + 0.22], [dx, FLOOR, z1 + 1.22], [dx, FLOOR, z1 + 0.22]);
+      quads.doorAt = [dx, FLOOR + 1.1, z1 + 0.72];
+    }
+    // planted bays opposite each photo, and the stone portal between one stop and the next
     for (let n = -1; n <= list.length; n++) {
       const z = -n * GAP;
       const side = n % 2 ? -1 : 1;
@@ -474,6 +507,7 @@ export async function initCorridor(sec, frames, open) {
       part(0, quads.left, -1);
       part(0, quads.right, 1);
       part(2, quads.end);
+      if (s > list.length - 3) part(7, quads.door, 1);
       if (!flip || true) part(1, quads.roof);
       common(picP, flip);
       for (const { p, n } of seen) {
@@ -563,6 +597,13 @@ export async function initCorridor(sec, frames, open) {
       last.classList.toggle('on', endK > 0.72);
       sec.classList.toggle('at-end', endK > 0.5);
     }
+    // the sign on the way out stays on its door
+    if (out && quads.doorAt) {
+      const q = endK > 0.2 ? project(quads.doorAt) : null;
+      const on = !!q && Math.abs(q[0]) < 1.1 && Math.abs(q[1]) < 1.1;
+      if (on) out.style.transform = `translate3d(${((q[0] * 0.5 + 0.5) * w).toFixed(1)}px,${((0.5 - q[1] * 0.5) * h).toFixed(1)}px,0) translate(-50%,-50%)`;
+      if (set.out !== on) out.classList.toggle('on', (set.out = on));
+    }
     const m2 = (Math.min(list.length, walk + 0.4) / list.length).toFixed(4);
     if (set.meter !== m2) meter.style.transform = `scaleX(${(set.meter = m2)})`;
   }
@@ -611,11 +652,25 @@ export async function initCorridor(sec, frames, open) {
   geometry();
   draw(0, 0);
   sec.classList.add('is-ready');
+  // first the door: the room is crossed and the walk begins on the other side of its opening
+  const doorway = () => page.h * 1.25;
+  const dz = { x: 0, v: 0 };
+  let doorSet = '';
+  sec.querySelector('[data-hall-enter]')?.addEventListener('click', () => {
+    scrollTo({ top: sec.offsetTop + doorway() + 2, behavior: 'smooth' });
+  });
   onScreen(sec, (dt, t, top, h) => {
     if (lost) return;
     mouse.x = follow(mouse.sx, mouse.tx, dt, 300);
     mouse.y = follow(mouse.sy, mouse.ty, dt, 300);
-    const to = clamp(-top / Math.max(1, h - page.h)) * list.length;
+    const d = follow(dz, clamp(-top / doorway()), dt, 160);
+    const d3 = d.toFixed(3);
+    if (d3 !== doorSet) {
+      doorSet = d3;
+      sec.style.setProperty('--door', d3);
+      sec.classList.toggle('is-in', d > 0.92);
+    }
+    const to = clamp((-top - doorway()) / Math.max(1, h - page.h - doorway())) * list.length;
     if (cur.x < 0) cur.x = to;
     draw((t - t0) / 1000, follow(cur, to, dt, 210), dt);
   });
@@ -630,7 +685,7 @@ export async function initCorridor(sec, frames, open) {
       dirty = true;
       cur.x = cur.v = 0;
       delete sec.dataset.n;
-      scrollTo({ top: sec.offsetTop, behavior: 'instant' });
+      scrollTo({ top: sec.offsetTop + doorway() + 2, behavior: 'instant' });
     },
   };
 }

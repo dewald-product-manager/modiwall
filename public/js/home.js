@@ -10,6 +10,7 @@ const names = [...sec.querySelectorAll('[data-room-name]')];
 const line = sec.querySelector('[data-room-line]');
 const intro = sec.querySelector('[data-room-intro]');
 const wide = () => page.w > 800;
+const hold = () => Math.min(0.2, (page.h * 0.7) / Math.max(1, box(sec).height - page.h));
 let span0 = 0;
 let at = [];
 let now = -2;
@@ -27,7 +28,8 @@ measure();
 const go = (k) => {
 const b = box(sec);
 const f = clamp((at[k].x + at[k].w / 2 - page.w / 2) / span0);
-scrollTo({ top: b.top + f * (b.height - page.h), behavior: reduced ? 'instant' : 'smooth' });
+const hd = reduced ? 0 : hold();
+scrollTo({ top: b.top + (hd + f * (1 - hd)) * (b.height - page.h), behavior: reduced ? 'instant' : 'smooth' });
 };
 marks.forEach((m, k) => m.addEventListener('click', () => go(k)));
 track.addEventListener('focusin', (e) => {
@@ -57,7 +59,8 @@ sec.classList.add('is-live');
 const cur = { x: -1, v: 0 };
 onScreen(sec, (dt, t, top, h) => {
 if (!wide()) return;
-const to = clamp(-top / Math.max(1, h - page.h));
+const hd = hold();
+const to = clamp((clamp(-top / Math.max(1, h - page.h)) - hd) / (1 - hd));
 if (cur.x < 0) cur.x = to;
 const p = follow(cur, to, dt, 170);
 const x = p * span0;
@@ -88,52 +91,17 @@ marks.forEach((m, k) => (k === now ? m.setAttribute('aria-current', 'true') : m.
 });
 }
 export function record(sec) {
-const shots = [...sec.querySelectorAll('[data-shutters]')].map((f, j) => {
-const img = f.querySelector('img');
-const n = page.w > 800 ? 9 : 5;
-const slats = [];
-const wrap = document.createElement('div');
-wrap.className = 'shut';
-wrap.setAttribute('aria-hidden', 'true');
-for (let k = 0; k < n; k++) {
-const s = document.createElement('i');
-const c = img.cloneNode();
-c.alt = '';
-c.removeAttribute('loading');
-c.style.width = `${n * 100}%`;
-c.style.left = `${-k * 100}%`;
-s.append(c, document.createElement('b'));
-wrap.append(s);
-slats.push({ s, c, b: s.lastChild, d: Math.abs(k - (n - 1) * (j % 2 ? 0.72 : 0.28)) / n, last: -1 });
-}
-return { f, img, wrap, slats, sx: { x: 0, v: 0 }, go: 0, done: false };
-});
 if (reduced) return;
-shots.forEach((o) => {
-o.f.classList.add('is-shut');
-o.f.append(o.wrap);
-onScreen(o.f, (dt, t, top, h) => {
-if (o.done) return;
-o.go = clamp((page.h * 0.94 - top) / (page.h * 0.62));
-const p = follow(o.sx, o.go, dt, 210);
-let all = true;
-for (const q of o.slats) {
-const k = smooth(clamp((p - q.d * 0.5) / 0.5));
-if (k < 0.999) all = false;
-if (Math.abs(k - q.last) < 0.0004) continue;
-q.last = k;
-const turn = (1 - k) * 88;
-q.s.style.transform = `perspective(1400px) rotateY(${turn.toFixed(2)}deg)`;
-q.c.style.transform = `translate3d(0,${((1 - k) * 4).toFixed(2)}%,0) scale(${(1.12 - 0.12 * k).toFixed(4)})`;
-q.b.style.opacity = (1 - k).toFixed(3);
+const pieces = [...sec.querySelectorAll('.rcd, .rec')];
+pieces.forEach((p) => p.classList.add('is-set'));
+const io = new IntersectionObserver((seen) => {
+for (const e of seen) {
+if (!e.isIntersecting) continue;
+e.target.classList.add('is-in');
+io.unobserve(e.target);
 }
-if (all && p > 0.998) {
-o.done = true;
-o.f.classList.add('is-open');
-setTimeout(() => o.wrap.remove(), 700);
-}
-});
-});
+}, { rootMargin: '0px 0px -18% 0px', threshold: 0.12 });
+pieces.forEach((p) => io.observe(p));
 }
 export function who(sec) {
 const doors = [...sec.querySelectorAll('[data-door]')];
