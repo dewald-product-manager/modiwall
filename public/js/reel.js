@@ -107,22 +107,24 @@ marks.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.re
 };
 marks.forEach((b, k) => b.addEventListener('click', () => {
 const r = sec.getBoundingClientRect();
-scrollTo({ top: r.top + scrollY + ((k + 0.5) / n) * (r.height - innerHeight), behavior: reduced ? 'instant' : 'smooth' });
+scrollTo({ top: r.top + scrollY + (k / (n - 0.6)) * (r.height - innerHeight), behavior: reduced ? 'instant' : 'smooth' });
 }));
 tell(0);
 const cur = { x: -1, v: 0 };
 onScreen(sec, (dt, t, top, h) => {
 const to = clamp(-top / Math.max(1, h - page.h));
 if (cur.x < 0) cur.x = to;
-const at = follow(cur, to, dt, reduced ? 1 : 190) * n;
+const at = Math.min(n - 1, follow(cur, to, dt, reduced ? 1 : 190) * (n - 0.6)); // the last year is held a while
+const z = `scale(${(1.06 - 0.06 * (at / (n - 1))).toFixed(4)})`;
 for (let k = 0; k < n; k++) {
-const on = k === 0 ? 1 : span(at, k - 0.32, k + 0.24);
-const gone = k < n - 1 ? span(at, k + 1 + 0.24, k + 1 + 0.26) : 0; // covered, so not drawn
+const on = k === 0 ? 1 : span(at, k - 0.7, k - 0.05);
+const gone = k < n - 1 ? span(at, k + 0.95, k + 1) : 0; // covered, so not drawn
 shots[k].style.opacity = on.toFixed(4);
 shots[k].style.visibility = on <= 0.001 || gone >= 1 ? 'hidden' : '';
-shots[k].style.transform = `scale(${(1.035 - 0.035 * clamp((at - k + 0.4) / 1.2)).toFixed(4)})`;
+shots[k].style.transform = z;
 }
-tell(Math.min(n - 1, Math.max(0, Math.floor(at + 0.04))));
+sec.style.setProperty('--p', (at / (n - 1)).toFixed(4));
+tell(Math.min(n - 1, Math.max(0, Math.floor(at + 0.15))));
 });
 }
 const sway = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x); // an even curve: it leaves and arrives at rest, with no edge

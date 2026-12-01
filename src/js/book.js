@@ -411,13 +411,17 @@ export async function initBook(sec) {
     const quoteHere = s.quote && layoutOf(i) !== 'quote';
     let floor = PXH - 168;
     if (quoteHere) {
-      x.font = `400 46px ${DISP}`;
-      const q = wrap(x, s.quote, 720);
-      floor -= q.length * 54 + 46;
+      // measured at the measure it is set in, so its last line always ends clear of the rule at the foot
+      let qs = 46;
+      x.font = `400 ${qs}px ${DISP}`;
+      while (qs > 36 && wrap(x, s.quote, E - C).length > 3) x.font = `400 ${(qs -= 2)}px ${DISP}`;
+      const ql = Math.round(qs * 1.17);
+      const q = Math.min(4, wrap(x, s.quote, E - C).length);
+      floor -= q * ql + 46;
       x.fillStyle = GREEN;
       x.fillRect(C, floor + 22, 64, 3);
       x.fillStyle = INK;
-      block(x, s.quote, `400 $px ${DISP}`, 46, 54, C, floor + 46, E - C);
+      block(x, s.quote, `400 $px ${DISP}`, qs, ql, C, floor + 46, E - C, 4);
     }
     // margin: what it is, how long it takes
     const top = Math.max(y + 50, 452);

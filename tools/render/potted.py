@@ -74,6 +74,7 @@ def rock(lo, hi, seed, n=110, round_=.018):
 LAYOUT = {
     'plinth': dict(lo=(-.27, -.6, -.27), hi=(.27, .9, .27), pot=(0, 0)),
     'ledge': dict(lo=(-.9, -.9, -.30), hi=(.95, .28, .22), pot=(-.05, -.04)),
+    'stand': dict(lo=(-.29, -.6, -.27), hi=(.29, .9, .27), pot=(0, 0)),           # the plinth whole, with room on both sides
 }
 WALL_Z = -.34
 
@@ -89,18 +90,18 @@ def scene(name, kind, layout, plant=True, wall=True):
     plaster = s.mat('plaster', (.80, .78, .74), .95, spec=.08)
     if wall: s.box((-3, -1, WALL_Z - .05), (3, 3.5, WALL_Z), plaster)
     if plant:
-        P, F = rock(L['lo'], L['hi'], 11 if layout == 'plinth' else 12)
+        P, F = rock(L['lo'], L['hi'], 12 if layout == 'ledge' else 11)
         i = s.mesh(P, F, trav, UV=np.stack([P[:, 0] + P[:, 2], P[:, 1]], 1) * 1.6); s.add(i, id=1)
-        R0, H = {'monstera': (.21, .30), 'sche': (.16, .25)}.get(kind, (.150, .245))
+        R0, H = {'monstera': (.21, .30), 'sche': (.16, .25), 'pep': (.15, .235)}.get(kind, (.150, .245))
         prof = [(R0 * .80, T), (R0 * .93, T + .02), (R0, T + H * .5), (R0 * 1.005, T + H - .012), (R0 * .99, T + H), (R0 * .86, T + H), (R0 * .84, T + H - .03)]
         P, F, UV = lathe(prof, 96); P = P + [px, 0, pz]; i = s.mesh(P, F, potm, UV=UV * [3, 1]); s.add(i, id=1)
         P, F, UV = lathe([(0, T + H - .03), (R0 * .845, T + H - .03)], 64); P = P + [px, 0, pz]; i = s.mesh(P, F, soil, UV=UV); s.add(i, id=1)
-        r = np.random.default_rng(7); n = {'heart': 12, 'monstera': 7, 'fern': 9, 'sche': 9}.get(kind, 8); soil_y = T + H - .02
+        r = np.random.default_rng(7); n = {'heart': 12, 'monstera': 7, 'fern': 9, 'sche': 9, 'pep': 13}.get(kind, 8); soil_y = T + H - .02
         for j in range(n):
             th = 2 * np.pi * j / n + r.uniform(-.25, .25)
             if kind == 'monstera' and np.sin(th) < -.5: th += np.pi * .6            # its leaves face the room, not the wall
-            tilt = {'heart': r.uniform(-.05, .3), 'fern': r.uniform(.25, .55), 'monstera': r.uniform(.95, 1.2), 'sche': r.uniform(.8, 1.15)}.get(kind, r.uniform(.2, .5))
-            s.add(K[kind][j % len(K[kind])][0], xf(roty(th) @ rotx(-tilt), (px + r.uniform(-.03, .03), soil_y, pz + r.uniform(-.03, .03)), {'monstera': 1.12, 'fern': 1.15, 'sche': 1.25}.get(kind, 1.0)), seed=j * .37 + .2, id=1)
+            tilt = {'heart': r.uniform(-.05, .3), 'fern': r.uniform(.25, .55), 'monstera': r.uniform(.95, 1.2), 'sche': r.uniform(.8, 1.15), 'pep': r.uniform(.45, .95)}.get(kind, r.uniform(.2, .5))
+            s.add(K[kind][j % len(K[kind])][0], xf(roty(th) @ rotx(-tilt), (px + r.uniform(-.03, .03), soil_y, pz + r.uniform(-.03, .03)), {'monstera': 1.12, 'fern': 1.15, 'sche': 1.25, 'pep': 1.45}.get(kind, 1.0)), seed=j * .37 + .2, id=1)
         if kind == 'heart':
             # trailing vines: from the soil over the rim, along the stone to its edge and over it, leaves at the true size
             from plants import tube
@@ -128,6 +129,7 @@ def scene(name, kind, layout, plant=True, wall=True):
 CAM = {
     'plinth': dict(eye=[.22, 1.22, 2.25], at=[.22, 1.0, 0], fov=31),
     'ledge': dict(eye=[.30, .78, 2.7], at=[.30, .70, 0], fov=36),
+    'stand': dict(eye=[.17, 1.16, 2.3], at=[.17, 1.02, 0], fov=36),
 }
 
 if __name__ == '__main__':
@@ -135,6 +137,7 @@ if __name__ == '__main__':
     O = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/static/img/potted'); os.makedirs(O, exist_ok=True)
     for kind, layout in jobs:
         cam = dict(CAM[layout], w=w, h=h, spp=spp, aov=True); out = {}
+        if (kind, layout) == ('monstera', 'stand'): cam.update(eye=[.12, 1.2, 2.85], at=[.12, 1.08, 0])   # its leaves reach wider
         for part, kw in (('cut', dict(wall=False)), ('full', {}), ('bare', dict(plant=False))):
             nm = f'pot_{kind}_{layout}_{part}'
             if not os.environ.get('COMPOSE'): scene(nm, kind, layout, **kw); rt.render(nm, [(nm, cam)], False)   # COMPOSE=1: reuse the renders
@@ -149,6 +152,7 @@ if __name__ == '__main__':
         # the foot run off the page anyway
         hh, ww = sh.shape; yy, xx = np.mgrid[0:hh, 0:ww]; ss = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
         sh = sh * ss((ww - 1 - xx) / (ww * .22)) * ss(yy / (hh * .15))
+        if layout == 'stand': sh = sh * ss(xx / (ww * .1))                   # free-standing: the shade fades at the left too
         A = al + (1 - al) * sh; C = (rgb * al[..., None]) / np.maximum(A, 1e-4)[..., None]   # the shadow is black, held in alpha
         im = Image.fromarray((np.dstack([np.clip(C, 0, 1), np.clip(A, 0, 1)]) * 255 + .5).astype('u1'), 'RGBA')
         im.save(f'{O}/{kind}-{layout}.webp', quality=88, method=6); im.save(f'out/pot_{kind}_{layout}.png')

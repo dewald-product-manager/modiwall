@@ -461,11 +461,11 @@ const d = e.changedTouches[0].clientX - sx;
 if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
 }, { passive: true });
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=883aedc3', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=8cad9e11', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=883aedc3' ? import('./book.js?v=883aedc3') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=8cad9e11' ? import('./book.js?v=8cad9e11') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=487b5b28').then((x) => x.initVisit(visit));
@@ -504,7 +504,7 @@ $$('[data-prov]', provs).forEach((x) => x.classList.toggle('on', x.dataset.prov 
 });
 for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years'], ['[data-timelapse]', 'timelapse']]) {
 const el = $(sel);
-if (el) import('./reel.js?v=e65ae0ea').then((m) => m[fn](el));
+if (el) import('./reel.js?v=ea405ed9').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
 if (form) import('./form.js?v=0fb5438a').then((m) => m.initForm(form));
