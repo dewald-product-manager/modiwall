@@ -400,7 +400,7 @@ if (cut) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(cut, 1).then(() => import('./cut.js?v=a739831c')).then((x) => x.initCut(cut)).catch(() => cut.classList.add('is-flat'));
+quiet(cut, 1).then(() => import('./cut.js?v=4a67aee5')).then((x) => x.initCut(cut)).catch(() => cut.classList.add('is-flat'));
 }, { rootMargin: '200% 0px' });
 near.observe(cut);
 }

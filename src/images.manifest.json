@@ -1104,7 +1104,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#677067"
+  "avg": "#687269"
  },
  "imagine-kitchen": {
   "alt": "Illustration: a pale, minimal kitchen with a Modiwall in the Gold leaf planting on its charcoal tank",
@@ -1118,7 +1118,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#8f9796"
+  "avg": "#919999"
  },
  "imagine-brick": {
   "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting behind the sofa",
@@ -1132,7 +1132,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#858468"
+  "avg": "#88866a"
  },
  "imagine-sunlit": {
   "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting",
@@ -1146,7 +1146,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#8a8c72"
+  "avg": "#8c8e74"
  },
  "imagine-office": {
   "alt": "Illustration: a workplace lounge with a Modiwall in the Canopy planting",
@@ -1160,7 +1160,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#7e887f"
+  "avg": "#7f8980"
  },
  "imagine-bath": {
   "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath",
@@ -1203,5 +1203,47 @@
   ],
   "fallback": 960,
   "avg": "#535a4b"
+ },
+ "imagine-atrium": {
+  "alt": "Illustration: a hotel atrium of glass and timber with a seven-metre Modiwall in the Gold leaf planting on its charcoal tank",
+  "w": 2880,
+  "h": 1173,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#989a92"
+ },
+ "imagine-calm": {
+  "alt": "Illustration: a pale bathroom with two Modiwalls in the Gold leaf planting between its tall windows, behind a freestanding bath",
+  "w": 2880,
+  "h": 1620,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#aeaaa0"
+ },
+ "imagine-concrete": {
+  "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa",
+  "w": 2880,
+  "h": 1728,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#727b75"
  }
 }

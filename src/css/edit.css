@@ -544,3 +544,51 @@ body:has(.art) { background: var(--cream); }
 @keyframes sun-sway { 0% { transform: none; } 50% { transform: rotate(.5deg) translate3d(.4rem, .2rem, 0); } 100% { transform: rotate(-.35deg) translate3d(-.3rem, .35rem, 0); } }
 @media (prefers-reduced-motion: reduce) { :is(.sec, .cta, .lit)::after { animation: none; } }
 @media (max-width: 800px) { :is(.sec, .cta, .lit)::after { -webkit-mask-size: 170% auto; mask-size: 170% auto; } }
+
+/* ---- cut through the wall: a section drawing, fine lines on the dark ground, cut material hatched, the water live ---- */
+.cut__draw { position: absolute; z-index: 1; top: 0; left: 46%; height: 270vh; aspect-ratio: 285 / 1280; will-change: transform; }
+.sect { display: block; width: 100%; height: 100%; overflow: visible; }
+.sect__wall { fill: url(#sect-h); stroke: rgba(243, 238, 228, .55); stroke-width: 1.2; }
+.sect__floor { fill: url(#sect-h); stroke: rgba(243, 238, 228, .4); stroke-width: 1; }
+.sect__hatch { stroke: rgba(243, 238, 228, .22); stroke-width: 1; } .sect__hatch--pp { stroke: rgba(196, 224, 140, .5); }
+.sect__pp { fill: url(#sect-c); stroke: #e9e4d6; stroke-width: 1.1; stroke-linejoin: round; }
+.sect__grid { fill: rgba(243, 238, 228, .14); stroke: #e9e4d6; stroke-width: 1; }
+.sect__fix { stroke: rgba(243, 238, 228, .45); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
+.sect__wick { fill: none; stroke: rgba(243, 238, 228, .7); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 2 2.5; }
+.sect__damp { fill: none; stroke: #9fe3c8; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 6 40; opacity: .8; animation: sect-damp 3.4s linear infinite; }
+.sect__pipe { fill: rgba(243, 238, 228, .08); stroke: #e9e4d6; stroke-width: 1.1; }
+.sect__cap { fill: #e9e4d6; }
+.sect__tank { fill: #3b3e42; stroke: #8a9096; stroke-width: 1; }
+.sect__tray { stroke: rgba(243, 238, 228, .6); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.sect__peb { fill: #f1eee6; }
+.sect__pump { fill: rgba(243, 238, 228, .1); stroke: #e9e4d6; stroke-width: 1; }
+.sect__riser { fill: none; stroke: #e9e4d6; stroke-width: 1.2; }
+.sect__water { fill: rgba(120, 210, 180, .16); }
+.sect__surf { stroke: #a8ecd2; stroke-width: 1.4; stroke-dasharray: 10 6; animation: sect-surf 2.6s linear infinite; }
+.sect__flow { fill: none; stroke: #7fe0c0; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .9; }
+.sect__drip { fill: none; stroke: #e6fff4; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 3 22; opacity: .7; animation: sect-drip 1.6s linear infinite; }
+.sect__dim { fill: none; stroke: rgba(196, 224, 140, .8); stroke-width: 1; }
+.sect__dimt { fill: rgba(196, 224, 140, .95); font: 500 11px/1 var(--font); letter-spacing: .08em; }
+@keyframes sect-drip { to { stroke-dashoffset: -25; } }
+@keyframes sect-damp { to { stroke-dashoffset: -46; } }
+@keyframes sect-surf { to { stroke-dashoffset: -16; } }
+.cut__note { margin: -1.6rem 0 0; font: italic 400 1.05rem/1.4 var(--serif); color: rgba(243, 238, 228, .7); }
+.cut__vig { z-index: 2; }
+.cut__next { z-index: 6; right: var(--edge); bottom: clamp(1.6rem, 5vh, 3rem); width: 3rem; height: 3rem; } .cut__next svg { width: 1.05rem; height: 1.05rem; }
+.cut__pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+@media (max-width: 800px) { .cut__draw { left: 30%; height: 220vh; } .cut__note { margin-top: -.4rem; font-size: .95rem; } .cut__next { bottom: 1.2rem; } }
+@media (prefers-reduced-motion: reduce) { .sect__damp, .sect__surf, .sect__drip { animation: none; } }
+
+/* ---- the plants themselves: at the edge of each section of text, a sliver of a Modiwall planting (the site's own
+   renderer: our species, leaf by leaf) enters from one side, or a fringe of delicious monster hangs from above, its
+   shadow on the wall behind it. Behind the words, never over them; still for anyone who prefers less motion ---- */
+:is(.sec, .cta, .lit)::before { content: ''; position: absolute; z-index: -1; pointer-events: none; background: url(/img/fx/leaf-l.webp) 0 0 / 100% 100% no-repeat;
+  left: clamp(-2.6rem, -2.2vw, -1rem); top: auto; bottom: clamp(2rem, 9%, 7rem); width: clamp(4.5rem, 7.4vw, 8.8rem); aspect-ratio: 473 / 1400; transform-origin: 0 40%; animation: leaf-sway 13s ease-in-out infinite alternate; }
+:is(.sec, .cta, .lit):nth-of-type(even)::before { background-image: url(/img/fx/leaf-r.webp); left: auto; right: clamp(-2.6rem, -2.2vw, -1rem); top: auto; bottom: clamp(3rem, 14%, 10rem); transform-origin: 100% 60%; animation-duration: 15s; animation-delay: -4s; }
+:is(.sec, .cta, .lit):nth-of-type(3n)::before { background-image: url(/img/fx/leaf-t.webp); left: auto; right: clamp(-3rem, -2vw, 0rem); top: 0; bottom: auto; width: clamp(15rem, 27vw, 30rem); aspect-ratio: 1400 / 560; transform-origin: 60% 0; animation-name: leaf-hang; }
+:is(.dusk, .lit, .prov, .jy, .jr__more, .record, .cta, .im)::before { filter: brightness(.62) saturate(.9); opacity: .9; }
+@keyframes leaf-sway { 0% { transform: none; } 55% { transform: rotate(.7deg) translate3d(.2rem, -.15rem, 0); } 100% { transform: rotate(-.5deg) translate3d(-.1rem, .2rem, 0); } }
+@keyframes leaf-hang { 0% { transform: none; } 50% { transform: rotate(-.8deg); } 100% { transform: rotate(.6deg) translate3d(0, .2rem, 0); } }
+@media (max-width: 800px) { :is(.sec, .cta, .lit)::before { width: 2.8rem; } :is(.sec, .cta, .lit):nth-of-type(3n)::before { width: 11rem; } }
+@media (prefers-reduced-motion: reduce) { :is(.sec, .cta, .lit)::before { animation: none; } }
+.im__f--pan { grid-column: 1 / -1; } .im__f--pan > a { aspect-ratio: 2880 / 1173; } .im__f--c img { object-position: 50% 50%; } .im__f--h:nth-of-type(8) img { object-position: 62% 50%; }

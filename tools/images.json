@@ -351,5 +351,17 @@
  "hall-door": {
   "src": "hall-door.avif",
   "alt": "Illustration: a Modiwall around a doorway in a sunlit room; through it, the walk through our walls"
+ },
+ "imagine-atrium": {
+  "src": "imagine-atrium.avif",
+  "alt": "Illustration: a hotel atrium of glass and timber with a seven-metre Modiwall in the Gold leaf planting on its charcoal tank"
+ },
+ "imagine-calm": {
+  "src": "imagine-calm.avif",
+  "alt": "Illustration: a pale bathroom with two Modiwalls in the Gold leaf planting between its tall windows, behind a freestanding bath"
+ },
+ "imagine-concrete": {
+  "src": "imagine-concrete.avif",
+  "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa"
  }
 }
