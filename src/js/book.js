@@ -563,14 +563,23 @@ export async function initBook(sec) {
   sheets.forEach((q) => { q.aPg = {}; q.bPg = {}; });
   const N = sheets.length;
   const ENDS = N - 1; // the back board stays where it is
-  /* One block of paper, one depth: every sheet lies where it is, on the right until it is turned and on the left after,
-     so the left stack grows as you read and the right one falls away, and shut the book is exactly the two together.
-     The depth is that of a slim journal, so the two halves never differ enough in height to look different in size. */
+  /* One block of paper, one depth. Open, the two faces you read lie on one level, so the camera never shows one page
+     larger than the other: each stack hangs down from that level by as many sheets as it holds, the left growing as
+     you read and the right falling away, and the board under each rises to meet the foot of its stack. The thickness
+     is in the edges, paper over cloth; shut, the block stands at its full depth between the boards. */
   const DEPTH = 0.14;
   const SH = Math.min(TH, DEPTH / Math.max(1, N - 2)); // one sheet of this block
-  // the upper face of sheet k while it lies on the right, and its upper face once it is turned and lies on the left
-  const topR = (k) => BOARD + (N - 1 - k) * SH;
-  const faceL = (k) => BOARD + k * SH;
+  const LEVEL = BOARD * 1.02 + DEPTH;
+  // whole sheets, the next counted in over a fifth of the turn, beginning `lo` of the way through it
+  const settle = (d, lo) => { const w = Math.floor(d); return w + smooth(clamp((d - w - lo) / 0.2)); };
+  const boardR = (x) => Math.max(BOARD, LEVEL - settle(Math.max(0, N - 1 - x), 0.65) * SH); // top of the back board
+  const boardL = (x) => Math.max(BOARD * 1.02, LEVEL - settle(Math.max(0, x - 1), 0.6) * SH); // the front endpaper
+  // the upper face of sheet k while it lies on the right, and its underside once it lies on the left
+  const topR = (k, x) => {
+    const level = Math.max(boardR(x) + SH, LEVEL - settle(Math.max(0, k - x), 0.65) * SH);
+    return level + (BOARD + (N - 1 - k) * SH - level) * (1 - smooth(clamp(x)));
+  };
+  const faceL = (k, x) => Math.max(boardL(x) + SH, LEVEL - settle(Math.max(0, x - 1 - k), 0.6) * SH);
 
   const blank = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, blank);
@@ -829,11 +838,11 @@ export async function initBook(sec) {
       gl.uniform1f(u.uTurn, g);
       gl.uniform1f(u.uCurl, s.board ? 0.0 : 1.55);
       gl.uniform1f(u.uRest, s.board ? 0.0 : 0.42 * clamp((x - 1) * 1.6) * clamp((ENDS - x) * 1.6)); // flat where a page faces a board, so the two stay one size
-      gl.uniform1f(u.uThick, s.board ? BOARD : SH);
+      gl.uniform1f(u.uThick, k === N - 1 ? boardR(x) : k === 0 ? BOARD + (boardL(x) - BOARD * 1.02) * g : SH); // a board under a thin side stands up to the level
       gl.uniform1f(u.uW, s.board ? PW * 1.022 : PW);
       gl.uniform1f(u.uH, s.board ? PH * 1.026 : PH);
-      gl.uniform1f(u.uBaseR, k === N - 1 ? 0 : k === 0 ? under + (N - 2) * SH : topR(k) - SH);
-      gl.uniform1f(u.uBaseL, k === 0 ? BOARD : faceL(k));
+      gl.uniform1f(u.uBaseR, k === N - 1 ? 0 : k === 0 ? under + (N - 2) * SH + SH : topR(k, x) - SH);
+      gl.uniform1f(u.uBaseL, k === 0 ? boardL(x) : faceL(k, x));
       gl.uniform1f(u.uBoard, s.board ?? 0);
       gl.uniform1f(u.uShade, moving ? 0 : Math.sin(th));
       gl.uniform2f(u.uHf, k === hl.sheet ? hl.x : 0, hl.face);

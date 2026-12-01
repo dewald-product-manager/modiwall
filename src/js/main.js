@@ -316,7 +316,6 @@ $$('[data-lit]').forEach((sec) => {
     const to = document.getElementById(decodeURIComponent(url.hash.slice(1)));
     if (!to) return;
     const y = Math.max(0, to.getBoundingClientRect().top + scrollY - pad());
-    if (Math.abs(y - scrollY) < innerHeight * 1.6) return; // near: the page simply glides there
     e.preventDefault();
     const arrive = () => {
       scrollTo({ top: y, behavior: 'instant' });
@@ -325,6 +324,25 @@ $$('[data-lit]').forEach((sec) => {
       to.focus({ preventScroll: true });
     };
     if (reduced) return arrive();
+    if (Math.abs(y - scrollY) < innerHeight * 1.6) {
+      // near: the page glides there on one long, even curve, slow to leave and slow to settle, and a hand on the wheel
+      // or the screen takes it back at once
+      const y0 = scrollY, d = y - y0, T = Math.min(1500, 700 + Math.abs(d) * .45), t0 = performance.now(), html = document.documentElement;
+      let live = true;
+      const stop = () => { live = false; html.style.scrollBehavior = ''; };
+      addEventListener('wheel', stop, { once: true, passive: true });
+      addEventListener('touchstart', stop, { once: true, passive: true });
+      html.style.scrollBehavior = 'auto';
+      busy = true;
+      const step = (now) => {
+        if (!live) { busy = false; return; }
+        const k = Math.min(1, (now - t0) / T);
+        scrollTo(0, y0 + d * (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2));
+        if (k < 1) return requestAnimationFrame(step);
+        stop(); busy = false; arrive();
+      };
+      return requestAnimationFrame(step);
+    }
     busy = true;
     const veil = document.createElement('div');
     veil.className = 'hop';
@@ -338,9 +356,9 @@ $$('[data-lit]').forEach((sec) => {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         veil.classList.add('off');
         veil.classList.remove('on');
-        setTimeout(() => { veil.remove(); busy = false; }, 900);
+        setTimeout(() => { veil.remove(); busy = false; }, 1200);
       }));
-    }, 460);
+    }, 560);
   });
 }
 

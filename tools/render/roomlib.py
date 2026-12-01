@@ -17,7 +17,8 @@ def make_textures():
         save('lime_d.png',col); h=-j*3+c*.25+b*.2-fos*.5; Image.fromarray(plants.tonormal(h,1.2)).save(d+'/lime_n.png'); rg=.46+a*.18+c*.12+fos*.2+j*.3; save('lime_r.png',np.repeat(rg[...,None],3,2))
     if not os.path.exists(d+'/wash_d.png'):   # limewash: clouded, brushed
         n=R; a=fb(n,11,6,3); st=gaussian_filter(np.random.default_rng(3).random((n,n)),(1.2,14)); st2=gaussian_filter(np.random.default_rng(4).random((n,n)),(14,1.2)); st=(st-st.mean())/st.std(); st2=(st2-st2.mean())/st2.std(); k=np.clip(fb(n,12,4,14)*2+.5,0,1); br=st*k+st2*(1-k); b=fb(n,13,6,8)
-        t=1+a*.11+b*.09+br*.016; save('wash_d.png',np.array([.62,.585,.53])[None,None]*t[...,None]); Image.fromarray(plants.tonormal(b*.9+br*.07+fb(n,14,4,60)*.35,1.6)).save(d+'/wash_n.png')
+        # a calm, finely clouded plaster: the brush only just there, the relief fine enough to hold a raking sun without streaking
+        t=1+a*.065+b*.045+br*.005; save('wash_d.png',np.array([.62,.585,.53])[None,None]*t[...,None]); Image.fromarray(plants.tonormal(b*.45+br*.018+fb(n,14,4,60)*.22,1.6)).save(d+'/wash_n.png')
     if not os.path.exists(d+'/marble_d.png'):
         n=R; from scipy.ndimage import map_coordinates
         y,x=np.mgrid[0:n,0:n]/n; wx=fb(n,21,5,2)*.22+fb(n,23,5,7)*.06; wy=fb(n,22,5,2)*.22+fb(n,24,5,7)*.06; X=x+wx;Y=y+wy; c,q=np.cos(.62),np.sin(.62); U=X*c+Y*q; V=-X*q+Y*c

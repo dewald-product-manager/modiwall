@@ -331,6 +331,7 @@
  },
  "imagine-kitchen": {
   "src": "imagine-kitchen.avif",
+  "hq": true,
   "alt": "Illustration: a pale, minimal kitchen whose side wall is a Modiwall in the Canopy planting, floor to ceiling on a tank in the cabinets' grey"
  },
  "imagine-brick": {

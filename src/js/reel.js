@@ -135,8 +135,7 @@ export function years(sec) {
    years run through them. Each one holds, then dissolves into the next, while the whole frame is drawn slowly closer
    and the year turns over beneath it like a counter. Paused with the space bar, closed with Escape, and played again
    from the end. For anyone who prefers less motion it steps from year to year, with no push and no rolling figures */
-const ease = (x) => x * x * x * (x * (x * 6 - 15) + 10); // smootherstep: no edge to the dissolve
-const sway = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+const sway = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x); // an even curve: it leaves and arrives at rest, with no edge
 export function timelapse(sec) {
   const go = sec.querySelector('[data-timelapse-go]');
   const figs = [...sec.querySelectorAll('figure')];
@@ -146,9 +145,9 @@ export function timelapse(sec) {
     return { pic: f.querySelector('picture'), when, what, year: Number(when.match(/\d{4}/)?.[0] || 0) };
   });
   const n = shots.length;
-  const HOLD = reduced ? 2.2 : 1.7; // seconds each year is held
-  const FADE = reduced ? 0.6 : 1.5; // seconds one dissolves into the next
-  const T = (n - 1) * (HOLD + FADE) + HOLD;
+  const HOLD = reduced ? 2.2 : 0.8; // seconds each year rests: short, so the run reads as one movement
+  const FADE = reduced ? 0.6 : 2.6; // seconds one dissolves into the next
+  const T = (n - 1) * (HOLD + FADE) + HOLD + (reduced ? 0 : 1.2); // the last year is held a little longer
   const y0 = shots[0].year;
   const y1 = shots[n - 1].year;
   const el = (tag, cls, parent) => {
@@ -200,13 +199,14 @@ export function timelapse(sec) {
     pause.addEventListener('click', () => toggle());
     again.addEventListener('click', () => start());
     shut.addEventListener('click', () => dlg.close());
-    dlg.addEventListener('close', () => { cancelAnimationFrame(raf); raf = 0; go.focus(); });
+    dlg.addEventListener('close', () => { cancelAnimationFrame(raf); raf = 0; dlg.classList.remove('is-play'); go.focus(); });
     dlg.addEventListener('keydown', (e) => {
       if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); }
     });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     document.body.append(dlg);
-    // every photograph decoded before the first frame is drawn, so no dissolve waits on the network
+    // every photograph decoded before the first frame is drawn, so no dissolve waits on the network, and then drawn
+    // once, unseen, so each is already on the graphics card when its turn comes
     ready = Promise.all(frames.map((f) => f.querySelector('img').decode().catch(() => {})));
   };
   let said = -1;
@@ -224,8 +224,8 @@ export function timelapse(sec) {
     const step = HOLD + FADE;
     let year = shots[0].year;
     for (let k = 1; k < n; k++) {
-      const a = reduced ? clamp((t - (k - 1) * step - HOLD) / FADE) : ease(clamp((t - (k - 1) * step - HOLD) / FADE));
-      frames[k].style.opacity = a.toFixed(4);
+      const a = reduced ? clamp((t - (k - 1) * step - HOLD) / FADE) : sway(clamp((t - (k - 1) * step - HOLD) / FADE));
+      frames[k].style.opacity = Math.max(a, 0.002).toFixed(4); // never quite 0, so each layer stays rasterised
       if (a > 0) year = shots[k - 1].year + (shots[k].year - shots[k - 1].year) * (reduced ? Math.round(a) : a);
     }
     // the year rolls through the ones between, the caption changes once the new year has the frame
@@ -244,6 +244,7 @@ export function timelapse(sec) {
     draw();
     if (t >= T) {
       raf = 0;
+      dlg.classList.remove('is-play');
       dlg.classList.add('is-end');
       pause.hidden = true;
       again.hidden = false;
@@ -253,6 +254,7 @@ export function timelapse(sec) {
     raf = requestAnimationFrame(tick);
   };
   const run = () => {
+    dlg.classList.add('is-play');
     cancelAnimationFrame(raf);
     last = performance.now();
     raf = requestAnimationFrame(tick);
@@ -282,6 +284,8 @@ export function timelapse(sec) {
     dlg.showModal();
     dlg.classList.add('is-wait');
     await ready;
+    dlg.classList.add('is-play');
+    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
     dlg.classList.remove('is-wait');
     if (dlg.open) start();
   });

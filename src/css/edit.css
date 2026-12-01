@@ -605,27 +605,37 @@ body:has(.art) { background: var(--cream); }
 /* ---- cut through the wall: a section drawing, fine lines on the dark ground, cut material hatched, the water live ---- */
 .cut__draw { position: absolute; z-index: 1; top: 0; left: 46%; height: 270vh; aspect-ratio: 285 / 1280; will-change: transform; }
 .sect { display: block; width: 100%; height: 100%; overflow: visible; }
-.sect__wall { fill: url(#sect-h); stroke: rgba(243, 238, 228, .55); stroke-width: 1.2; }
-.sect__floor { fill: url(#sect-h); stroke: rgba(243, 238, 228, .4); stroke-width: 1; }
-.sect__hatch { stroke: rgba(243, 238, 228, .22); stroke-width: 1; } .sect__hatch--pp { stroke: rgba(196, 224, 140, .5); }
-.sect__pp { fill: url(#sect-c); stroke: #e9e4d6; stroke-width: 1.1; stroke-linejoin: round; }
-.sect__grid { fill: rgba(243, 238, 228, .14); stroke: #e9e4d6; stroke-width: 1; }
-.sect__fix { stroke: rgba(243, 238, 228, .45); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
-.sect__wick { fill: none; stroke: rgba(243, 238, 228, .7); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 2 2.5; }
-.sect__damp { fill: none; stroke: #9fe3c8; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 6 40; opacity: .8; animation: sect-damp 3.4s linear infinite; }
-.sect__pipe { fill: rgba(243, 238, 228, .08); stroke: #e9e4d6; stroke-width: 1.1; }
+/* drawn as an architect's section. What is cut is outlined firm and held at one weight on screen, however large the
+   drawing is shown: the wall in an even hairline hatch, the moulded parts in a pale poché. What is hidden is dashed
+   and fine; the water is a fine line with its droplets moving down it, never a stripe */
+.sect__wall { fill: url(#sect-h); stroke: rgba(243, 238, 228, .62); stroke-width: 1.1px; vector-effect: non-scaling-stroke; }
+.sect__floor { fill: url(#sect-h); stroke: rgba(243, 238, 228, .45); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.sect__hatch { stroke: rgba(243, 238, 228, .25); stroke-width: .38; } .sect__hatch--pp { stroke: rgba(196, 224, 140, .5); }
+.sect__pp { fill: rgba(196, 224, 140, .2); stroke: #efe9da; stroke-width: 1.25px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sect__grid { fill: rgba(243, 238, 228, .1); stroke: #e4dfd1; stroke-width: .9px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sect__fix { stroke: rgba(243, 238, 228, .5); stroke-width: .8px; stroke-dasharray: 4 3; fill: none; vector-effect: non-scaling-stroke; }
+.sect__wick { fill: none; stroke: rgba(243, 238, 228, .6); stroke-width: 1.1; stroke-linecap: round; }
+.sect__damp { fill: none; stroke: #a6e6cf; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 4 42; opacity: .85; animation: sect-damp 3.4s linear infinite; }
+.sect__pipe { fill: rgba(243, 238, 228, .06); stroke: #e9e4d6; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .sect__cap { fill: #e9e4d6; }
-.sect__tank { fill: #3b3e42; stroke: #8a9096; stroke-width: 1; }
-.sect__tray { stroke: rgba(243, 238, 228, .6); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.sect__peb { fill: #f1eee6; }
-.sect__pump { fill: rgba(243, 238, 228, .1); stroke: #e9e4d6; stroke-width: 1; }
-.sect__riser { fill: none; stroke: #e9e4d6; stroke-width: 1.2; }
-.sect__water { fill: rgba(120, 210, 180, .16); }
-.sect__surf { stroke: #a8ecd2; stroke-width: 1.4; stroke-dasharray: 10 6; animation: sect-surf 2.6s linear infinite; }
-.sect__flow { fill: none; stroke: #7fe0c0; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .9; }
-.sect__drip { fill: none; stroke: #e6fff4; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 3 22; opacity: .7; animation: sect-drip 1.6s linear infinite; }
-.sect__dim { fill: none; stroke: rgba(196, 224, 140, .8); stroke-width: 1; }
-.sect__dimt { fill: rgba(196, 224, 140, .95); font: 500 11px/1 var(--font); letter-spacing: .08em; }
+.sect__tank { fill: #34373b; stroke: #8f959b; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.sect__tray { stroke: rgba(243, 238, 228, .55); stroke-width: .8px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.sect__peb { fill: #ece8df; }
+.sect__pump { fill: rgba(243, 238, 228, .08); stroke: #d9d4c6; stroke-width: .9px; vector-effect: non-scaling-stroke; }
+.sect__riser { fill: none; stroke: #d9d4c6; stroke-width: .9px; vector-effect: non-scaling-stroke; }
+.sect__water { fill: rgba(120, 210, 180, .12); }
+.sect__surf { stroke: #a8ecd2; stroke-width: .9px; vector-effect: non-scaling-stroke; stroke-dasharray: 10 6; animation: sect-surf 2.6s linear infinite; }
+.sect__flow { fill: none; stroke: #8fdcc4; stroke-width: 1.15; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .9; }
+.sect__drip { fill: none; stroke: #effff8; stroke-width: .9; stroke-linecap: round; stroke-dasharray: 3 22; opacity: .65; animation: sect-drip 1.6s linear infinite; }
+/* the dimension: extension lines clear of the part, slashed ticks, the figure set along the line */
+.sect__dim { fill: none; stroke: rgba(196, 224, 140, .7); stroke-width: .75px; vector-effect: non-scaling-stroke; }
+.sect__tick { fill: none; stroke: rgba(196, 224, 140, .95); stroke-width: 1.2px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+.sect__dimt { fill: rgba(196, 224, 140, .95); font: 500 8.5px/1 var(--font); letter-spacing: .16em; }
+/* named parts, with fine leaders: only where the drawing is shown still (the care visit); the walk-through names its own */
+.sect__notes { display: none; }
+.sect__lead { fill: none; stroke: rgba(243, 238, 228, .5); stroke-width: .7px; vector-effect: non-scaling-stroke; }
+.sect__pt { fill: #efe9da; }
+.sect__note { fill: #efe9da; font: 500 7.2px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; }
 @keyframes sect-drip { to { stroke-dashoffset: -25; } }
 @keyframes sect-damp { to { stroke-dashoffset: -46; } }
 @keyframes sect-surf { to { stroke-dashoffset: -16; } }
@@ -666,8 +676,13 @@ body:has(.art) { background: var(--cream); }
 .visit__v--draw { background: #030906; }
 .visit__draw { position: relative; overflow: clip; }
 .visit__draw .sect { position: absolute; left: 6%; top: 50%; width: 88%; height: auto; transform: translateY(-47.3%); }
-.visit__draw .sect__flow { stroke-dasharray: 23 23; stroke-dashoffset: 0; animation: sect-damp 2.6s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .visit__draw .sect__flow { animation: none; } }
+/* the check: the joint framed on its own sheet. A fine border, the drawing fading at the cut edges of the crop, its parts
+   named, a title in the corner; the length of the whole panel is left to the walk-through */
+.visit__draw .sect__flow { stroke-dasharray: none; stroke-dashoffset: 0; opacity: .7; }
+.visit__draw .sect__notes { display: inline; }
+.visit__draw :is(.sect__dim, .sect__tick, .sect__dimt) { display: none; }
+.visit__draw::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(#030906 3%, rgba(3, 9, 6, 0) 16%, rgba(3, 9, 6, 0) 80%, #030906 96%); box-shadow: inset 0 0 0 1px rgba(243, 238, 228, .12); }
+.visit__draw::after { content: 'Section at a panel joint'; position: absolute; z-index: 2; left: 7%; bottom: 3.2%; font: 500 .6rem/1 var(--font); letter-spacing: .26em; text-transform: uppercase; color: rgba(243, 238, 228, .62); }
 
 /* ---- on to the next section: one arrow everywhere, the same size, at the page's edge and the same height from the foot.
    Where a section closes on a row of steps or names, the arrow ends that row, centred on it, and the row stops short of it ---- */
@@ -796,13 +811,13 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
 /* ---- leaving a scene. A long jump dissolves into the colour of where it lands (main.js), so no book, walk or wall is
    run through on the way; and scrolled out of, a pinned scene eases back and fades as the next section rises over it,
    its controls going first ---- */
-.hop { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .46s cubic-bezier(.65, 0, .35, 1); }
-.hop.on { opacity: 1; } .hop.off { transition: opacity .85s cubic-bezier(.33, 1, .68, 1); }
+.hop { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .56s cubic-bezier(.37, 0, .63, 1); }
+.hop.on { opacity: 1; } .hop.off { transition: opacity 1.1s cubic-bezier(.33, 1, .68, 1); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :is(.book, .hall, .mat) { view-timeline: --scene block; }
     :is(.book__pin, .hall__pin, .mat__pin) { animation: scene-out linear both; animation-timeline: --scene; animation-range: exit 0% exit 70%; }
-    :is(.book__bar, .book__tools, .hall__ui, .mat__next, .page__next) { animation: scene-ui linear both; animation-timeline: --scene; animation-range: exit 0% exit 18%; }
+    :is(.book__bar, .book__tools, .hall__ui, :is(.book, .hall, .mat) :is(.mat__next, .page__next)) { animation: scene-ui linear both; animation-timeline: --scene; animation-range: exit 0% exit 18%; }
   }
 }
 @keyframes scene-out { to { opacity: .2; transform: translate3d(0, 9%, 0) scale(.975); } }
@@ -816,14 +831,55 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
    leaves' shade falls over it as it does over the page. Only where there is room for it ---- */
 @media (min-width: 1100px) {
   section.sec.potted { background-repeat: no-repeat; }
-  section.sec.potted--heart { background-image: url(../img/potted/heart.webp); }
-  section.sec.potted--monstera { background-image: url(../img/potted/monstera.webp); }
   section.sec.potted--fern { background-image: url(../img/potted/fern.webp); }
-  section.sec.sps.potted { background-position: left -5rem bottom -1px; background-size: auto min(24%, 21rem); }
-  section.sec.band.potted--monstera { background-position: left -3.5rem bottom -1px; background-size: auto min(46%, 18rem); }
+  /* the species: heart-leaf trailing down a tall plinth that runs out of the page's foot, its shade thrown right across the wall */
+  section.sec.potted--heart { background-image: url(../img/potted/heart-plinth.webp); }
+  section.sec.sps.potted { background-position: left -1rem bottom -1px; background-size: auto min(36%, 34rem); }
+  /* asked about plants: monstera on a long stone ledge at the left edge, standing the full height; the heading moves right of it */
+  section.sec.potted--monstera { background-image: url(../img/potted/monstera-ledge.webp); }
+  section.sec.band.potted--monstera { background-position: left -2rem bottom -1px; background-size: auto 100%; }
+  section.sec.band.potted--monstera .split__head { padding-left: clamp(13rem, 22vw, 23rem); }
   section.sec.fail.potted--fern { padding-bottom: calc(var(--sec) + 4rem); background-position: right -2.5rem bottom -1px; background-size: auto 17rem; }
 }
 
 /* ---- the journal on a phone: shut, the book has no contents or bookmark to offer, so its page controls sit in their place,
    lower, and the ribbon hangs clear of them; they rise to their own row as the book opens ---- */
 @media (max-width: 900px) { .book__bar { transition: bottom .7s cubic-bezier(.22, 1, .36, 1); } .book:not(.is-open) .book__bar { bottom: 5.5rem; } }
+
+/* ---- one wall, six years: every year in the same frame. The photographs were taken from one spot, so one crop holds
+   the wall in each; on phones the fifth stands alone, centred, at the width of the others ---- */
+.jy-yr__l li:nth-child(n) :is(picture, img) { width: 100%; height: auto; aspect-ratio: 4 / 4.8; object-fit: cover; object-position: 50% 50%; }
+@media (max-width: 900px) { .jy-yr__l li:last-child { grid-column: 1 / -1; justify-self: center; width: calc((100% - clamp(.6rem, 1.2vw, 1.2rem)) / 2); } }
+/* the timelapse's layers are promoted only while it plays */
+.tl__f, .tl__push, .tl__col { will-change: auto; }
+.tl.is-play :is(.tl__f, .tl__push) { will-change: opacity, transform; } .tl.is-play .tl__col { will-change: transform; }
+/* the question takes focus when its step opens, for screen readers; it is not a control, so no ring is drawn round it */
+.com__q:focus, .com__q:focus-visible { outline: 0; box-shadow: none; }
+@media (min-width: 1001px) {
+  /* the way on stays at the foot of the column, however long the step */
+  .com__nav { position: sticky; bottom: 0; z-index: 3; background: var(--paper); padding-bottom: clamp(.8rem, 2vh, 1.4rem); margin-bottom: calc(clamp(.8rem, 2vh, 1.4rem) * -1); }
+}
+@media (min-width: 1001px) and (max-height: 900px) {
+  .com__main { gap: clamp(.8rem, 1.8vh, 1.4rem); }
+  .com__step { gap: clamp(.9rem, 2vh, 1.4rem); }
+  .com__q { font-size: clamp(2.4rem, 3.5vw, 4rem); }
+  .com__q::before { margin-bottom: .7rem; }
+  .com .f textarea { height: 4.6rem; min-height: 4.6rem; }
+  .com .chips { gap: .5rem; }
+}
+@media (min-width: 1700px) { .com__main > * { max-width: 44rem; } }
+
+/* ---- the section on a phone: the care visit's words lie over the drawing, so its labels and title give way; on the
+   walk-through the drawing moves in from the edge so its named parts are not cut, and the dimension is left out ---- */
+@media (max-width: 800px) {
+  .visit__draw .sect__notes, .visit__draw::after { display: none; }
+  .cut__draw { left: 12%; }
+  .cut :is(.sect__dim, .sect__tick, .sect__dimt) { display: none; }
+}
+/* the size presets set like the other choices: square, ruled, the scale drawn in the house green, the chosen one inked */
+.com .presets button { border-radius: 0; background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent); font: 500 .62rem/1.3 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); transition: box-shadow .4s, background-color .4s; }
+.com .presets button:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.com .presets button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.com .pz { border-radius: 0; background: var(--olive); }
+.com .presets button[aria-pressed=true] .pz { background: var(--ink); }
+@media (max-width: 800px) { .cut__pins span { white-space: normal; width: 7.6rem; line-height: 1.25; } }

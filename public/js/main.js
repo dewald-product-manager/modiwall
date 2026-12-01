@@ -272,7 +272,6 @@ if (url.pathname !== location.pathname || url.search !== location.search || url.
 const to = document.getElementById(decodeURIComponent(url.hash.slice(1)));
 if (!to) return;
 const y = Math.max(0, to.getBoundingClientRect().top + scrollY - pad());
-if (Math.abs(y - scrollY) < innerHeight * 1.6) return; // near: the page simply glides there
 e.preventDefault();
 const arrive = () => {
 scrollTo({ top: y, behavior: 'instant' });
@@ -281,6 +280,23 @@ if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
 to.focus({ preventScroll: true });
 };
 if (reduced) return arrive();
+if (Math.abs(y - scrollY) < innerHeight * 1.6) {
+const y0 = scrollY, d = y - y0, T = Math.min(1500, 700 + Math.abs(d) * .45), t0 = performance.now(), html = document.documentElement;
+let live = true;
+const stop = () => { live = false; html.style.scrollBehavior = ''; };
+addEventListener('wheel', stop, { once: true, passive: true });
+addEventListener('touchstart', stop, { once: true, passive: true });
+html.style.scrollBehavior = 'auto';
+busy = true;
+const step = (now) => {
+if (!live) { busy = false; return; }
+const k = Math.min(1, (now - t0) / T);
+scrollTo(0, y0 + d * (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2));
+if (k < 1) return requestAnimationFrame(step);
+stop(); busy = false; arrive();
+};
+return requestAnimationFrame(step);
+}
 busy = true;
 const veil = document.createElement('div');
 veil.className = 'hop';
@@ -294,9 +310,9 @@ arrive();
 requestAnimationFrame(() => requestAnimationFrame(() => {
 veil.classList.add('off');
 veil.classList.remove('on');
-setTimeout(() => { veil.remove(); busy = false; }, 900);
+setTimeout(() => { veil.remove(); busy = false; }, 1200);
 }));
-}, 460);
+}, 560);
 });
 }
 {
@@ -430,11 +446,11 @@ const d = e.changedTouches[0].clientX - sx;
 if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
 }, { passive: true });
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=33acbf94', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=17273c1a', 'initBook'], ['[data-names]', './tale.js?v=4bb097f3', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=33acbf94' ? import('./book.js?v=33acbf94') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=17273c1a' ? import('./book.js?v=17273c1a') : import('./tale.js?v=4bb097f3')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=487b5b28').then((x) => x.initVisit(visit));
@@ -473,7 +489,7 @@ $$('[data-prov]', provs).forEach((x) => x.classList.toggle('on', x.dataset.prov 
 });
 for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years'], ['[data-timelapse]', 'timelapse']]) {
 const el = $(sel);
-if (el) import('./reel.js?v=9078a0c7').then((m) => m[fn](el));
+if (el) import('./reel.js?v=e65ae0ea').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
 if (form) import('./form.js?v=0fb5438a').then((m) => m.initForm(form));
