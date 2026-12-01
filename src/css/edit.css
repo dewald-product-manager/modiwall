@@ -45,7 +45,7 @@ body { background: var(--cream); }
 /* each plate stands in low sun, broken by the shadow of a delicious monster */
 .pieces article > picture { position: relative; display: block; overflow: clip; }
 .pieces article > picture::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255, 236, 200, .2); mix-blend-mode: screen;
-  -webkit-mask: url(/img/fx/sun-a.webp) 70% 0 / 190% auto no-repeat; mask: url(/img/fx/sun-a.webp) 70% 0 / 190% auto no-repeat; }
+  -webkit-mask: url(../img/fx/sun-a.webp) 70% 0 / 190% auto no-repeat; mask: url(../img/fx/sun-a.webp) 70% 0 / 190% auto no-repeat; }
 .pieces article:nth-child(2) > picture::after { -webkit-mask-position: 30% 0; mask-position: 30% 0; }
 .pieces article:nth-child(3) > picture::after { -webkit-mask-position: 100% 10%; mask-position: 100% 10%; }
 .pieces__cap { display: grid; grid-template-columns: auto 1px minmax(0, 1fr); column-gap: clamp(1rem, 1.8vw, 1.9rem); row-gap: .55rem; margin-top: clamp(1.1rem, 1.9vw, 1.9rem); }
@@ -559,10 +559,10 @@ body:has(.art) { background: var(--cream); }
 /* ---- light through leaves: low sun falling across every section of text, broken by the shadows of plants we grow
    (delicious monster, heart-leaf philodendron, dwarf umbrella, Boston fern), traced from the site's own cut-outs.
    On paper it is warm shade; on dark grounds it is the sun itself. It moves as leaves do, very slowly ---- */
-:is(.sec, .cta, .lit) { --sun-m: url(/img/fx/shade-a.webp); --sun-at: right top; --sun-o: 100% 0; --sun-c: rgba(70, 54, 28, .26); position: relative; isolation: isolate; }
-:is(.sec, .cta, .lit):nth-of-type(even) { --sun-m: url(/img/fx/shade-b.webp); --sun-at: left top; --sun-o: 0 0; }
-:is(.dusk, .lit, .prov, .jy, .jr__more, .record, .cta, .im) { --sun-m: url(/img/fx/sun-a.webp); --sun-c: rgba(255, 230, 180, .13); }
-:is(.dusk, .lit, .prov, .jy, .jr__more, .record, .cta, .im):nth-of-type(even) { --sun-m: url(/img/fx/sun-b.webp); }
+:is(.sec, .cta, .lit) { --sun-m: url(../img/fx/shade-a.webp); --sun-at: right top; --sun-o: 100% 0; --sun-c: rgba(70, 54, 28, .26); position: relative; isolation: isolate; }
+:is(.sec, .cta, .lit):nth-of-type(even) { --sun-m: url(../img/fx/shade-b.webp); --sun-at: left top; --sun-o: 0 0; }
+:is(.dusk, .lit, .prov, .jy, .jr__more, .record, .cta, .im) { --sun-m: url(../img/fx/sun-a.webp); --sun-c: rgba(255, 230, 180, .13); }
+:is(.dusk, .lit, .prov, .jy, .jr__more, .record, .cta, .im):nth-of-type(even) { --sun-m: url(../img/fx/sun-b.webp); }
 :is(.sec, .cta, .lit)::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--sun-c);
   -webkit-mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat; mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat;
   transform-origin: var(--sun-o); animation: sun-sway 19s ease-in-out infinite alternate; }
@@ -607,10 +607,10 @@ body:has(.art) { background: var(--cream); }
 /* ---- the plants themselves: at the edge of each section of text, a sliver of a Modiwall planting (the site's own
    renderer: our species, leaf by leaf) enters from one side, or a fringe of delicious monster hangs from above, its
    shadow on the wall behind it. Behind the words, never over them; still for anyone who prefers less motion ---- */
-:is(.sec, .cta, .lit)::before { content: ''; position: absolute; z-index: -1; pointer-events: none; background: url(/img/fx/leaf-l.webp) 0 0 / 100% 100% no-repeat;
+:is(.sec, .cta, .lit)::before { content: ''; position: absolute; z-index: -1; pointer-events: none; background: url(../img/fx/leaf-l.webp) 0 0 / 100% 100% no-repeat;
   left: clamp(-2.6rem, -2.2vw, -1rem); top: auto; bottom: clamp(2rem, 9%, 7rem); width: clamp(4.5rem, 7.4vw, 8.8rem); aspect-ratio: 473 / 1400; transform-origin: 0 40%; animation: leaf-sway 13s ease-in-out infinite alternate; }
-:is(.sec, .cta, .lit):nth-of-type(even)::before { background-image: url(/img/fx/leaf-r.webp); left: auto; right: clamp(-2.6rem, -2.2vw, -1rem); top: auto; bottom: clamp(3rem, 14%, 10rem); transform-origin: 100% 60%; animation-duration: 15s; animation-delay: -4s; }
-:is(.sec, .cta, .lit):nth-of-type(3n)::before { background-image: url(/img/fx/leaf-t.webp); left: auto; right: clamp(-3rem, -2vw, 0rem); top: 0; bottom: auto; width: clamp(15rem, 27vw, 30rem); aspect-ratio: 1400 / 560; transform-origin: 60% 0; animation-name: leaf-hang; }
+:is(.sec, .cta, .lit):nth-of-type(even)::before { background-image: url(../img/fx/leaf-r.webp); left: auto; right: clamp(-2.6rem, -2.2vw, -1rem); top: auto; bottom: clamp(3rem, 14%, 10rem); transform-origin: 100% 60%; animation-duration: 15s; animation-delay: -4s; }
+:is(.sec, .cta, .lit):nth-of-type(3n)::before { background-image: url(../img/fx/leaf-t.webp); left: auto; right: clamp(-3rem, -2vw, 0rem); top: 0; bottom: auto; width: clamp(15rem, 27vw, 30rem); aspect-ratio: 1400 / 560; transform-origin: 60% 0; animation-name: leaf-hang; }
 :is(.dusk, .lit, .prov, .jy, .jr__more, .record, .cta, .im)::before { filter: brightness(.62) saturate(.9); opacity: .9; }
 @keyframes leaf-sway { 0% { transform: none; } 55% { transform: rotate(.7deg) translate3d(.2rem, -.15rem, 0); } 100% { transform: rotate(-.5deg) translate3d(-.1rem, .2rem, 0); } }
 @keyframes leaf-hang { 0% { transform: none; } 50% { transform: rotate(-.8deg); } 100% { transform: rotate(.6deg) translate3d(0, .2rem, 0); } }
