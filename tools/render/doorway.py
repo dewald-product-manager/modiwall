@@ -26,7 +26,7 @@ TY, TZ = .30, .48                     # the reservoirs: height, and how far they
 def pebbles(x0, x1, z0, z1, y, seed):
     """White river pebbles laid two deep on the grid over the water: flattened, every one its own size and turn."""
     r = np.random.default_rng(seed); pts = []
-    for layer, (n_per, lift) in enumerate(((900, 0.), (560, .02))):
+    for layer, (n_per, lift) in enumerate(((520, 0.), (300, .02))):
         n = int(n_per * (x1 - x0) * (z1 - z0))
         c = np.stack([r.uniform(x0 + .02, x1 - .02, n), np.full(n, y + lift), r.uniform(z0 + .02, z1 - .02, n)], 1)
         pts.append(c)
@@ -50,8 +50,10 @@ def build(name):
     s = Scene(name, tex=2048)
     m = darks(s)
     conc = s.mat('conc', (.70, .68, .64), .34, spec=.42, tBase='ptex/cem_d.png', tNorm='ptex/cem_n.png', tRough='ptex/cem_r.png', scale=1 / 3.4, box=True, nStr=.25)
-    char = s.mat('char', (.05, .051, .052), .38, metal=1, spec=.5)          # charcoal steel: the portal and the tanks
+    char = s.mat('char', (.058, .060, .062), .46, spec=.38)                    # charcoal steel, a satin powder coat
     peb = s.mat('peb', (.80, .78, .74), .62, spec=.25)
+    peb2 = s.mat('peb2', (.66, .65, .62), .6, spec=.25)
+    gap = s.mat('gap', (.006, .006, .006), .9)
     dark = s.mat('hallin', (.012, .018, .015), .9)
     plaster = m['lime']
     # floor, ceiling, side walls; the left wall opens in tall windows to the sun
@@ -72,7 +74,7 @@ def build(name):
     keep = []
     for k, x, y in L:
         gx, gy = x + XL, y + TY
-        if abs(gx) < DW + PF + .09 and gy < DH + PF + .07: continue           # nothing grows across the opening
+        if abs(gx) < DW + PF + .14 and gy < DH + PF + .13: continue           # nothing grows across the opening
         keep.append((k, x, y))
     keep = drop(keep, None, dict(monstera=.8, lily=.22))
     plantwall(s, K, keep, 13, 1, frame=xf(t=(XL, TY, -.06)), scale=1.0)
@@ -81,9 +83,15 @@ def build(name):
     bz = s.mat('portal', (.20, .155, .11), .32, metal=1, spec=.5)               # dark bronze, softly brushed
     s.box((-DW - PF, 0, -DEEP), (-DW, DH + PF, zf), bz, .004)
     s.box((DW, 0, -DEEP), (DW + PF, DH + PF, zf), bz, .004)
-    s.box((-DW - PF, DH, -DEEP), (DW + PF, DH + PF, zf), bz, .004)
-    # a concealed light in the head, washing down the reveals and onto the threshold
-    s.quad((-DW + .02, DH - .004, zf - .03), (2 * DW - .04, 0, 0), (0, 0, -.05), (34, 30, 23), 0)
+    s.box((-DW, DH, zf - .035), (DW, DH + PF, zf), bz, .003)                      # the head, in two, a slot between
+    s.box((-DW, DH, -DEEP), (DW, DH + PF, zf - .055), bz, .003)
+    s.box((-DW, DH + .02, zf - .055), (DW, DH + PF, zf - .035), gap)
+    # in the slot, a fine line of light washing down the reveals and onto the threshold
+    s.quad((-DW + .01, DH + .019, zf - .041), (2 * DW - .02, 0, 0), (0, 0, -.008), (150, 132, 100), 0)
+    # a shadow gap all round the frame, between the bronze and the planting
+    G = .018
+    s.box((-DW - PF - G, 0, -.06), (-DW - PF, DH + PF + G, zf - .02), gap); s.box((DW + PF, 0, -.06), (DW + PF + G, DH + PF + G, zf - .02), gap)
+    s.box((-DW - PF - G, DH + PF, -.06), (DW + PF + G, DH + PF + G, zf - .02), gap)
     # a threshold of travertine, one block, running out a little into the room
     s.box((-DW - PF - .04, 0, -DEEP), (DW + PF + .04, .014, zf + .30), m['tvb'], .004)
     # beyond it, the hall: dark, so the reveal is lit only from this side (the page draws the hall itself there)
@@ -91,12 +99,14 @@ def build(name):
     s.box((-1.7, 0, -9.), (-DW - PF, 3.2, -DEEP - .01), dark); s.box((DW + PF, 0, -9.), (1.7, 3.2, -DEEP - .01), dark)
     # the reservoirs, one each side, charcoal steel with a folded lip; pebbles on the grid over the water
     for x0, x1 in ((XL, -DW - PF - .02), (DW + PF + .02, XR)):
-        s.box((x0, .012, -.30), (x1, TY - .03, TZ), char, .004)                          # the tank, below its lip
-        s.box((x0, TY - .03, TZ - .012), (x1, TY, TZ), char, .002)                     # the folded lip, front
-        s.box((x0 + (0 if x0 < 0 else 0), TY - .03, -.30), (x0 + .012, TY, TZ), char, .002); s.box((x1 - .012, TY - .03, -.30), (x1, TY, TZ), char, .002)
-        s.box((x0 + .012, TY - .07, -.28), (x1 - .012, TY - .054, TZ - .012), m['black'])      # the grid, in shadow
-        P, F = pebbles(x0 + .02, x1 - .02, -.25, TZ - .022, TY - .054, int(abs(x0) * 100))
-        s.add(s.mesh(P, F, peb))
+        s.box((x0 + .02, 0, -.30), (x1 - .02, .03, TZ - .025), gap)                        # set back on a dark toe: it floats
+        s.box((x0, .03, -.30), (x1, TY - .02, TZ), char, .003)                           # the tank
+        s.box((x0, TY - .02, TZ - .012), (x1, TY + .004, TZ + .006), char, .0025)      # the folded lip, crisp, a little proud
+        s.box((x0, TY - .02, -.30), (x0 + .012, TY + .004, TZ + .006), char, .0025); s.box((x1 - .012, TY - .02, -.30), (x1, TY + .004, TZ + .006), char, .0025)
+        s.box((x0 + .012, TY - .06, -.28), (x1 - .012, TY - .045, TZ - .012), m['black'])      # the grid, in shadow
+        for k, (mt, lift) in enumerate(((peb, 0.), (peb2, .004))):
+            P, F = pebbles(x0 + .02, x1 - .02, -.25, TZ - .02, TY - .045 + lift, int(abs(x0) * 100) + k * 7)
+            s.add(s.mesh(P, F, mt))
     # the room: a long low bench of walnut at the left with two vessels; two tall stone jars at the right
     # a long block of travertine for a bench, a dark vessel and a pale one on it
     s.box((-2.85, 0, .95), (-1.30, .40, 1.40), m['tvb'], .012)

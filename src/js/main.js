@@ -1,6 +1,6 @@
 /* Modiwall site behaviour. No dependencies, no third-party requests. */
 import { html } from './html.js';
-import { page, box, scene, quiet, follow, clamp, smooth } from './frame.js';
+import { page, box, scene, quiet, follow, clamp, smooth, hush } from './frame.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -362,22 +362,72 @@ $$('[data-lit]').forEach((sec) => {
   });
 }
 
-/* ---- every photograph is uncovered the same way, on its own time once it is in view (see .plate in edit.css) ---- */
+/* ---- the walk, skipped by its arrow: scrolling back up into it returns to its door and the planted wall, under the
+   same soft veil as any long jump, rather than walking backwards through the whole hall ---- */
+const hallSec = $('.hall[data-hall-page]');
+if (hallSec && !reduced) {
+  let skipped = false;
+  let lastY = scrollY;
+  let going = false;
+  $$('.hall__exit, .hall__out', hallSec).forEach((a) => a.addEventListener('click', () => { skipped = true; }));
+  if (hallSec.getBoundingClientRect().bottom < 0) skipped = true;          // the page was opened below the walk
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    const up = y < lastY;
+    lastY = y;
+    if (!up || !skipped || going) return;
+    const r = hallSec.getBoundingClientRect();
+    if (r.top > -innerHeight || r.bottom < innerHeight * 0.2 || r.bottom > innerHeight * 1.02) return;
+    going = true;
+    // the page is held still while the veil is down, or the wheel's own momentum would carry it back
+    hush(true);
+    const veil = document.createElement('div');
+    veil.className = 'hop';
+    veil.setAttribute('aria-hidden', 'true');
+    veil.style.background = '#030906';
+    document.body.append(veil);
+    void veil.offsetWidth;
+    veil.classList.add('on');
+    const to = () => { scrollTo({ top: hallSec.offsetTop, behavior: 'instant' }); lastY = scrollY; };
+    setTimeout(() => {
+      to();
+      skipped = false;
+      setTimeout(() => requestAnimationFrame(() => {
+        to();
+        veil.classList.add('off');
+        veil.classList.remove('on');
+        setTimeout(() => hush(false), 500);
+        setTimeout(() => { veil.remove(); going = false; }, 1200);
+      }), 380);
+    }, 560);
+  }, { passive: true });
+}
+
+/* ---- every photograph is uncovered the same way, on its own time once it is in view (see .plate in edit.css). Those
+   that come into view together open one after another, a breath apart; pictures the page draws later are found too ---- */
 if (!reduced && 'IntersectionObserver' in window) {
-  const plates = $$('.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .sp__i');
+  const PLATES = '.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .sp__i, .rcd__i, .art__img, .cards__p, .prov li > picture, section[aria-labelledby="all-h"] a > picture';
   const io = new IntersectionObserver((es) => {
+    let k = 0;
     for (const e of es) {
       if (!e.isIntersecting) continue;
+      e.target.style.setProperty('--pd', `${Math.min(k++, 5) * 0.11}s`);
       e.target.classList.add('plate--in');
       io.unobserve(e.target);
     }
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
-  plates.forEach((p) => {
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+  const seen = new WeakSet();
+  const take = (p) => {
+    if (seen.has(p)) return;
+    seen.add(p);
     // already on screen as the page opens: it is simply there
-    if (p.getBoundingClientRect().top < innerHeight * 0.85) return p.classList.add('plate--in');
+    if (p.getBoundingClientRect().top < innerHeight * 0.85 && document.readyState !== 'complete') return p.classList.add('plate--in');
     p.classList.add('plate');
     io.observe(p);
-  });
+  };
+  $$(PLATES).forEach(take);
+  const main = $('main');
+  if (main) new MutationObserver(() => $$(PLATES, main).forEach(take)).observe(main, { childList: true, subtree: true });
 }
 
 /* ---- every page's opening has a small arrow on to what follows it; a pinned opening keeps it on its pinned frame ---- */

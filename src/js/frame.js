@@ -70,9 +70,13 @@ export function wake() {
 /* ---- the wheel moves the page with weight (mouse only) ---- */
 const wheel = { x: scrollY, v: 0 };
 let goal = null;
+let held = false;
+/* the wheel is held still (and its glide dropped) while the page is carried somewhere under a veil */
+export function hush(on) { held = on; goal = null; }
 if (!reduced && fine) {
   addEventListener('wheel', (e) => {
     if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (held) return e.preventDefault();
     if (e.target.closest('dialog[open], textarea, select, .menu, [data-native-scroll]')) return;
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;

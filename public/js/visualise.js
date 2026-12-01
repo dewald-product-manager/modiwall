@@ -1,6 +1,6 @@
 
-import { frameWall } from './wall.js?v=af6780a7';
-import { picture } from './gl.js?v=da570bfd';
+import { frameWall } from './wall.js?v=332f138d';
+import { picture } from './gl.js?v=2ded2b0b';
 const STEP = 0.5; // metres per panel
 function quadMatrix(w, h, [a, b, c, d]) { // a top left, b top right, c bottom right, d bottom left
 const dx1 = b.x - c.x;

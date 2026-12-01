@@ -1,6 +1,6 @@
 
 import { html } from './html.js?v=fd61fe77';
-import { page, box, scene, quiet, follow, clamp, smooth } from './frame.js?v=c5329617';
+import { page, box, scene, quiet, follow, clamp, smooth, hush } from './frame.js?v=842166cd';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
@@ -99,24 +99,24 @@ if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('
 }));
 const hero = $('[data-hero]');
 if (hero) {
-const start = () => import('./wall.js?v=af6780a7').then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
+const start = () => import('./wall.js?v=332f138d').then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
 if (document.readyState === 'complete') start();
 else requestAnimationFrame(() => setTimeout(start, 0));
 }
 const vis = $('[data-vis]');
-if (vis) import('./visualise.js?v=1e901526').then((m) => m.initVisualiser(vis));
+if (vis) import('./visualise.js?v=b9d7296d').then((m) => m.initVisualiser(vis));
 const system = $('[data-system]');
 if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=23248c30')).then((m) => m.initSystem(system));
+quiet(system, 1.1).then(() => import('./system.js?v=c9e2c334')).then((m) => m.initSystem(system));
 }, { rootMargin: '260% 0px' });
 near.observe(system);
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
-if (el) import('./home.js?v=9054c3ff').then((m) => m[fn](el));
+if (el) import('./home.js?v=6c4c6ec4').then((m) => m[fn](el));
 }
 const peek = $('[data-peeks]');
 if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -169,7 +169,7 @@ if (night) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(night, 1).then(() => import('./room.js?v=2e0877f2')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
+quiet(night, 1).then(() => import('./room.js?v=fc69bddd')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
 }, { rootMargin: '220% 0px' });
 near.observe(night);
 }
@@ -184,7 +184,7 @@ let begun = false;
 const begin = () => {
 if (begun) return;
 begun = true;
-import('./materials.js?v=39930762').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
+import('./materials.js?v=d1376eb5').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
 };
 if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
 const near = new IntersectionObserver(([e]) => {
@@ -315,20 +315,65 @@ setTimeout(() => { veil.remove(); busy = false; }, 1200);
 }, 560);
 });
 }
+const hallSec = $('.hall[data-hall-page]');
+if (hallSec && !reduced) {
+let skipped = false;
+let lastY = scrollY;
+let going = false;
+$$('.hall__exit, .hall__out', hallSec).forEach((a) => a.addEventListener('click', () => { skipped = true; }));
+if (hallSec.getBoundingClientRect().bottom < 0) skipped = true;          // the page was opened below the walk
+addEventListener('scroll', () => {
+const y = scrollY;
+const up = y < lastY;
+lastY = y;
+if (!up || !skipped || going) return;
+const r = hallSec.getBoundingClientRect();
+if (r.top > -innerHeight || r.bottom < innerHeight * 0.2 || r.bottom > innerHeight * 1.02) return;
+going = true;
+hush(true);
+const veil = document.createElement('div');
+veil.className = 'hop';
+veil.setAttribute('aria-hidden', 'true');
+veil.style.background = '#030906';
+document.body.append(veil);
+void veil.offsetWidth;
+veil.classList.add('on');
+const to = () => { scrollTo({ top: hallSec.offsetTop, behavior: 'instant' }); lastY = scrollY; };
+setTimeout(() => {
+to();
+skipped = false;
+setTimeout(() => requestAnimationFrame(() => {
+to();
+veil.classList.add('off');
+veil.classList.remove('on');
+setTimeout(() => hush(false), 500);
+setTimeout(() => { veil.remove(); going = false; }, 1200);
+}), 380);
+}, 560);
+}, { passive: true });
+}
 if (!reduced && 'IntersectionObserver' in window) {
-const plates = $$('.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .sp__i');
+const PLATES = '.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .sp__i, .rcd__i, .art__img, .cards__p, .prov li > picture, section[aria-labelledby="all-h"] a > picture';
 const io = new IntersectionObserver((es) => {
+let k = 0;
 for (const e of es) {
 if (!e.isIntersecting) continue;
+e.target.style.setProperty('--pd', `${Math.min(k++, 5) * 0.11}s`);
 e.target.classList.add('plate--in');
 io.unobserve(e.target);
 }
-}, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
-plates.forEach((p) => {
-if (p.getBoundingClientRect().top < innerHeight * 0.85) return p.classList.add('plate--in');
+}, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+const seen = new WeakSet();
+const take = (p) => {
+if (seen.has(p)) return;
+seen.add(p);
+if (p.getBoundingClientRect().top < innerHeight * 0.85 && document.readyState !== 'complete') return p.classList.add('plate--in');
 p.classList.add('plate');
 io.observe(p);
-});
+};
+$$(PLATES).forEach(take);
+const main = $('main');
+if (main) new MutationObserver(() => $$(PLATES, main).forEach(take)).observe(main, { childList: true, subtree: true });
 }
 {
 const first = $('main > section:first-of-type:is(.ph, .names, .visit, .book, .pl, .vis-top)');
@@ -368,7 +413,7 @@ body.animate({ height: ['0px', `${body.offsetHeight}px`] }, ease);
 });
 const filters = $('[data-filters]');
 const hall = $('[data-hall-page]');
-if (hall) import('./corridor.js?v=b5e15334').then(async (m) => {
+if (hall) import('./corridor.js?v=811af220').then(async (m) => {
 const frames = $$('[data-frame]');
 const rows = $$('.cards li');
 const status = $('[data-filter-status]');
@@ -461,22 +506,22 @@ const d = e.changedTouches[0].clientX - sx;
 if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
 }, { passive: true });
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=8cad9e11', 'initBook'], ['[data-names]', './tale.js?v=50ac9d9c', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=a0a34e21', 'initBook'], ['[data-names]', './tale.js?v=adbd8a3a', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=8cad9e11' ? import('./book.js?v=8cad9e11') : import('./tale.js?v=50ac9d9c')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=a0a34e21' ? import('./book.js?v=a0a34e21') : import('./tale.js?v=adbd8a3a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
-if (visit) import('./visit.js?v=487b5b28').then((x) => x.initVisit(visit));
+if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));
 const plants = $('[data-plants]');
-if (plants) import('./plants.js?v=8cc50904').then((x) => x.initPlants(plants));
+if (plants) import('./plants.js?v=358af9d5').then((x) => x.initPlants(plants));
 const cut = $('[data-cut]');
 if (cut) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(cut, 1).then(() => import('./cut.js?v=4a67aee5')).then((x) => x.initCut(cut)).catch(() => cut.classList.add('is-flat'));
+quiet(cut, 1).then(() => import('./cut.js?v=576bd341')).then((x) => x.initCut(cut)).catch(() => cut.classList.add('is-flat'));
 }, { rootMargin: '200% 0px' });
 near.observe(cut);
 }
@@ -504,10 +549,10 @@ $$('[data-prov]', provs).forEach((x) => x.classList.toggle('on', x.dataset.prov 
 });
 for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years'], ['[data-timelapse]', 'timelapse']]) {
 const el = $(sel);
-if (el) import('./reel.js?v=ea405ed9').then((m) => m[fn](el));
+if (el) import('./reel.js?v=4bea3bc0').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
-if (form) import('./form.js?v=0fb5438a').then((m) => m.initForm(form));
+if (form) import('./form.js?v=69384c97').then((m) => m.initForm(form));
 const dock = $('[data-dock]');
 if (dock && hero) {
 new IntersectionObserver(([e]) => dock.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero.closest('[data-pin]'));

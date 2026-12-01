@@ -1,6 +1,6 @@
 
-import { createWall } from './wall.js?v=af6780a7';
-import { page, scene, box, follow, clamp, smooth } from './frame.js?v=c5329617';
+import { createWall } from './wall.js?v=332f138d';
+import { page, scene, box, follow, clamp, smooth } from './frame.js?v=842166cd';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hash = (n) => {
 const v = Math.sin(n * 127.1) * 43758.5453;

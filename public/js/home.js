@@ -1,5 +1,5 @@
 
-import { page, scene as onScreen, box, follow, clamp, span, smooth } from './frame.js?v=c5329617';
+import { page, scene as onScreen, box, follow, clamp, span, smooth } from './frame.js?v=842166cd';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 export function rooms(sec) {

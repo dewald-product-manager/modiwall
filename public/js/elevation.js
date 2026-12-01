@@ -1,5 +1,5 @@
 
-import { follow } from './frame.js?v=c5329617';
+import { follow } from './frame.js?v=842166cd';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function createElevation(host) {
 const canvas = host.querySelector('[data-el-wall]');
