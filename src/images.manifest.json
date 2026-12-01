@@ -1177,7 +1177,7 @@
   "avg": "#aeac9f"
  },
  "imagine-spa": {
-  "alt": "Illustration: a patterned-tile bathroom with a tall Modiwall in the Velvet planting",
+  "alt": "Illustration: a patterned-tile bathroom with a Modiwall in the Velvet planting rising from its charcoal tank behind the bath to the ceiling",
   "w": 2880,
   "h": 1778,
   "widths": [
@@ -1188,7 +1188,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#7c817b"
+  "avg": "#797f77"
  },
  "hall-door": {
   "xl": true,
