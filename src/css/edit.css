@@ -1026,8 +1026,9 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
   .hall__end::before { background: radial-gradient(42% 55% at 33% 50%, rgba(3, 9, 7, .66), transparent); }
 }
 @media (max-width: 800px) {
-  .hall__end { place-content: start center; padding-top: 15vh; gap: 1.4rem; }
-  .hall__end p { font-size: clamp(2.4rem, 11vw, 3.4rem); }
+  .hall__end { place-content: start center; padding-top: calc(var(--hdr, 4.4rem) + 1.2vh); gap: 1rem; }
+  .hall__end p { font-size: clamp(2rem, 8.6vw, 2.6rem); }
+  .hall__end .btn { min-height: 2.9rem; }
 }
 
 /* ---- the journal on a phone: one page at a time, the page filling the width and standing clear of its controls. At

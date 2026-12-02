@@ -33,7 +33,11 @@ const vec3 FOG = vec3(.020, .033, .027);
 uniform vec3 uCam; uniform float uT, uFlip;
 // a fine line drawn the width the screen can show: soft over one pixel, and fading rather than crawling once it is
 // thinner than a pixel (d: distance to the line, w: its half width, both in the same units)
-float aline(float d, float w){ float fw = max(fwidth(d), 1e-6); return smoothstep(w + fw, w - fw, d) * clamp(w * 2. / fw, 0., 1.); }
+float alw(float d, float w, float fw){ fw = max(fw, 1e-6); return smoothstep(w + fw, w - fw, d) * clamp(w * 2. / fw, 0., 1.); }
+float aline(float d, float w){ return alw(d, w, fwidth(d)); }
+// a small light seen from afar: never smaller than about a pixel, and as it shrinks below that it dims by its area, so it
+// neither twinkles nor pops as the eye moves (r: distance from its centre, R: its true radius, px: a pixel there)
+float speck(float r, float R, float px){ float re = max(R, px * 1.25); return exp(-r * r / (re * re) * 1.7) * (R * R) / (re * re); }
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
 // mist that lies along the floor and drifts
@@ -78,15 +82,15 @@ float projector(vec2 q, vec2 hs, inout float shade){
   return crisp * 1.75 + halo + scal;
 }
 // a small bronze plaque beside each piece: three engraved lines, legible only close to
-vec4 plaque(vec2 pq){
+vec4 plaque(vec2 pq, float px){   // px: a pixel on the wall, measured outside the loop that calls this
   float pd = sbox(pq, vec2(-.07, -.034), vec2(.07, .034));
-  float in_ = 1. - smoothstep(-.0008, .0008, pd);
+  float in_ = 1. - smoothstep(-px, px, pd);
   vec3 c = vec3(.10, .075, .048) * (.85 + .3 * smoothstep(-.034, .034, pq.y));
-  float l = aline(abs(pq.y - .013), .0013) * step(-.052, pq.x) * step(pq.x, .046);
-  l = max(l, aline(abs(pq.y + .001), .0011) * step(-.052, pq.x) * step(pq.x, .022));
-  l = max(l, aline(abs(pq.y + .014), .0011) * step(-.052, pq.x) * step(pq.x, .006));
+  float l = alw(abs(pq.y - .013), .0013, px) * step(-.052, pq.x) * step(pq.x, .046);
+  l = max(l, alw(abs(pq.y + .001), .0011, px) * step(-.052, pq.x) * step(pq.x, .022));
+  l = max(l, alw(abs(pq.y + .014), .0011, px) * step(-.052, pq.x) * step(pq.x, .006));
   c = mix(c, vec3(.022, .016, .010), l * .85);
-  c += vec3(.16, .12, .075) * aline(abs(pd), .0012);
+  c += vec3(.16, .12, .075) * alw(abs(pd), .0012, px);
   float sh = exp(-max(sbox(pq - vec2(.003, -.006), vec2(-.07, -.034), vec2(.07, .034)), 0.) * 90.) * .55;
   return vec4(c, in_ + sh * (1. - in_) * -1.);
 }
@@ -105,12 +109,13 @@ void main(){
     col += vec3(1.0, .90, .74) * 2.4 * aline(ax, .006);
     col += vec3(1.0, .88, .70) * (.11 * exp(-ax * 26.) + .03 * exp(-ax * 7.));
     float i = floor(-vP.z / ${n2(GAP)} + .5);
+    float px = max(length(fwidth(vP.xz)), 1e-4);                 // a pixel's width on the ceiling, taken outside any branch
     for (int k = -1; k <= 1; k++) {
       float n = i + float(k); if (n < 0. || n > uStops - .5) continue;
       float sd = mod(n, 2.) > .5 ? 1. : -1.;
       float r = length(vec2(x - sd * ${n2(HALF - 0.75)}, vP.z + n * ${n2(GAP)}));
-      col = mix(col, vec3(.002, .002, .002), aline(r, .03));
-      col += vec3(1.1, .95, .76) * 1.6 * aline(r, .014) + vec3(.3, .24, .16) * exp(-r * 40.) * .25;
+      col = mix(col, vec3(.002, .002, .002), (1. - smoothstep(.03 - px, .03 + px, r)) * clamp(.06 / (px * 3.), 0., 1.));
+      col += vec3(1.1, .95, .76) * 1.6 * speck(r, .013, px) + vec3(.3, .24, .16) * exp(-r * 40.) * .25;
     }
   } else if (uKind == 2) {
     // the end wall: the same plaster; the last piece under its projector; and the way out, flush in the wall with a fine
@@ -131,40 +136,57 @@ void main(){
     col = mix(col, vec3(.003, .003, .003), aline(abs(sk - .077), .006) * step(.0001, dd));
     col = mix(col, vec3(.018, .015, .012), step(sk, .071) * step(.012, dd));
   } else if (uKind == 7) {
-    // the way out: a tall flush pivot door in smoked oak, rift-cut, its grain running the full height; lit by the downlight
-    // above it in a soft scallop; satin, so the hall's light slides on it; and a warm line of light beneath
+    // the way out: a flush pivot door in smoked oak, the veneer book-matched about its centre so the grain mirrors itself,
+    // a fine bronze line inlaid a hand's width in from its edges, its edges in bronze; lit by the downlight above in a soft
+    // scallop, satin so the hall's light slides on it, and a warm line of light beneath
     vec2 q = vUv;                                                    // x: left to right, y: head to floor
-    float g = soft(vec2(vP.x * 95., vP.y * 1.6)) * .55 + soft(vec2(vP.x * 310., vP.y * 4.)) * .3 + soft(vec2(vP.x * 23., vP.y * .6)) * .15;
-    vec3 oak = vec3(.050, .034, .022) * (.72 + .5 * g);
-    float down = exp(-pow((q.x - .5) / (.30 + q.y * .55), 2.) * 1.7) * (1. - q.y * .55);
-    float slide = exp(-pow(q.x - .5 - (uCam.x - vP.x) * .3, 2.) * 6.) * .25;
-    col = oak * (.30 + 1.15 * down + slide) + vec3(.035, .028, .02) * slide * g;
-    col *= 1. - .35 * exp(-pow((q.x - .845) * 30., 2.)) * smoothstep(.22, .28, q.y) * smoothstep(.72, .66, q.y);   // the pull's shade
+    float bx = abs(vP.x - ${n2((DX0 + DX1) / 2)});                   // the book-match: each half the mirror of the other
+    float g = soft(vec2(bx * 95. + soft(vec2(bx * 4., vP.y * .5)) * 1.6, vP.y * 1.4)) * .5
+            + soft(vec2(bx * 330., vP.y * 3.5)) * .3 + soft(vec2(bx * 18. + vP.y * .9, vP.y * .35)) * .2;
+    vec3 oak = mix(vec3(.034, .022, .014), vec3(.072, .050, .032), g);
+    float down = exp(-pow((q.x - .5) / (.30 + q.y * .55), 2.) * 1.7) * (1. - q.y * .5);
+    float slide = exp(-pow(q.x - .5 - (uCam.x - vP.x) * .3, 2.) * 6.) * .22;
+    col = oak * (.30 + 1.2 * down + slide);
+    vec2 m = vec2(vP.x - ${n2(DX0)}, ${n2(DTOP)} - vP.y), M = vec2(${n2(DX1 - DX0)}, ${n2(DTOP - FLOOR)});
+    float ed = min(min(m.x, M.x - m.x), min(m.y, M.y - m.y));        // how far in from the nearest edge
+    vec3 bz = vec3(.16, .115, .07) * (.55 + .9 * down);
+    col = mix(col, bz, aline(abs(ed - .085), .0012) * .9);           // the inlay
+    col = mix(col, bz * .8, aline(ed, .0035));                       // the bronze edge
+    col += vec3(.04, .03, .02) * aline(abs(bx), .0006) * .5;          // the book-match seam, barely
+    col *= 1. - .38 * exp(-pow((vP.x - ${n2(DX1 - 0.17 - 0.035)}) * 32., 2.)) * smoothstep(${n2(FLOOR + 0.68)}, ${n2(FLOOR + 0.78)}, vP.y) * smoothstep(${n2(FLOOR + 2.02)}, ${n2(FLOOR + 1.92)}, vP.y);   // the pull's soft shadow
     col += vec3(1., .86, .62) * .9 * smoothstep(.993, 1., q.y);
   } else if (uKind == 9) {
-    // the pull: a long bar of satin bronze; it takes the downlight on its face and a bright line down its edge
+    // the pull: a long bar of hand-finished bronze, brushed along its length; it takes the downlight on its face and
+    // a soft bright line down each rounded edge
     vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
     vec3 v = normalize(vP - uCam);
+    if (dot(n, v) > 0.) n = -n;
+    float brush = soft(vec2(vP.x * 900., vP.y * 8.)) * .14 + .93;
     float face = abs(n.z);
-    col = vec3(.085, .062, .040) * (.6 + .6 * face) * (.75 + .5 * smoothstep(${n2(FLOOR)}, ${n2(DTOP)}, vP.y));
-    col += vec3(.30, .23, .15) * pow(max(dot(reflect(v, n), normalize(vec3(0., 1., .4))), 0.), 18.) * .6;
+    col = vec3(.090, .064, .040) * brush * (.55 + .65 * face) * (.7 + .5 * smoothstep(${n2(FLOOR)}, ${n2(DTOP)}, vP.y));
+    col += vec3(.34, .26, .17) * pow(max(dot(reflect(v, n), normalize(vec3(0., 1., .5))), 0.), 14.) * .55 * brush;
+    col += vec3(.20, .15, .10) * (1. - face) * .35;
   } else if (uKind == 10) {
-    // EXIT, small and quiet: warm white letters, a fine sans, behind dark glass in a slim bronze bezel
-    vec2 c = vUv * vec2(26., 7.);
-    float d = sbox(c, vec2(6.65, 1.8), vec2(7.05, 5.2));
-    d = min(d, sbox(c, vec2(6.65, 1.8), vec2(8.85, 2.2)));
-    d = min(d, sbox(c, vec2(6.65, 3.3), vec2(8.45, 3.7)));
-    d = min(d, sbox(c, vec2(6.65, 4.8), vec2(8.85, 5.2)));
-    d = min(d, sseg(c, vec2(10.35, 2.0), vec2(12.15, 5.0), .2));
-    d = min(d, sseg(c, vec2(12.15, 2.0), vec2(10.35, 5.0), .2));
-    d = min(d, sbox(c, vec2(14.55, 1.8), vec2(14.95, 5.2)));
-    d = min(d, sbox(c, vec2(17.15, 1.8), vec2(19.35, 2.2)));
-    d = min(d, sbox(c, vec2(18.05, 1.8), vec2(18.45, 5.2)));
-    float aa = max(fwidth(d), .03);
+    // EXIT, as a quiet engraving of light: fine capitals, widely spaced, warm white behind smoked glass in a slim
+    // recessed bronze frame; the glass itself glows softly toward the letters
+    vec2 c = vUv * vec2(24., 6.);
+    float d = sbox(c, vec2(6.35, 1.7), vec2(6.55, 4.3));
+    d = min(d, sbox(c, vec2(6.35, 1.7), vec2(8.05, 1.9)));
+    d = min(d, sbox(c, vec2(6.35, 2.9), vec2(7.75, 3.1)));
+    d = min(d, sbox(c, vec2(6.35, 4.1), vec2(8.05, 4.3)));
+    d = min(d, sseg(c, vec2(9.65, 1.8), vec2(11.15, 4.2), .1));
+    d = min(d, sseg(c, vec2(11.15, 1.8), vec2(9.65, 4.2), .1));
+    d = min(d, sbox(c, vec2(13.5, 1.7), vec2(13.7, 4.3)));
+    d = min(d, sbox(c, vec2(15.95, 1.7), vec2(17.65, 1.9)));
+    d = min(d, sbox(c, vec2(16.7, 1.7), vec2(16.9, 4.3)));
+    float aa = max(fwidth(d), .02);
     float gl = smoothstep(aa, -aa, d);
-    col = vec3(.004, .004, .004) + vec3(1., .91, .76) * 1.1 * gl + vec3(.22, .18, .12) * exp(-max(d, 0.) * 1.1) * .22;
-    float bz = sbox(c, vec2(.0), vec2(26., 7.));
-    col = mix(col, vec3(.10, .075, .05), aline(abs(bz + .25), .22));
+    vec2 cc = (c - vec2(12., 3.)) / vec2(9., 2.6);
+    col = vec3(.020, .014, .009) + vec3(.09, .07, .045) * exp(-dot(cc, cc) * 1.3);
+    col += vec3(1., .90, .74) * .95 * gl + vec3(.45, .34, .20) * exp(-max(d, 0.) * 2.2) * .18;
+    float bzl = -sbox(c, vec2(0.), vec2(24., 6.));
+    col = mix(col, vec3(.13, .095, .06) * (.8 + .4 * smoothstep(0., 6., 6. - c.y)), smoothstep(.36, .30, bzl));
+    col = mix(col, vec3(.006, .005, .004), aline(abs(bzl - .36), .05));
   } else {
     // a side wall: polished plaster washed from the cove, each piece in its projector's light with its plaque beside it,
     // a fine bronze reveal halfway between stops, and a shadow-gap skirting
@@ -172,6 +194,7 @@ void main(){
     float m = marmoN(wp);
     vec3 alb = marmo(m);
     float i = floor(-vP.z / ${n2(GAP)} + .5), shade = 0., L = wash(vP.y) * .72;
+    float pxw = max(max(fwidth(vP.z), fwidth(vP.y)), 1e-5);
     vec4 pl = vec4(0.);
     for (int k = -1; k <= 1; k++) {
       float n = i + float(k);
@@ -181,14 +204,15 @@ void main(){
       vec4 P = uPic[int(min(n, 63.))];
       vec2 q = vec2((-vP.z - n * ${n2(GAP)}) * -uSide, vP.y - P.z);
       L += projector(q, P.xy * .5, shade);
-      vec4 pq = plaque(q - vec2(P.x * .5 + .22, -.06));
+      vec4 pq = plaque(q - vec2(P.x * .5 + .22, -.06), pxw);
       if (pq.w > 0.) pl = pq; else shade = max(shade, -pq.w);
     }
     col = alb * L * (1. - shade) + vec3(.10, .09, .075) * sheen(vec3(-uSide, 0., 0.), m) * wash(vP.y);
     col = mix(col, pl.rgb * (.55 + .7 * L), pl.w);
     float t = mod(-vP.z - ${n2(GAP / 2)}, ${n2(GAP)}), rv = min(t, ${n2(GAP)} - t);
-    col = mix(col, vec3(.003, .003, .003), aline(rv, .004));
-    col += vec3(.07, .052, .034) * aline(abs(rv - .0068), .0013) * wash(vP.y);
+    float fz = fwidth(vP.z);
+    col = mix(col, vec3(.003, .003, .003), alw(rv, .004, fz));
+    col += vec3(.07, .052, .034) * alw(abs(rv - .0068), .0013, fz) * wash(vP.y);
     float sk = vP.y - ${n2(FLOOR)};
     col = mix(col, vec3(.003, .003, .003), aline(abs(sk - .077), .006));
     col = mix(col, vec3(.018, .015, .012) + vec3(.05, .036, .022) * aline(abs(sk - .066), .0018), step(sk, .071));
@@ -237,11 +261,13 @@ void main(){
   // Nero Marquina in large polished slabs: near-black, each slab its own run of fine white veins, the joints a hairline
   vec2 fp = vec2(vP.z, vP.x);
   vec2 tile = vec2(1.5, .9), ti = floor(fp / tile), tf = fract(fp / tile);
-  float seam = max(aline(min(tf.x, 1. - tf.x) * tile.x, .0012), aline(min(tf.y, 1. - tf.y) * tile.y, .0012));
+  vec2 fpw = fwidth(fp);
+  float seam = max(alw(min(tf.x, 1. - tf.x) * tile.x, .0012, fpw.x), alw(min(tf.y, 1. - tf.y) * tile.y, .0012, fpw.y));
   float r = hash(ti);
   vec2 vp = mat2(cos(r * 6.), -sin(r * 6.), sin(r * 6.), cos(r * 6.)) * fp;
   float n1 = soft(vp * vec2(.7, 2.6) + r * 40.) * .6 + soft(vp * vec2(2.1, 6.3) - r * 13.) * .3 + soft(vp * vec2(7., 19.)) * .1;
-  float vein = aline(abs(n1 - .58), .006) * .8 + aline(abs(n1 - .41), .0025) * .45 + smoothstep(.06, .0, abs(n1 - .58)) * .12;
+  float vfade = smoothstep(.06, .015, length(fpw));
+  float vein = (aline(abs(n1 - .58), .006) * .8 + aline(abs(n1 - .41), .0025) * .45) * vfade + smoothstep(.06, .0, abs(n1 - .58)) * .12;
   vec3 base = vec3(.0105, .0100, .0095) * (.9 + .2 * r) + vec3(.16, .155, .145) * vein * .28;
   base *= 1. - seam * .5;
   // the long wool runner down the middle: soft charcoal-taupe, a fine bronze-cream border in from its edge, matte
@@ -454,9 +480,9 @@ export async function initCorridor(sec, frames, open) {
         fr(`dq${k}`, [px - 0.006, yy + 0.006, pz - 0.025], [px + 0.006, yy + 0.006, pz - 0.025], [px - 0.006, yy + 0.006, zd], [px + 0.006, yy + 0.006, zd]);
         fr(`dr${k}`, [px - 0.006, yy + 0.006, pz - 0.025], [px - 0.006, yy + 0.006, zd], [px - 0.006, yy - 0.006, pz - 0.025], [px - 0.006, yy - 0.006, zd]);
       }
-      quad('sign', [SX - 0.13, SY + 0.035, z1 + 0.002], [SX + 0.13, SY + 0.035, z1 + 0.002], [SX - 0.13, SY - 0.035, z1 + 0.002], [SX + 0.13, SY - 0.035, z1 + 0.002]);
+      quad('sign', [SX - 0.12, SY + 0.03, z1 + 0.002], [SX + 0.12, SY + 0.03, z1 + 0.002], [SX - 0.12, SY - 0.03, z1 + 0.002], [SX + 0.12, SY - 0.03, z1 + 0.002]);
       const zA = z1 + 0.02;
-      quads.doorAt = [SX, FLOOR + 1.0, zA];
+      quads.doorAt = [(HERO[0] + HERO[2] / 2 + DX0) / 2, FLOOR + 1.05, zA];
       quads.soonAt = [HERO[0], HERO[1] + HERO[3] / 2 + 0.24, z1 + 0.05];
     }
     // the pieces, in turn on the left and the right, generous, each cropped to its frame and never stretched
