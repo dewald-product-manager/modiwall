@@ -1214,7 +1214,7 @@
   "avg": "#545b4c"
  },
  "imagine-atrium": {
-  "alt": "Illustration: a hotel atrium of glass and timber with a seven-metre Modiwall in the Gold leaf planting on its charcoal tank",
+  "alt": "Illustration: a hotel atrium of glass and timber with a seven-metre Modiwall planted in bands of Gold leaf, Canopy and Velvet on its charcoal tank",
   "w": 2880,
   "h": 1173,
   "widths": [
@@ -1225,7 +1225,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#989a92"
+  "avg": "#989b92"
  },
  "imagine-calm": {
   "alt": "Illustration: a pale bathroom with two Modiwalls in the Gold leaf planting between its tall windows, behind a freestanding bath",
