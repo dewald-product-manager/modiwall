@@ -9,11 +9,11 @@ const ROOF = 1.75;
 const NEAR = 0.05;
 const FAR = 44;
 const HERO = [-1.02, 0.2, 1.8, 1.26]; // centre x, centre y, width, height
-const DX0 = 0.62; // the door leaf, a metre wide and 2.2 high, hung on its left
-const DX1 = 1.62;
-const DTOP = FLOOR + 2.2;
+const DX0 = 0.55; // the way out: a flush pivot door 1.1 m wide and 2.7 m tall
+const DX1 = 1.65;
+const DTOP = FLOOR + 2.7;
 const SX = (DX0 + DX1) / 2; // the lit sign above it
-const SY = DTOP + 0.27;
+const SY = DTOP + 0.2;
 const n2 = (v) => v.toFixed(3);
 const WALL_VS = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec2 aUv;
@@ -39,84 +39,112 @@ uniform int uKind; uniform float uStops, uSide; uniform vec4 uPic[64], uHero;
 out vec4 o;
 float sbox(vec2 p, vec2 a, vec2 b){ vec2 d = abs(p - (a + b) * .5) - (b - a) * .5; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
 float sseg(vec2 p, vec2 a, vec2 b, float r){ vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
-vec3 plaster(vec2 p){
-float n = soft(p * vec2(1.7, 2.3)) * .5 + soft(p * vec2(6.1, 7.3)) * .3 + soft(p * vec2(23., 29.)) * .2;
-return vec3(.034, .029, .025) * (.80 + .34 * n);
+float marmoN(vec2 p){
+float c = soft(p * vec2(.9, 1.3)) * .55 + soft(p * vec2(2.6, 3.1) + 7.) * .3 + soft(p * vec2(9., 11.)) * .15;
+vec2 r = mat2(.8, -.6, .6, .8) * p;
+float sw = soft(r * vec2(13., 2.1)) * .55 + soft(r * vec2(29., 3.7) + 3.) * .45;
+return c * .72 + sw * .28;
 }
-vec3 spot(vec2 q, vec2 hs, vec3 base, inout float shade){
-float d = length(max(abs(q) - hs - vec2(.10, .12), 0.));
-float pool = exp(-d * d * 30.) * (.85 + .15 * smoothstep(-hs.y, hs.y, q.y));
+vec3 marmo(float m){ return vec3(.088, .078, .068) * (.80 + .34 * m); }
+float wash(float y){ return .20 + 1.05 * exp(-(${n2(ROOF)} - y) * 1.25); }
+float sheen(vec3 n, float m){ vec3 v = normalize(vP - uCam); vec3 r = reflect(v, n); return pow(max(r.y, 0.), 5.) * (.55 + .45 * m) * pow(1. - abs(dot(v, n)), 1.5); }
+float projector(vec2 q, vec2 hs, inout float shade){
+vec2 e = abs(q) - hs - vec2(.03);
+float d = length(max(e, 0.)) + min(max(e.x, e.y), 0.);
+float crisp = 1. - smoothstep(-.004, .014, d);
+float halo = exp(-max(d, 0.) * max(d, 0.) * 9.) * .62;
 float up = q.y - hs.y;
-float scal = exp(-pow(q.x / (hs.x * .55 + .12 + max(up, 0.) * .45), 2.) * 1.6) * smoothstep(1.4, .1, up) * smoothstep(-.05, .15, up);
-vec2 sq = q - vec2(0., -.065);
+float scal = exp(-pow(q.x / (hs.x * .5 + .1 + max(up, 0.) * .4), 2.) * 1.8) * smoothstep(1.3, .1, up) * smoothstep(-.04, .12, up) * .42;
+vec2 sq = q - vec2(.012, -.09);
 float sd = length(max(abs(sq) - hs, 0.));
-shade = max(shade, exp(-sd * 18.) * .72 * step(0., -q.y + hs.y + .02));
-return base * vec3(1.32, 1.12, .86) * (pool * 2.2 + scal * .9);
+shade = max(shade, exp(-sd * 13.) * .84);
+return crisp * 1.75 + halo + scal;
+}
+vec4 plaque(vec2 pq){
+float pd = sbox(pq, vec2(-.07, -.034), vec2(.07, .034));
+float in_ = 1. - smoothstep(-.0008, .0008, pd);
+vec3 c = vec3(.10, .075, .048) * (.85 + .3 * smoothstep(-.034, .034, pq.y));
+float l = aline(abs(pq.y - .013), .0013) * step(-.052, pq.x) * step(pq.x, .046);
+l = max(l, aline(abs(pq.y + .001), .0011) * step(-.052, pq.x) * step(pq.x, .022));
+l = max(l, aline(abs(pq.y + .014), .0011) * step(-.052, pq.x) * step(pq.x, .006));
+c = mix(c, vec3(.022, .016, .010), l * .85);
+c += vec3(.16, .12, .075) * aline(abs(pd), .0012);
+float sh = exp(-max(sbox(pq - vec2(.003, -.006), vec2(-.07, -.034), vec2(.07, .034)), 0.) * 90.) * .55;
+return vec4(c, in_ + sh * (1. - in_) * -1.);
 }
 void main(){
 vec3 col; float fog = fogOf(vP);
 if (uKind == 1) {
-float x = vP.x;
-col = vec3(.011, .010, .009) * (.85 + .3 * soft(vP.xz * 1.3));
-col += vec3(1.0, .90, .72) * 2.2 * aline(abs(x), .013);
-col += vec3(1.0, .88, .68) * .05 * exp(-abs(x) * 9.);
-col *= 1. - .85 * smoothstep(${n2(HALF - 0.05)}, ${n2(HALF - 0.035)}, abs(x));
+float x = vP.x, ax = abs(x);
+float lac = soft(vP.xz * vec2(1.1, .7)) * .5 + .5;
+col = vec3(.0095, .0088, .0080) * (.85 + .25 * lac);
+col += vec3(.020, .016, .012) * exp(-(${n2(HALF)} - ax) * 3.2);
+float cove = smoothstep(${n2(HALF - 0.17)}, ${n2(HALF - 0.02)}, ax);
+col = mix(col, vec3(.28, .22, .15) * (.35 + .65 * smoothstep(${n2(HALF - 0.17)}, ${n2(HALF)}, ax)), cove * step(${n2(HALF - 0.17)}, ax));
+col = mix(col, vec3(.004, .004, .004), aline(abs(ax - ${n2(HALF - 0.17)}), .0035));
+col += vec3(1.0, .90, .74) * 2.4 * aline(ax, .006);
+col += vec3(1.0, .88, .70) * (.11 * exp(-ax * 26.) + .03 * exp(-ax * 7.));
 float i = floor(-vP.z / ${n2(GAP)} + .5);
 for (int k = -1; k <= 1; k++) {
 float n = i + float(k); if (n < 0. || n > uStops - .5) continue;
 float sd = mod(n, 2.) > .5 ? 1. : -1.;
 float r = length(vec2(x - sd * ${n2(HALF - 0.75)}, vP.z + n * ${n2(GAP)}));
-col = mix(col, vec3(.06, .045, .03), smoothstep(.052, .048, r));
-col = mix(col, vec3(1.1, .95, .74) * 1.4, smoothstep(.026, .022, r));
+col = mix(col, vec3(.002, .002, .002), aline(r, .03));
+col += vec3(1.1, .95, .76) * 1.6 * aline(r, .014) + vec3(.3, .24, .16) * exp(-r * 40.) * .25;
 }
 } else if (uKind == 2) {
-col = plaster(vP.xy);
+float m = marmoN(vP.xy * vec2(1., 1.));
+vec3 alb = marmo(m);
 float shade = 0.;
-col += spot(vP.xy - uHero.xy, uHero.zw * .5, col, shade);
-col *= 1. - shade;
-vec2 sd = (vP.xy - vec2(${n2(SX)}, ${n2(SY)})) / vec2(.6, .32); col += vec3(.30, .42, .28) * .04 * exp(-dot(sd, sd));
-col *= .45 + .4 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y);
+float L = wash(vP.y) * .9 + projector(vP.xy - uHero.xy, uHero.zw * .5, shade);
+vec2 dp = vP.xy - vec2(${n2(SX)}, ${n2(DTOP)});
+float scal = exp(-pow(dp.x / (.32 + max(dp.y, 0.) * .5), 2.) * 1.6) * smoothstep(1.2, -.05, dp.y) * smoothstep(-.3, .08, dp.y);
+float dd = sbox(vP.xy, vec2(${n2(DX0)}, ${n2(FLOOR)}), vec2(${n2(DX1)}, ${n2(DTOP)}));
+float halo = exp(-max(dd, 0.) * 7.) * .55 * smoothstep(${n2(FLOOR)}, ${n2(FLOOR + 0.4)}, vP.y);
+col = alb * (L + scal * .9 + halo) * (1. - shade) + vec3(.10, .09, .075) * sheen(vec3(0., 0., 1.), m) * wash(vP.y);
+col = mix(col, vec3(.0025, .0022, .002), smoothstep(.0008, -.0008, dd - .006));                  // the shadow gap
+col = mix(col, vec3(.11, .08, .05) * (.7 + .6 * halo), aline(abs(dd - .0085), .0022));           // its bronze thread
+vec2 sg = (vP.xy - vec2(${n2(SX)}, ${n2(SY)})) / vec2(.28, .12); col += vec3(1., .9, .72) * .025 * exp(-dot(sg, sg));
 float sk = vP.y - ${n2(FLOOR)};
-col = mix(col, vec3(.006, .006, .006), aline(abs(sk - .077), .007));
-col = mix(col, vec3(.020, .018, .016), step(sk, .07));
+col = mix(col, vec3(.003, .003, .003), aline(abs(sk - .077), .006) * step(.0001, dd));
+col = mix(col, vec3(.018, .015, .012), step(sk, .071) * step(.012, dd));
 } else if (uKind == 7) {
-vec2 q = vUv;
-float brush = hash(vec2(floor(vP.x * 1800.), 5.)) * .08 + soft(vec2(vP.x * 70., vP.y * 1.2)) * .10 + .88;
-float low = smoothstep(.55, 1., q.y);
-float slide = exp(-pow(q.x - .5 - (uCam.x - vP.x) * .3, 2.) * 7.);
-vec3 bronze = vec3(.058, .043, .028) * brush * (.82 + .4 * low) * (.75 + .5 * slide);
-float gap = max(max(smoothstep(.012, .0, q.x), smoothstep(.988, 1., q.x)), smoothstep(.007, .0, q.y));
-col = bronze * (1. - gap * .85);
-float hk = smoothstep(.02, .008, q.x) * (step(abs(q.y - .11), .032) + step(abs(q.y - .84), .032));
-col = mix(col, vec3(.15, .115, .075), hk);
-col *= 1. - .32 * smoothstep(.07, .0, abs(q.x - .87)) * smoothstep(.28, .34, q.y) * smoothstep(.72, .66, q.y);
-col += vec3(.85, .80, .58) * .55 * smoothstep(.986, 1., q.y);
+vec2 q = vUv;                                                    // x: left to right, y: head to floor
+float g = soft(vec2(vP.x * 95., vP.y * 1.6)) * .55 + soft(vec2(vP.x * 310., vP.y * 4.)) * .3 + soft(vec2(vP.x * 23., vP.y * .6)) * .15;
+vec3 oak = vec3(.050, .034, .022) * (.72 + .5 * g);
+float down = exp(-pow((q.x - .5) / (.30 + q.y * .55), 2.) * 1.7) * (1. - q.y * .55);
+float slide = exp(-pow(q.x - .5 - (uCam.x - vP.x) * .3, 2.) * 6.) * .25;
+col = oak * (.30 + 1.15 * down + slide) + vec3(.035, .028, .02) * slide * g;
+col *= 1. - .35 * exp(-pow((q.x - .845) * 30., 2.)) * smoothstep(.22, .28, q.y) * smoothstep(.72, .66, q.y);   // the pull's shade
+col += vec3(1., .86, .62) * .9 * smoothstep(.993, 1., q.y);
 } else if (uKind == 9) {
-float brush = hash(vec2(floor((vP.x + vP.z) * 900.), floor(vP.y * 3.))) * .1 + .9;
-col = vec3(.070, .052, .034) * brush * (.7 + .6 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y));
-float edge = max(smoothstep(.09, 0., min(vUv.x, 1. - vUv.x)), smoothstep(.09, 0., min(vUv.y, 1. - vUv.y)));
-col += vec3(.09, .07, .045) * edge * .55;
-vec2 sd = (vP.xy - vec2(${n2(SX)}, ${n2(SY)})) / vec2(.5, .3); col += vec3(.25, .35, .22) * .07 * exp(-dot(sd, sd));
+vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
+vec3 v = normalize(vP - uCam);
+float face = abs(n.z);
+col = vec3(.085, .062, .040) * (.6 + .6 * face) * (.75 + .5 * smoothstep(${n2(FLOOR)}, ${n2(DTOP)}, vP.y));
+col += vec3(.30, .23, .15) * pow(max(dot(reflect(v, n), normalize(vec3(0., 1., .4))), 0.), 18.) * .6;
 } else if (uKind == 10) {
-vec2 c = vUv * vec2(32., 11.);
-float d = sbox(c, vec2(6.8, 3.), vec2(7.5, 8.));
-d = min(d, sbox(c, vec2(6.8, 3.), vec2(10.2, 3.7)));
-d = min(d, sbox(c, vec2(6.8, 5.15), vec2(9.6, 5.85)));
-d = min(d, sbox(c, vec2(6.8, 7.3), vec2(10.2, 8.)));
-d = min(d, sseg(c, vec2(12.15, 3.35), vec2(14.85, 7.65), .36));
-d = min(d, sseg(c, vec2(14.85, 3.35), vec2(12.15, 7.65), .36));
-d = min(d, sbox(c, vec2(18.15, 3.), vec2(18.85, 8.)));
-d = min(d, sbox(c, vec2(21.8, 3.), vec2(25.2, 3.7)));
-d = min(d, sbox(c, vec2(23.15, 3.), vec2(23.85, 8.)));
-float aa = max(fwidth(d), .05);
-float g = smoothstep(aa, -aa, d);
-float frame = max(smoothstep(.6, .3, min(c.x, 32. - c.x)), smoothstep(.6, .3, min(c.y, 11. - c.y)));
-col = vec3(.006, .008, .007) + vec3(.62, .80, .58) * g + vec3(.10, .16, .10) * exp(-max(d, 0.) * .9) * .5;
-col = mix(col, vec3(.07, .055, .035), frame);
+vec2 c = vUv * vec2(26., 7.);
+float d = sbox(c, vec2(6.65, 1.8), vec2(7.05, 5.2));
+d = min(d, sbox(c, vec2(6.65, 1.8), vec2(8.85, 2.2)));
+d = min(d, sbox(c, vec2(6.65, 3.3), vec2(8.45, 3.7)));
+d = min(d, sbox(c, vec2(6.65, 4.8), vec2(8.85, 5.2)));
+d = min(d, sseg(c, vec2(10.35, 2.0), vec2(12.15, 5.0), .2));
+d = min(d, sseg(c, vec2(12.15, 2.0), vec2(10.35, 5.0), .2));
+d = min(d, sbox(c, vec2(14.55, 1.8), vec2(14.95, 5.2)));
+d = min(d, sbox(c, vec2(17.15, 1.8), vec2(19.35, 2.2)));
+d = min(d, sbox(c, vec2(18.05, 1.8), vec2(18.45, 5.2)));
+float aa = max(fwidth(d), .03);
+float gl = smoothstep(aa, -aa, d);
+col = vec3(.004, .004, .004) + vec3(1., .91, .76) * 1.1 * gl + vec3(.22, .18, .12) * exp(-max(d, 0.) * 1.1) * .22;
+float bz = sbox(c, vec2(.0), vec2(26., 7.));
+col = mix(col, vec3(.10, .075, .05), aline(abs(bz + .25), .22));
 } else {
-col = plaster(vec2(vP.z, vP.y));
-float i = floor(-vP.z / ${n2(GAP)} + .5), shade = 0.;
-vec3 lit = vec3(0.);
+vec2 wp = vec2(vP.z, vP.y);
+float m = marmoN(wp);
+vec3 alb = marmo(m);
+float i = floor(-vP.z / ${n2(GAP)} + .5), shade = 0., L = wash(vP.y) * .72;
+vec4 pl = vec4(0.);
 for (int k = -1; k <= 1; k++) {
 float n = i + float(k);
 if (n < 0. || n > uStops - .5) continue;
@@ -124,16 +152,18 @@ float sd = mod(n, 2.) > .5 ? 1. : -1.;
 if (sd != uSide) continue;
 vec4 P = uPic[int(min(n, 63.))];
 vec2 q = vec2((-vP.z - n * ${n2(GAP)}) * -uSide, vP.y - P.z);
-lit += spot(q, P.xy * .5, col, shade);
+L += projector(q, P.xy * .5, shade);
+vec4 pq = plaque(q - vec2(P.x * .5 + .22, -.06));
+if (pq.w > 0.) pl = pq; else shade = max(shade, -pq.w);
 }
-col = (col * (.30 + .28 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y)) + lit * 1.1) * (1. - shade);   // dim between the pieces
+col = alb * L * (1. - shade) + vec3(.10, .09, .075) * sheen(vec3(-uSide, 0., 0.), m) * wash(vP.y);
+col = mix(col, pl.rgb * (.55 + .7 * L), pl.w);
 float t = mod(-vP.z - ${n2(GAP / 2)}, ${n2(GAP)}), rv = min(t, ${n2(GAP)} - t);
-col = mix(col, vec3(.004, .004, .004), aline(rv, .0045));
-col += vec3(.05, .037, .024) * aline(abs(rv - .0075), .0016) * (.5 + .5 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y));
+col = mix(col, vec3(.003, .003, .003), aline(rv, .004));
+col += vec3(.07, .052, .034) * aline(abs(rv - .0068), .0013) * wash(vP.y);
 float sk = vP.y - ${n2(FLOOR)};
-col = mix(col, vec3(.004, .004, .004), aline(abs(sk - .077), .007));
-col = mix(col, vec3(.020, .018, .016) + vec3(.03, .022, .014) * aline(abs(sk - .062), .003), step(sk, .07));
-col *= 1. + .25 * pow(1. - abs(normalize(vP - uCam).x), 3.);
+col = mix(col, vec3(.003, .003, .003), aline(abs(sk - .077), .006));
+col = mix(col, vec3(.018, .015, .012) + vec3(.05, .036, .022) * aline(abs(sk - .066), .0018), step(sk, .071));
 }
 vec3 c = mix(film(col), FOG, fog) + mist(vP);
 o = vec4(c + (hash(gl_FragCoord.xy) - .5) / 220., 1.);
@@ -144,9 +174,14 @@ in vec3 vP; in vec2 vUv;
 uniform sampler2D uTex; uniform float uOn, uHot, uK; uniform vec4 uCrop;
 out vec4 o;
 void main(){
-if (uOn < -.5) {                                       // the frame: slim satin dark bronze, its edge catching the spot
-float sh = .5 + .5 * sin(vP.z * 3.1 + vP.y * 2.3 + uCam.z * 1.4 + vP.x * 2.);
-vec3 b = mix(vec3(.040, .030, .020), vec3(.26, .19, .12), sh * sh * .55) * (.85 + uHot * .6);
+if (uOn < -.5) {                                       // the frame: satin dark bronze; its top edge takes the projector
+vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
+vec3 v = normalize(vP - uCam);
+if (dot(n, v) > 0.) n = -n;
+float top = max(n.y, 0.), side = 1. - abs(n.y);
+vec3 b = vec3(.042, .031, .021) * (.75 + .45 * side) + vec3(.34, .25, .16) * top * .6;
+b += vec3(.30, .23, .15) * pow(max(dot(reflect(v, n), vec3(0., 1., 0.)), 0.), 16.) * .22;
+b *= .9 + uHot * .5;
 b = mix(b, FOG, fogOf(vP)); o = vec4(b, 1.); return;
 }
 float s = 1.05 + .015 * sin(uT * .06 + uK * 1.7);
@@ -163,36 +198,47 @@ o = vec4(col, 1.);
 const FLOOR_FS = `#version 300 es
 ${COMMON}
 in vec3 vP; in vec2 vUv;
-uniform sampler2D uMirror; uniform vec2 uView; uniform float uStops; uniform vec4 uPic[64];
+uniform sampler2D uMirror; uniform vec2 uView; uniform float uStops, uEnd; uniform vec4 uPic[64];
 out vec4 o;
 void main(){
 vec2 fp = vec2(vP.z, vP.x);
-vec2 tile = vec2(1.2, .72), ti = floor(fp / tile), tf = fract(fp / tile);
-float seam = max(aline(min(tf.x, 1. - tf.x) * tile.x, .0016), aline(min(tf.y, 1. - tf.y) * tile.y, .0016));
+vec2 tile = vec2(1.5, .9), ti = floor(fp / tile), tf = fract(fp / tile);
+float seam = max(aline(min(tf.x, 1. - tf.x) * tile.x, .0012), aline(min(tf.y, 1. - tf.y) * tile.y, .0012));
 float r = hash(ti);
-float vn = soft(fp * vec2(1.1, 2.3) + r * 40.) + .5 * soft(fp * vec2(3.7, 5.1) - r * 17.);
-float vein = smoothstep(.02, .0, abs(vn - .78)) * .6 + smoothstep(.008, .0, abs(vn - .66)) * .3;
-vec3 base = vec3(.017, .016, .014) * (.9 + .2 * r) + vec3(.07, .058, .045) * vein * .07;
-base *= 1. - seam * .55;
+vec2 vp = mat2(cos(r * 6.), -sin(r * 6.), sin(r * 6.), cos(r * 6.)) * fp;
+float n1 = soft(vp * vec2(.7, 2.6) + r * 40.) * .6 + soft(vp * vec2(2.1, 6.3) - r * 13.) * .3 + soft(vp * vec2(7., 19.)) * .1;
+float vein = aline(abs(n1 - .58), .006) * .8 + aline(abs(n1 - .41), .0025) * .45 + smoothstep(.06, .0, abs(n1 - .58)) * .12;
+vec3 base = vec3(.0105, .0100, .0095) * (.9 + .2 * r) + vec3(.16, .155, .145) * vein * .28;
+base *= 1. - seam * .5;
+float rz = step(uEnd + 1.6, vP.z);
+float rx = .74 - abs(vP.x);
+float run = smoothstep(-.0015, .0015, rx) * rz;
+float wool = soft(fp * vec2(38., 46.)) * .5 + soft(fp * vec2(110., 130.)) * .3 + soft(fp * vec2(9., 11.)) * .2;
+vec3 rug = vec3(.036, .031, .026) * (.82 + .3 * wool);
+rug = mix(rug, vec3(.16, .135, .10), aline(abs(rx - .06), .006) * rz);
+rug = mix(rug, vec3(.10, .085, .062), aline(abs(vP.z - uEnd - 1.6 - .055), .0035) * step(.055, rx));
+rug *= .82 + .18 * smoothstep(0., .03, rx);                                       // its edge, felt rather than seen
+float rugEdge = aline(abs(rx + .003), .003) * rz;                                  // its shadow on the stone
 float i = floor(-vP.z / ${n2(GAP)} + .5); float pool = 0.;
 for (int k = -1; k <= 1; k++) {
 float n = i + float(k); if (n < 0. || n > uStops - .5) continue;
 float sd = mod(n, 2.) > .5 ? 1. : -1.;
 vec4 P = uPic[int(min(n, 63.))];
-vec2 q = vec2(vP.x - sd * ${n2(HALF - 0.35)}, vP.z + n * ${n2(GAP)});
-pool += exp(-q.x * q.x * 5. - q.y * q.y / (P.x * P.x * .35 + .1));
+vec2 q = vec2(vP.x - sd * ${n2(HALF - 0.32)}, vP.z + n * ${n2(GAP)});
+pool += exp(-q.x * q.x * 4. - q.y * q.y / (P.x * P.x * .32 + .1));
 }
-base += vec3(.16, .12, .08) * pool * .35;
+float coveL = exp(-(${n2(HALF)} - abs(vP.x)) * 4.) * .5;                          // and the cove's wash reaching the floor
 vec3 v = normalize(uCam - vP);
 float dist = distance(uCam, vP);
-float grain = soft(fp * 9.) - .5;
-vec2 st = gl_FragCoord.xy / uView + vec2(grain * .006, grain * .012);
-float lod = clamp(.4 + dist * .18, .4, 3.);
-vec3 m = textureLod(uMirror, st, lod).rgb * .6 + textureLod(uMirror, st + vec2(0., .008), lod + .9).rgb * .26 + textureLod(uMirror, st - vec2(0., .012), lod + 1.6).rgb * .14;
-float f = .14 + .70 * pow(1. - max(v.y, 0.), 2.6);
-f *= 1. - seam * .4;
-vec3 c = film(base) * (1. - f * .4) + m * f * .78;
-c = mix(c, FOG, fogOf(vP)) + mist(vP) * .8;
+float grain = soft(fp * 7.) - .5;
+vec2 st = gl_FragCoord.xy / uView + vec2(grain * .003, grain * .006);
+float lod = clamp(.2 + dist * .11, .2, 2.4);
+vec3 m = textureLod(uMirror, st, lod).rgb * .72 + textureLod(uMirror, st + vec2(0., .006), lod + 1.).rgb * .28;
+float f = (.16 + .72 * pow(1. - max(v.y, 0.), 2.4)) * (1. - seam * .5);
+vec3 stone = film(base + vec3(.16, .12, .08) * pool * .18 + vec3(.05, .04, .03) * coveL * .2) * (1. - f * .35) + m * f * .82;
+vec3 wooly = film(rug * (.55 + pool * .9 + coveL * .2));
+vec3 c = mix(stone * (1. - rugEdge * .7), wooly, run);
+c = mix(c, FOG, fogOf(vP)) + mist(vP) * .7;
 o = vec4(c + (hash(gl_FragCoord.xy) - .5) / 220., 1.);
 }`;
 const GLOW_VS = `#version 300 es
@@ -340,30 +386,24 @@ const dv = cover < 1 ? (1 - cover) / 2 : 0;
 hero.crop = [du, dv, 1 - 2 * du, 1 - 2 * dv];
 }
 {
-const zd = z1 + 0.004;
-const zA = z1 + 0.04;
-const fw = 0.06;
+const zd = z1 + 0.002;
 quad('door', [DX0, DTOP, zd], [DX1, DTOP, zd], [DX0, FLOOR, zd], [DX1, FLOOR, zd]);
 const fr = (nm, ...q) => {
 quad(nm, ...q);
 quads.frame.push(quads[nm]);
 };
-fr('daL', [DX0 - fw, DTOP + fw, zA], [DX0, DTOP + fw, zA], [DX0 - fw, FLOOR, zA], [DX0, FLOOR, zA]);
-fr('daR', [DX1, DTOP + fw, zA], [DX1 + fw, DTOP + fw, zA], [DX1, FLOOR, zA], [DX1 + fw, FLOOR, zA]);
-fr('daT', [DX0, DTOP + fw, zA], [DX1, DTOP + fw, zA], [DX0, DTOP, zA], [DX1, DTOP, zA]);
-fr('drL', [DX0, DTOP, zA], [DX0, DTOP, zd], [DX0, FLOOR, zA], [DX0, FLOOR, zd]);
-fr('drR', [DX1, DTOP, zd], [DX1, DTOP, zA], [DX1, FLOOR, zd], [DX1, FLOOR, zA]);
-fr('drT', [DX0, DTOP, zd], [DX1, DTOP, zd], [DX0, DTOP, zA], [DX1, DTOP, zA]);
-fr('doL', [DX0 - fw, DTOP + fw, z1], [DX0 - fw, DTOP + fw, zA], [DX0 - fw, FLOOR, z1], [DX0 - fw, FLOOR, zA]);
-fr('doR', [DX1 + fw, DTOP + fw, zA], [DX1 + fw, DTOP + fw, z1], [DX1 + fw, FLOOR, zA], [DX1 + fw, FLOOR, z1]);
-fr('dth', [DX0 - 0.02, FLOOR + 0.004, zA + 0.03], [DX1 + 0.02, FLOOR + 0.004, zA + 0.03], [DX0 - 0.02, FLOOR + 0.004, z1], [DX1 + 0.02, FLOOR + 0.004, z1]);
-const px = DX1 - 0.135;
-const pz = zd + 0.055;
-fr('dpF', [px - 0.014, FLOOR + 1.47, pz], [px + 0.014, FLOOR + 1.47, pz], [px - 0.014, FLOOR + 0.7, pz], [px + 0.014, FLOOR + 0.7, pz]);
-fr('dpL', [px - 0.014, FLOOR + 1.47, zd], [px - 0.014, FLOOR + 1.47, pz], [px - 0.014, FLOOR + 0.7, zd], [px - 0.014, FLOOR + 0.7, pz]);
-fr('dpR', [px + 0.014, FLOOR + 1.47, pz], [px + 0.014, FLOOR + 1.47, zd], [px + 0.014, FLOOR + 0.7, pz], [px + 0.014, FLOOR + 0.7, zd]);
-quad('sign', [SX - 0.16, SY + 0.055, z1 + 0.03], [SX + 0.16, SY + 0.055, z1 + 0.03], [SX - 0.16, SY - 0.055, z1 + 0.03], [SX + 0.16, SY - 0.055, z1 + 0.03]);
-fr('sgB', [SX - 0.16, SY - 0.055, z1 + 0.03], [SX + 0.16, SY - 0.055, z1 + 0.03], [SX - 0.16, SY - 0.055, z1], [SX + 0.16, SY - 0.055, z1]);
+const px = DX1 - 0.17;
+const [y0, y1, pz, pw] = [FLOOR + 0.75, FLOOR + 1.95, zd + 0.06, 0.0125];
+fr('dpF', [px - pw, y1, pz], [px + pw, y1, pz], [px - pw, y0, pz], [px + pw, y0, pz]);
+fr('dpL', [px - pw, y1, pz - 0.025], [px - pw, y1, pz], [px - pw, y0, pz - 0.025], [px - pw, y0, pz]);
+fr('dpR', [px + pw, y1, pz], [px + pw, y1, pz - 0.025], [px + pw, y0, pz], [px + pw, y0, pz - 0.025]);
+fr('dpT', [px - pw, y1, pz - 0.025], [px + pw, y1, pz - 0.025], [px - pw, y1, pz], [px + pw, y1, pz]);
+for (const [k, yy] of [['a', y1 - 0.08], ['b', y0 + 0.08]]) {
+fr(`dq${k}`, [px - 0.006, yy + 0.006, pz - 0.025], [px + 0.006, yy + 0.006, pz - 0.025], [px - 0.006, yy + 0.006, zd], [px + 0.006, yy + 0.006, zd]);
+fr(`dr${k}`, [px - 0.006, yy + 0.006, pz - 0.025], [px - 0.006, yy + 0.006, zd], [px - 0.006, yy - 0.006, pz - 0.025], [px - 0.006, yy - 0.006, zd]);
+}
+quad('sign', [SX - 0.13, SY + 0.035, z1 + 0.002], [SX + 0.13, SY + 0.035, z1 + 0.002], [SX - 0.13, SY - 0.035, z1 + 0.002], [SX + 0.13, SY - 0.035, z1 + 0.002]);
+const zA = z1 + 0.02;
 quads.doorAt = [SX, FLOOR + 1.0, zA];
 quads.soonAt = [HERO[0], HERO[1] + HERO[3] / 2 + 0.24, z1 + 0.05];
 }
@@ -482,6 +522,7 @@ for (const [n, i] of [['uTex', 0], ['uMirror', 5]]) if (P.u[n]) gl.uniform1i(P.u
 if (P.u.uStops) gl.uniform1f(P.u.uStops, list.length);
 if (P.u.uPic) gl.uniform4fv(P.u.uPic, picData);
 if (P.u.uHero) gl.uniform4f(P.u.uHero, ...HERO);
+if (P.u.uEnd) gl.uniform1f(P.u.uEnd, quads.endZ ?? -999);
 };
 const seen = list.map((p, n) => ({ p, n })).filter(({ n }) => Math.abs(n - s) < 8.5);
 const scene = (flip) => {
