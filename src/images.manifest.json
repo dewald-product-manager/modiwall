@@ -1124,7 +1124,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#868f8c"
+  "avg": "#86908c"
  },
  "imagine-brick": {
   "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting framing the sofa, from the floor to the ceiling, beside two pastel pop-art canvases of a delicious monster leaf and a fern frond",
@@ -1228,7 +1228,7 @@
   "avg": "#989b92"
  },
  "imagine-calm": {
-  "alt": "Illustration: a pale bathroom with two Modiwalls in the Gold leaf planting between its tall windows, behind a freestanding bath",
+  "alt": "Illustration: a pale bay-windowed bathroom with a Modiwall in the Gold leaf planting in the middle of the back wall, from the cornice down behind a freestanding bath, a woven pendant in front of it",
   "w": 2880,
   "h": 1620,
   "widths": [
@@ -1239,7 +1239,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#aeaaa0"
+  "avg": "#b5b1a7"
  },
  "imagine-concrete": {
   "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa",
