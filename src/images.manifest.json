@@ -1155,7 +1155,7 @@
   "avg": "#898c6d"
  },
  "imagine-office": {
-  "alt": "Illustration: a workplace lounge with a Modiwall in the Canopy planting",
+  "alt": "Illustration: a workplace lounge whose back wall is a Modiwall in the Canopy planting, lit from the window, on a dark green tank behind the orange lounge chairs",
   "w": 2880,
   "h": 1920,
   "widths": [
@@ -1166,7 +1166,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#7f8980"
+  "avg": "#808b7f"
  },
  "imagine-bath": {
   "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath, its tank clad in pale oak strips, in a bed of charcoal stones, a potted delicious monster in the corner",
@@ -1239,7 +1239,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#b5b1a7"
+  "avg": "#b4b0a6"
  },
  "imagine-concrete": {
   "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa",
