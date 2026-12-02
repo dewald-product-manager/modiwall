@@ -1127,7 +1127,7 @@
   "avg": "#868f8c"
  },
  "imagine-brick": {
-  "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting framing the sofa, from the floor to the ceiling",
+  "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting framing the sofa, from the floor to the ceiling, beside two pop-art canvases of a delicious monster leaf and a fern frond",
   "w": 2880,
   "h": 2160,
   "widths": [
@@ -1138,7 +1138,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#84846b"
+  "avg": "#828369"
  },
  "imagine-sunlit": {
   "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting behind a yellow sofa, on a smooth concrete tank, with a French bulldog on a saffron bed by the window",
