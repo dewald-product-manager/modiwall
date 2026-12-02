@@ -630,7 +630,7 @@ section.potted::before { content: none; }
 .cut__pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 @media (max-width: 800px) { .cut__draw { left: 30%; height: 220vh; } .cut__note { margin-top: -.4rem; font-size: .95rem; } .cut__next { bottom: 1.2rem; } }
 @media (prefers-reduced-motion: reduce) { .sect__damp, .sect__surf, .sect__drip { animation: none; } }
-.im__f--pan { grid-column: 1 / -1; } .im__f--pan > a { aspect-ratio: 2880 / 1173; } .im__f--c img { object-position: 50% 50%; } .im__f--h:nth-of-type(8) img { object-position: 62% 50%; }
+.im__f--pan { grid-column: 1 / -1; } .im__f--pan > a { aspect-ratio: 2880 / 1173; } .im__f--c img { object-position: 50% 50%; } .im__f--h:nth-of-type(6) img { object-position: 62% 50%; }
 @media (max-width: 800px) { .cta .wrap { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 2.4rem; } .cta__say { max-width: none; } }
 .hall__soon { position: absolute; z-index: 8; left: 0; top: 0; margin: 0; padding-bottom: .7rem; font: italic 400 clamp(1.15rem, 1.6vw, 1.5rem)/1.1 var(--serif); color: #f3eee4; white-space: nowrap; text-shadow: 0 1px 18px rgba(2, 10, 7, .9); opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s; pointer-events: none; will-change: transform; } .hall__soon::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2.4rem; height: 1px; margin-left: -1.2rem; background: var(--lime); } .hall__soon.on { opacity: 1; visibility: visible; }
 .hall.is-in .hall__exit { bottom: clamp(8.4rem, 15vh, 10rem); } @media (max-width: 800px) { .hall.is-in .hall__exit { bottom: auto; } }
