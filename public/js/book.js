@@ -162,6 +162,7 @@ const open = sec.querySelector('[data-book-open]');
 const at = sec.querySelector('[data-book-at]');
 const intro = sec.querySelector('[data-book-intro]');
 const toList = sec.querySelector('[data-book-list]');
+const prog = sec.querySelector('[data-book-prog]');
 const keep = sec.querySelector('[data-book-keep]');
 const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
 if (!gl) throw new Error('no webgl2');
@@ -174,6 +175,18 @@ const STRONG = fam('--strong', 'serif');
 const TEXT = fam('--font', 'sans-serif');
 const small = innerWidth * Math.min(2, devicePixelRatio || 1) < 1500;
 const deskPic = picture(new URL(`../img/book/desk${small ? '-s' : ''}.avif`, import.meta.url).href);
+const blobs = new Map();
+const pic = (url) => {
+const u = small ? url.replace(/-\d+\.avif$/, '-960.avif') : url;
+let b = blobs.get(u);
+if (!b) {
+b = fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.blob(); });
+b.catch(() => blobs.delete(u));
+blobs.set(u, b);
+if (blobs.size > 32) blobs.delete(blobs.keys().next().value);
+}
+return b.then((x) => createImageBitmap(x));
+};
 deskPic.catch(() => {});
 await Promise.allSettled([document.fonts.load(`400 80px ${DISP}`), document.fonts.load(`400 60px ${STRONG}`), document.fonts.load(`450 30px ${TEXT}`)]);
 const INK = '#12372c';
@@ -333,7 +346,7 @@ const chapter = (g) => async (pg) => {
 const x = sheet();
 const L = 112;
 const E = 904;
-const img = await picture(g.list[0].img);
+const img = await pic(g.list[0].img);
 const k = Math.max((E - L) / img.width, 400 / img.height);
 x.save();
 x.beginPath();
@@ -467,7 +480,7 @@ return x.canvas;
 };
 const photo = (s, i) => async (pg) => {
 const x = sheet();
-const img = await picture(s.img);
+const img = await pic(s.img);
 const how = layoutOf(i);
 const lay = (l, t, w, h, fy = 0.5) => {
 const k = Math.max(w / img.width, h / img.height);
@@ -878,7 +891,8 @@ const s = q?.kind === 'story' ? stories[q.i] : null;
 sec.classList.toggle('has-story', !!s || spread === plate);
 sec.classList.toggle('is-open', spread > 0);
 const said = at.textContent;
-at.textContent = s ? s.groupName : spread === 0 ? 'Scroll to open' : spread === 1 ? 'Journal' : spread >= 2 && spread <= 4 ? 'Contents' : spread === plate ? 'Plants' : '';
+const gi = s ? groups.find((g) => g.id === s.group) : null;
+at.textContent = s ? `${s.groupName} · ${gi.list.indexOf(s) + 1} of ${gi.list.length}` : spread === 0 ? 'Scroll to open' : spread === 1 ? 'Journal' : spread >= 2 && spread <= 4 ? 'Contents' : spread === plate ? 'Plants' : '';
 if (!calm && said !== at.textContent) at.animate([{ opacity: 0, transform: 'translate3d(0,.35em,0)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
 if (s) {
 open.href = s.url;
@@ -891,6 +905,8 @@ open.removeAttribute('aria-label');
 }
 keepLabel();
 }
+const pr = (clamp(x / Math.max(1, ENDS - 1))).toFixed(4);
+if (prog && prog.dataset.p !== pr) { prog.dataset.p = pr; prog.style.transform = `scaleX(${pr})`; }
 const k = (1 - clamp(x * 2.4)).toFixed(3);
 if (intro.dataset.k !== k) {
 intro.dataset.k = k;
@@ -959,7 +975,60 @@ else localStorage.removeItem(KEY);
 ribTo = placeOf();
 keepLabel();
 });
-toList.addEventListener('click', () => goTo(2));
+let sheetEl = null;
+const sheetOf = () => {
+if (sheetEl) return sheetEl;
+const d = document.createElement('dialog');
+d.className = 'book__sheet';
+d.setAttribute('aria-label', 'Contents');
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const top = el('div', 'book__sheet-top');
+top.append(el('p', 'book__sheet-k', 'Contents'));
+const x = el('button', 'book__sheet-x');
+x.type = 'button';
+x.setAttribute('aria-label', 'Close contents');
+x.append(el('span', '', '×'));
+top.append(x);
+d.append(top);
+const body = el('div', 'book__sheet-b');
+const to = (k) => { d.close(); goTo(k); };
+groups.forEach((g) => {
+const sec2 = el('section', 'book__sheet-g');
+sec2.append(el('h3', '', g.name), el('p', 'book__sheet-say', g.say));
+const ol = el('ol');
+g.list.forEach((st) => {
+const li = el('li');
+const b = el('button', '', '');
+b.type = 'button';
+b.append(el('span', 'book__sheet-h', st.head), el('small', '', `${st.minutes} min`));
+b.addEventListener('click', () => to(spreadOf(stories.indexOf(st))));
+li.append(b);
+ol.append(li);
+});
+if (g.id === 'plants' && plate > 0) {
+const li = el('li');
+const b = el('button', '', '');
+b.type = 'button';
+b.append(el('span', 'book__sheet-h', 'A plate of our plants'), el('small', '', 'Plate'));
+b.addEventListener('click', () => to(plate));
+li.append(b);
+ol.append(li);
+}
+sec2.append(ol);
+body.append(sec2);
+});
+d.append(body);
+x.addEventListener('click', () => d.close());
+d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+document.body.append(d);
+return (sheetEl = d);
+};
+toList.addEventListener('click', () => {
+if (!tall()) return goTo(2);
+const d = sheetOf();
+d.showModal();
+d.querySelector('.book__sheet-b').scrollTop = 0;
+});
 const go = (by) => {
 const b = box(sec);
 const len = b.height - page.h;

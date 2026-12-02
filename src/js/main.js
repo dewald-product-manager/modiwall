@@ -127,6 +127,8 @@ if (system) {
     quiet(system, 1.1).then(() => import('./system.js')).then((m) => m.initSystem(system));
   }, { rootMargin: '260% 0px' });
   near.observe(system);
+  // where the scene is the first thing after the opening picture, its parts start on their way at once
+  if (system.getBoundingClientRect().top < innerHeight * 2.2) import('./system.js').then((m) => m.prime().catch(() => {}));
 }
 
 /* ---- the rooms, the record, who it is for ---- */
@@ -255,16 +257,16 @@ if (chapters.length && !reduced) {
   chapters.forEach(box);
   root.classList.add('has-ch');
   scene($('[data-chapters]'), () => {
-    const wide = page.w > 900;
-    const tops = list.map(({ c }, i) => (wide ? Math.max(0, box(track).top + i * box(c).height - page.y) : box(c).top - page.y));
+    // on every screen each chapter is held in place and the next is laid over it, the one beneath falling back a little
+    const tops = list.map(({ c }, i) => Math.max(0, box(track).top + i * box(c).height - page.y));
     list.forEach((o, i) => {
       const over = i + 1 < list.length ? smooth(clamp(1 - tops[i + 1] / page.h)) : 0;
       const come = clamp(1 - tops[i] / page.h);
-      const key = `${over.toFixed(4)} ${come.toFixed(4)} ${wide}`;
+      const key = `${over.toFixed(4)} ${come.toFixed(4)}`;
       if (o.k === key) return;
       o.k = key;
-      o.inn.style.transform = wide ? `translate3d(0,${(over * -2.5).toFixed(3)}vh,0) scale(${(1 - over * 0.06).toFixed(5)})` : '';
-      o.shade.style.opacity = wide ? (over * 0.66).toFixed(3) : 0;
+      o.inn.style.transform = `translate3d(0,${(over * -2.5).toFixed(3)}vh,0) scale(${(1 - over * 0.06).toFixed(5)})`;
+      o.shade.style.opacity = (over * 0.66).toFixed(3);
       o.par.style.transform = `translate3d(0,${((1 - come) * 13 - over * 5).toFixed(3)}%,0) scale(${(1.14 - come * 0.1).toFixed(5)})`;
     });
   });

@@ -50,7 +50,10 @@ function picture(name, sizes = '100vw', cls = '', eager = false) {
   const h = Math.round((im.h * fb) / im.w);
   const set = im.widths.map((w) => `/img/${name}-${w}.avif ${w}w`).join(', ');
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
-  return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" srcset="${set}" sizes="${sizes}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
+  // a phone's third pixel costs more than it shows: dense phone screens are given a little over two
+  const phone = sizes.split(',').at(-1).trim();
+  const sz = `(max-width: 800px) and (min-resolution: 2.5dppx) calc(${phone} * .72), ${sizes}`;
+  return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" srcset="${set}" sizes="${sz}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
 }
 const full = (name) => { const im = images[name]; return `/img/${name}-${im.widths.at(-1)}.avif`; };
 
@@ -114,7 +117,7 @@ const helpers = {
     const p = postOf[slug];
     const im = images[p.image];
     const at = (w) => `/img/${p.image}-${im.widths.find((x) => x >= w) ?? im.widths.at(-1)}.avif`;
-    return `<li${n ? '' : ' class="jg__one"'}><a class="jc" href="${p.url}" data-story data-cursor="Read" data-group="${id}" data-group-name="${name}" data-group-say="${sub}" data-head="${esc(p.head)}" data-stand="${esc(p.stand)}" data-alt="${esc(im.alt)}" data-minutes="${p.minutes}" data-img="${at(1280)}" data-quote="${esc(pulled(slug))}" data-open="${esc(opening(slug))}"><span class="jc__p">${picture(p.image, n ? '(min-width:900px) 32vw, 100vw' : '(min-width:900px) 66vw, 100vw')}</span><span class="jc__t"><b>${p.head}</b><span>${p.stand}</span><small>${p.minutes} minute read</small></span></a></li>`;
+    return `<li${n ? '' : ' class="jg__one"'}><a class="jc" href="${p.url}" data-story data-cursor="Read" data-group="${id}" data-group-name="${name}" data-group-say="${sub}" data-head="${esc(p.head)}" data-stand="${esc(p.stand)}" data-alt="${esc(im.alt)}" data-minutes="${p.minutes}" data-img="${at(1280)}" data-quote="${esc(pulled(slug))}" data-open="${esc(opening(slug))}"><span class="jc__p">${picture(p.image, n ? '(min-width:900px) 32vw, (max-width:600px) 64vw, 100vw' : '(min-width:900px) 66vw, (max-width:600px) 64vw, 100vw')}</span><span class="jc__t"><b>${p.head}</b><span>${p.stand}</span><small>${p.minutes} minute read</small></span></a></li>`;
   }).join('')}</ul></section>`).join('\n'),
   chapters: () => CHAPTERS.map(([id, name]) => `<li><a href="#${id}">${name}</a></li>`).join(''),
   // who lives with a wall, one name to each clearing in the leaves

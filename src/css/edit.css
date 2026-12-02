@@ -1176,3 +1176,134 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
 .vis__cmp-r { right: 1.2rem; }
 .is-cmp .vis__corner, .is-cmp .vis__svg { opacity: 0; pointer-events: none; }
 @media (max-width: 800px) { .vis__shoot { white-space: nowrap; gap: .4rem; padding: 0 .75rem; font-size: .8rem; } .vis__tools { gap: .3rem; } }
+/* ---- a press is answered by the control itself, in its own shape: never the browser's grey square ---- */
+html { -webkit-tap-highlight-color: transparent; }
+:is(.mat__next, .page__next, .round, .hall__exit, .rooms2__next) { transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .6s, background-color .6s, color .6s; }
+:is(.mat__next, .page__next, .round, .hall__exit, .rooms2__next):active { transform: scale(.92); transition-duration: .12s; }
+
+/* ---- home, on a phone: the rooms and the three doors are swiped through side to side, and the four chapters of the
+   house are laid over one another as they are on a large screen ---- */
+.swipe { display: none; }
+@media (max-width: 800px) {
+  /* a row to swipe: the browser's own scroll, snapping each picture to the middle */
+  .rooms2__track, .doors__l { display: block; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-padding-inline: var(--gut); padding: 0 var(--gut); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  :is(.rooms2__track, .doors__l)::-webkit-scrollbar { display: none; }
+  .rooms2 ul, .doors__l { display: flex; flex-direction: row; gap: .6rem; }
+  .rooms2 ul { width: max-content; }
+  .rooms2 ul::after, .doors__l::after { content: ''; flex: 0 0 calc(var(--gut) - .6rem); }
+  .rm, .door, .door.on { position: relative; top: auto; flex: 0 0 86vw; width: 86vw; height: min(70svh, 40rem); overflow: clip; scroll-snap-align: center; scroll-snap-stop: always; }
+  .rm a { height: 100%; }
+  .rm picture, .rm img, .door__i :is(picture, img) { will-change: transform; transition: none; }
+  .rm a::after { inset: 38% 0 0; background: linear-gradient(transparent, rgba(4, 10, 7, .82)); }
+  .rm__cap { bottom: 1.5rem; left: 1.4rem; right: 1.4rem; gap: .35rem; }
+  .rm__cap b { font-size: clamp(2rem, 8.6vw, 2.8rem); } .rm__cap span { font-size: .98rem; }
+  .rooms2__head { padding-bottom: 2rem; }
+  .rooms2__end { padding-top: calc(var(--sec) * .7); }
+  .door__i { inset: 0; transform: none; }
+  .door__t { left: 1.4rem; right: 1.4rem; bottom: 1.5rem; }
+  .door h3 { font-size: clamp(2rem, 8.4vw, 2.6rem); }
+  .door__m p { margin: .8rem 0 1.2rem; font-size: 1rem; line-height: 1.5; }
+  .doors { padding-bottom: calc(var(--sec) * .8); }
+  /* where you are in the row: 01, a fine line that fills, 12; and the first time, the word to swipe */
+  .swipe { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; padding: 1.3rem var(--gut) 0; color: rgba(255, 255, 255, .62); font: 500 .7rem/1 var(--font); letter-spacing: .2em; font-variant-numeric: tabular-nums; position: relative; }
+  .swipe__n { color: #fff; }
+  .swipe__l { display: block; height: 1px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+  .swipe__l i { display: block; height: 100%; background: var(--lime); transform: scaleX(.083); transform-origin: 0 50%; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+  .swipe__hint { position: absolute; right: var(--gut); top: 1.3rem; bottom: 0; display: inline-flex; align-items: center; gap: .6rem; padding-left: .9rem; background: #060d0a; color: #fff; text-transform: uppercase; font-size: .62rem; letter-spacing: .26em; pointer-events: none; transition: opacity .9s, transform 1.2s cubic-bezier(.22, 1, .36, 1); }
+  .swipe__hint svg { width: 1.3rem; height: .45rem; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+  .swipe.used .swipe__hint { opacity: 0; transform: translate3d(.8rem, 0, 0); }
+  .swipe__t { justify-self: end; transition: opacity .9s .3s; } .swipe:not(.used) .swipe__t { opacity: 0; }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .swipe:not(.used) .swipe__hint svg { animation: swipe-nudge 2.4s cubic-bezier(.45, 0, .2, 1) infinite; }
+  @keyframes swipe-nudge { 0%, 30% { transform: none; } 60% { transform: translate3d(.35rem, 0, 0); } 100% { transform: none; } }
+}
+/* the chapters of the house: each held for a screen, the next laid over it; the picture above, the words below */
+@media (max-width: 900px) {
+  .has-ch .ch { position: sticky; top: 0; bottom: auto; height: 100vh; height: 100svh; min-height: 0; }
+  .has-ch .ch__in { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; transform-origin: 50% 0; will-change: transform; }
+  .has-ch .ch__t { padding: 1.3rem var(--gut) 4.9rem; gap: .7rem; }
+  .has-ch .ch__t h3 { font-size: clamp(2.5rem, 11vw, 3.4rem); }
+  .has-ch .ch__k { font-size: .62rem; letter-spacing: .2em; gap: .8rem; white-space: nowrap; } .has-ch .ch__k b { font-size: 1.5rem; } .has-ch .ch__k::after { width: 1.6rem; }
+  .has-ch .ch__t > .ch__l { font-size: 1.12rem; line-height: 1.38; }
+  .has-ch .ch dl { margin: .2rem 0 0; }
+  .has-ch .ch dl div { padding: .55rem 0; grid-template-columns: 5.6rem 1fr; gap: .8rem; }
+  .has-ch .ch dt { font-size: .6rem; } .has-ch .ch dd { font-size: .94rem; line-height: 1.42; }
+}
+@media (max-width: 900px) and (max-height: 700px) { .has-ch .ch dl div:nth-child(n + 3) { display: none; } }
+/* ---- the commission's pictures: only the first is fetched with the page; the rest once the form is begun ---- */
+.com__shots:not(.is-warm) .shot:not(.on) picture { display: none; }
+
+/* ---- the system, before its scene is ready: the scene's own first frame, so there is never an empty stage while the
+   parts are on their way; the live picture fades in over it ---- */
+.sys__stage { background: #0a2c22 url(../img/system/poster-w.webp) 50% 50% / cover no-repeat; }
+@media (max-aspect-ratio: 19 / 20) { .sys__stage { background-image: url(../img/system/poster-t.webp); } }
+
+/* ---- the journal on a phone: where you are in the book, a hairline that fills as you read, and the contents as a
+   sheet of their own, set to be read and touched rather than squinted at on the page ---- */
+.book__prog { display: none; }
+@media (max-width: 800px) {
+  .book .book__bar { position: absolute; }
+  .book.is-open .book__prog { display: block; position: absolute; left: 3.6rem; right: 3.6rem; bottom: -.1rem; height: 1px; background: rgba(255, 255, 255, .16); pointer-events: none; }
+  .book__prog b { display: block; height: 100%; background: #b6dc5c; transform-origin: 0 50%; transform: scaleX(0); }
+  .book .book__bar p { font-size: .86rem; letter-spacing: .02em; }
+}
+.book__sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 40rem; max-height: min(88svh, 52rem); margin: 0 auto; padding: 0; border: 0; border-radius: 1.4rem 1.4rem 0 0; background: #f5f0e7; color: #13261d; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 -1.5rem 4rem rgba(0, 0, 0, .35); }
+.book__sheet:not([open]) { display: none; }
+.book__sheet::backdrop { background: rgba(4, 10, 7, .55); backdrop-filter: blur(3px); }
+.book__sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem var(--gut, 1.25rem) .7rem; border-bottom: 1px solid rgba(19, 38, 29, .12); }
+.book__sheet-top::before { content: ''; position: absolute; left: 50%; top: .45rem; width: 2.4rem; height: 3px; margin-left: -1.2rem; border-radius: 3px; background: rgba(19, 38, 29, .18); }
+.book__sheet-k { margin: .4rem 0 0; font: 400 1.9rem/1 var(--disp); letter-spacing: -.02em; }
+.book__sheet-x { width: 2.9rem; height: 2.9rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(19, 38, 29, .07); color: inherit; font: 300 1.7rem/1 var(--font); cursor: pointer; }
+.book__sheet-b { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: .4rem var(--gut, 1.25rem) calc(1.6rem + env(safe-area-inset-bottom)); }
+.book__sheet-g { padding: 1.2rem 0 .4rem; }
+.book__sheet-g h3 { margin: 0; font: 400 1.55rem/1.1 var(--disp); letter-spacing: -.015em; }
+.book__sheet-say { margin: .3rem 0 .7rem; font: italic 500 1rem/1.35 var(--disp); color: rgba(19, 38, 29, .62); }
+.book__sheet ol { list-style: none; margin: 0; padding: 0; }
+.book__sheet li button { width: 100%; min-height: 3.15rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; border: 0; border-top: 1px solid rgba(19, 38, 29, .1); background: none; color: inherit; text-align: left; font: 500 1rem/1.3 var(--font); cursor: pointer; }
+.book__sheet li button small { flex: none; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(19, 38, 29, .5); }
+.book__sheet li button:active { background: rgba(58, 106, 26, .07); }
+@media (prefers-reduced-motion: no-preference) {
+  .book__sheet[open] { animation: sheet-up .6s cubic-bezier(.22, 1, .36, 1); }
+  .book__sheet[open]::backdrop { animation: sheet-dim .5s ease; }
+}
+@keyframes sheet-up { from { transform: translate3d(0, 100%, 0); } }
+@keyframes sheet-dim { from { opacity: 0; } }
+
+/* ---- the system's opening on a phone: the four facts sit clear above the down arrow, and the bright lip of the
+   reservoir in the photograph is laid lower in shade so it no longer cuts across the words ---- */
+@media (max-width: 800px) {
+  .ph--sys .ph__facts { padding-bottom: 5.4rem; }
+  .ph--sys .ph__t { padding-bottom: 17.4rem; }
+  .ph--sys .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .96) 16%, rgba(4, 27, 20, .8) 40%, rgba(5, 32, 24, .42) 62%, rgba(4, 27, 20, .66)); }
+}
+/* ---- the commission's steps on a phone: each a full finger's width to press ---- */
+@media (max-width: 800px) { .vine button { min-width: 2.9rem; min-height: 2.9rem; justify-content: flex-start; } }
+
+/* ---- the wall cut through, on a phone: the drawing is given the height of the screen. The title and its note sit at
+   the top beside the arrow, which moves up under the header; the words for each part are set small at the foot, over a
+   short shade, with the parts' names in one line beneath them ---- */
+@media (max-width: 800px) {
+  .cut__next { top: calc(var(--top) + .7rem); bottom: auto; right: var(--gut); }
+  .cut__t { top: calc(var(--top) + .9rem); bottom: 3.7rem; display: grid; grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; gap: .35rem; }
+  .cut__t h2 { font-size: 1rem; padding-right: 3.8rem; }
+  .cut__note { margin: 0; padding-right: 3.8rem; font-size: .86rem; line-height: 1.35; }
+  .cut__say { align-self: end; }
+  .cut__say > div { gap: .45rem; }
+  .cut__say h3 { font-size: clamp(1.75rem, 7.6vw, 2.4rem); }
+  .cut__say p { font-size: .94rem; line-height: 1.48; }
+  .cut__m { bottom: .5rem; gap: 1.15rem; }
+  :is(.cut__m) button { font-size: .86rem; min-height: 2.6rem; }
+  .cut__vig { background: linear-gradient(0deg, rgba(3, 9, 6, .97) 12%, rgba(3, 9, 6, .82) 22%, rgba(3, 9, 6, .3) 33%, transparent 40%), linear-gradient(180deg, rgba(3, 9, 6, .92) calc(var(--top) + .2rem), rgba(3, 9, 6, .5) calc(var(--top) + 5rem), transparent calc(var(--top) + 8rem)); }
+}
+/* the article's way back to the journal, comfortable under a thumb */
+@media (max-width: 800px) { [aria-labelledby="more-h"] .head .link { padding-top: .9rem; margin-top: -.9rem; } }
+@media (max-width: 800px) {
+  /* the whole width of the drawing on the screen, the reservoir to its far wall; its name reads to the left of it */
+  .cut__draw { height: 200vh; left: auto; right: 0; }
+  .cut__pins p:nth-child(8) i::after { left: auto; right: 7px; }
+  .cut__pins p:nth-child(8) span { left: auto; right: calc(clamp(1.6rem, 4vw, 4rem) + .3rem); text-align: right; }
+}
+/* the round arrows keep their round shape when focused, too: the ring follows the circle, never a square */
+:is(.mat__next, .page__next, .round, .hall__exit, .rooms2__next):focus-visible { border-radius: 50%; outline-offset: 4px; box-shadow: none; }
+:is(.mat__next, .page__next, .hall__exit, .rooms2__next) { -webkit-tap-highlight-color: transparent; overflow: hidden; isolation: isolate; }

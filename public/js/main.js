@@ -103,13 +103,14 @@ if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=c9e2c334')).then((m) => m.initSystem(system));
+quiet(system, 1.1).then(() => import('./system.js?v=89edc33a')).then((m) => m.initSystem(system));
 }, { rootMargin: '260% 0px' });
 near.observe(system);
+if (system.getBoundingClientRect().top < innerHeight * 2.2) import('./system.js?v=89edc33a').then((m) => m.prime().catch(() => {}));
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
-if (el) import('./home.js?v=6c4c6ec4').then((m) => m[fn](el));
+if (el) import('./home.js?v=550a81d9').then((m) => m[fn](el));
 }
 const peek = $('[data-peeks]');
 if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -218,16 +219,15 @@ box(track);
 chapters.forEach(box);
 root.classList.add('has-ch');
 scene($('[data-chapters]'), () => {
-const wide = page.w > 900;
-const tops = list.map(({ c }, i) => (wide ? Math.max(0, box(track).top + i * box(c).height - page.y) : box(c).top - page.y));
+const tops = list.map(({ c }, i) => Math.max(0, box(track).top + i * box(c).height - page.y));
 list.forEach((o, i) => {
 const over = i + 1 < list.length ? smooth(clamp(1 - tops[i + 1] / page.h)) : 0;
 const come = clamp(1 - tops[i] / page.h);
-const key = `${over.toFixed(4)} ${come.toFixed(4)} ${wide}`;
+const key = `${over.toFixed(4)} ${come.toFixed(4)}`;
 if (o.k === key) return;
 o.k = key;
-o.inn.style.transform = wide ? `translate3d(0,${(over * -2.5).toFixed(3)}vh,0) scale(${(1 - over * 0.06).toFixed(5)})` : '';
-o.shade.style.opacity = wide ? (over * 0.66).toFixed(3) : 0;
+o.inn.style.transform = `translate3d(0,${(over * -2.5).toFixed(3)}vh,0) scale(${(1 - over * 0.06).toFixed(5)})`;
+o.shade.style.opacity = (over * 0.66).toFixed(3);
 o.par.style.transform = `translate3d(0,${((1 - come) * 13 - over * 5).toFixed(3)}%,0) scale(${(1.14 - come * 0.1).toFixed(5)})`;
 });
 });
@@ -581,11 +581,11 @@ img.addEventListener('pointerup', up);
 img.addEventListener('pointercancel', up);
 box.addEventListener('close', () => home(false));
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=2382c275', 'initBook'], ['[data-names]', './tale.js?v=adbd8a3a', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=439592c8', 'initBook'], ['[data-names]', './tale.js?v=adbd8a3a', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=2382c275' ? import('./book.js?v=2382c275') : import('./tale.js?v=adbd8a3a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=439592c8' ? import('./book.js?v=439592c8') : import('./tale.js?v=adbd8a3a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));
@@ -596,7 +596,7 @@ if (cut) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(cut, 1).then(() => import('./cut.js?v=576bd341')).then((x) => x.initCut(cut)).catch(() => cut.classList.add('is-flat'));
+quiet(cut, 1).then(() => import('./cut.js?v=942f1a85')).then((x) => x.initCut(cut)).catch(() => cut.classList.add('is-flat'));
 }, { rootMargin: '200% 0px' });
 near.observe(cut);
 }
@@ -627,7 +627,7 @@ const el = $(sel);
 if (el) import('./reel.js?v=4bea3bc0').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
-if (form) import('./form.js?v=69384c97').then((m) => m.initForm(form));
+if (form) import('./form.js?v=c2f091d7').then((m) => m.initForm(form));
 const dock = $('[data-dock]');
 if (dock && hero) {
 new IntersectionObserver(([e]) => dock.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero.closest('[data-pin]'));

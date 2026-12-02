@@ -55,7 +55,12 @@ export function initForm(form) {
   }
   /* beside each question, one of our own walls */
   const shots = [...page.querySelectorAll('[data-shot]')];
-  const shot = (k) => shots.forEach((n) => {
+  // the pictures behind the later answers are fetched only once the form is begun, so the first one arrives at once
+  const warm = () => shots[0]?.parentElement.classList.add('is-warm');
+  page.addEventListener('pointerdown', warm, { once: true, passive: true });
+  page.addEventListener('focusin', warm, { once: true });
+  setTimeout(warm, 6000);
+  const shot = (k) => (k !== 'start' && warm(), shots).forEach((n) => {
     const now = n.dataset.shot === k;
     if (n.classList.contains('on') === now) return;
     n.classList.toggle('was', !now && n.classList.contains('on'));

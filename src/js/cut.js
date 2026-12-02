@@ -29,7 +29,8 @@ export async function initCut(sec) {
     const i = Math.min(n - 2, Math.floor(k));
     const look = STOPS[i] + (STOPS[i + 1] - STOPS[i]) * smooth(clamp((k - i - 0.14) / 0.72));
     const at = ((Y1 - look) / (Y1 - Y0)) * dh;
-    const y0 = Math.min(0, Math.max(h - dh, h * (tall ? 0.34 : 0.5) - at));
+    // on a phone, the middle of the space above the words; and the foot of the drawing may rise clear of them
+    const y0 = Math.min(0, Math.max(h - dh - (tall ? h * 0.3 : 0), h * (tall ? 0.38 : 0.5) - at));
     draw.style.transform = `translate3d(0,${y0.toFixed(1)}px,0)`;
     // the water has come as far as the eye has
     const front = clamp(span(p, 0.02, 0.08) * 0.08 + ((Y1 - look) / (Y1 - Y0)) * 1.02 + (p > 0.85 ? 0.2 : 0));
@@ -39,6 +40,12 @@ export async function initCut(sec) {
       now = b;
       beats.forEach((e, j) => e.classList.toggle('on', j === b));
       marks.forEach((e, j) => (j === b ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current')));
+      // on a narrow screen the row of names runs on past the edge: the one you are at is brought into it
+      const row = marks[b]?.closest('ol');
+      if (row && row.scrollWidth > row.clientWidth + 1) {
+        const li = marks[b].parentElement;
+        row.scrollTo({ left: Math.max(0, li.offsetLeft - (row.clientWidth - li.offsetWidth) / 2), behavior: reduced ? 'instant' : 'smooth' });
+      }
     }
     const x0 = draw.offsetLeft;
     for (const q of pins) {

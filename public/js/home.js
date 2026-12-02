@@ -1,7 +1,49 @@
 
 import { page, scene as onScreen, box, follow, clamp, span, smooth } from './frame.js?v=842166cd';
+import { html } from './html.js?v=fd61fe77';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const narrow = matchMedia('(max-width: 800px)');
+function swipe(row, items, after, label) {
+const n = items.length;
+const pad = (v) => String(v).padStart(2, '0');
+const bar = document.createElement('div');
+bar.className = 'swipe';
+bar.setAttribute('aria-hidden', 'true');
+bar.innerHTML = html(`<span class="swipe__n">01</span><i class="swipe__l"><i></i></i><span class="swipe__t">${pad(n)}</span><span class="swipe__hint">${label}<svg viewBox="0 0 24 8"><path d="M0 4h22M18 .8 22 4l-4 3.2"/></svg></span>`);
+after.after(bar);
+const num = bar.querySelector('.swipe__n');
+const fill = bar.querySelector('.swipe__l i');
+let shown = -1;
+let raf = 0;
+const pics = items.map((it) => it.querySelector('picture, img'));
+const paint = () => {
+raf = 0;
+if (!narrow.matches) return;
+const max = Math.max(1, row.scrollWidth - row.clientWidth);
+const p = clamp(row.scrollLeft / max);
+fill.style.transform = `scaleX(${((1 + p * (n - 1)) / n).toFixed(4)})`;
+const k = Math.round(p * (n - 1));
+if (k !== shown) num.textContent = pad((shown = k) + 1);
+if (p > 0.02) bar.classList.add('used');
+if (reduced) return;
+const mid = row.scrollLeft + row.clientWidth / 2;
+items.forEach((it, i) => {
+const off = (it.offsetLeft + it.offsetWidth / 2 - mid) / row.clientWidth;
+if (Math.abs(off) > 1.4 || !pics[i]) return;
+pics[i].style.transform = `translate3d(${(off * -7).toFixed(2)}%,0,0) scale(1.14)`;
+});
+};
+row.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); }, { passive: true });
+const reset = () => {
+if (!narrow.matches) pics.forEach((pc) => pc && (pc.style.transform = ''));
+paint();
+};
+narrow.addEventListener('change', reset);
+addEventListener('resize', () => { raf ||= requestAnimationFrame(paint); }, { passive: true });
+reset();
+setTimeout(() => bar.classList.add('used'), 9000);
+}
 export function rooms(sec) {
 const track = sec.querySelector('[data-track]');
 const list = [...sec.querySelectorAll('[data-room-at]')];
@@ -10,6 +52,7 @@ const names = [...sec.querySelectorAll('[data-room-name]')];
 const line = sec.querySelector('[data-room-line]');
 const end = sec.querySelector('[data-room-end]');
 const wide = () => page.w > 800;
+swipe(track, list, track, 'Swipe');
 const hold = () => Math.min(0.24, (page.h * 1.5) / Math.max(1, box(sec).height - page.h));
 const last = () => Math.min(0.16, (page.h * 1.1) / Math.max(1, box(sec).height - page.h));
 const walk = () => Math.max(0.2, 1 - hold() - last());
@@ -126,6 +169,8 @@ pieces.forEach((p) => io.observe(p));
 }
 export function who(sec) {
 const doors = [...sec.querySelectorAll('[data-door]')];
+const row = sec.querySelector('.doors__l');
+swipe(row, doors, row, 'Swipe');
 const open = (k) => {
 sec.style.setProperty('--open', k);
 doors.forEach((d, i) => d.classList.toggle('on', i === k));

@@ -81,6 +81,9 @@ class Mesh {
 
 /* the moulded parts, as drawn: the panel and grid about the middle of the grid, the vessel about the back of its rim */
 const PITCH = 5.2; // one panel to the next, when the rails are home
+// the parts are fetched as early as they are wanted: the page may ask before the scene itself is built
+let early;
+export const prime = () => (early ??= moulded());
 async function moulded() {
   const res = await fetch(new URL('../img/system/parts.bin', import.meta.url).href);
   if (!res.ok) throw new Error('parts');
@@ -486,7 +489,7 @@ void main(){
     float out_ = smoothstep(-.02, .06, d), w = vP.x / .56, f = fract(w) - .5;
     float flute = smoothstep(.0, .012, d) * smoothstep(60., 24., distance(uEye, vP));
     N = normalize(vec3(-f * 1.9 * flute * smoothstep(.5, .44, abs(f)), 0., 1.) + vec3(noise(vP.xy * 9.) - .5, noise(vP.xy * 9. + 7.) - .5, 0.) * .07);
-    alb = mix(vec3(.022, .058, .046), vec3(.034, .080, .064), t); alb *= 1. - flute * .5 * smoothstep(.40, .5, abs(f)); alb = mix(alb * 1.12, alb, out_);
+    alb = mix(vec3(.022, .058, .046), vec3(.034, .080, .064), t); alb *= 1. - flute * .5 * smoothstep(.40, .5, abs(f)); alb = mix(alb * .82, alb, out_);  // the slab sits a little back in shade; the light let in behind its edge defines it
     rough = .9; f0 = .02;
     float glow = out_ * exp(-max(d, 0.) * 1.15) * (.75 + .25 * smoothstep(-6., 5., vP.y));
     emit = vec3(1., .80, .50) * glow * .12 * (.55 + .45 * (1. - abs(f) * 1.5 * flute)) + vec3(.62, .95, .30) * glow * glow * .03;
@@ -727,7 +730,7 @@ export async function initSystem(sec) {
   pin.before(canvas);
   pin.parentElement.style.setProperty('--live', 1);
 
-  const cad = moulded();
+  const cad = prime();
   cad.catch(() => {});
   const making = programs(gl, [[VS, only(FS, 'HARD')], [VS, only(FS, 'SOFT')], [VS, only(FS, 'HOLE')], [VS, SFS], [VS, only(SFS, 'HOLE')]], 'system');
   making.catch(() => {});
@@ -1093,8 +1096,8 @@ export async function initSystem(sec) {
     const last = span(p, 0.84, 0.94);
     const d0 = d1 * (1 + last * 0.07);
     const ty = ty0 - last * 0.75;
-    const dist = d0 * (tall ? Math.max(1.2, 0.95 / asp) : Math.max(1, 1.5 / asp));
-    const ya = yaw + turn.x;
+    const dist = d0 * (tall ? Math.max(1.2, 1.04 / asp) : Math.max(1, 1.5 / asp));
+    const ya = yaw * (tall ? 0.55 : 1) + turn.x;   // on a tall screen the part turns less, so it stays whole in the frame
     const pi = Math.max(-0.5, Math.min(0.9, pitch + turn.y));
     const eye = [Math.sin(ya) * Math.cos(pi) * dist, ty + Math.sin(pi) * dist, Math.cos(ya) * Math.cos(pi) * dist + 0.4];
     VP = mul(persp(0.49, asp, 1, 120, tall ? 0 : 0.36, tall ? -0.3 : -0.02), look(eye, [0, ty, 0.4]));
@@ -1155,7 +1158,9 @@ export async function initSystem(sec) {
       gl.uniform1i(u.uSh, 0);
       gl.uniform1i(u.uTx, 1);
       gl.uniform1i(u.uLcd, 4);
-      gl.uniform3f(u.uSlab, 2.72 + span(p, 0.79, 0.93) * 5.25, 2.72 + span(p, 0.79, 0.93) * 5.85, span(p, 0.84, 0.93) * -0.85);
+      // the slab the panel docks onto opens out behind it only as the panel comes home, so it is never seen standing apart
+      const dock = 0.25 + 0.75 * smooth(span(p, 0.0, 0.1));
+      gl.uniform3f(u.uSlab, 2.72 * dock + span(p, 0.79, 0.93) * 5.25, 2.72 * dock + span(p, 0.79, 0.93) * 5.85, span(p, 0.84, 0.93) * -0.85);
       gl.uniform1f(u.uOn, running ? 1 : 0);
       gl.uniform1i(u.uLeafN, 3);
       gl.uniform1f(u.uPx, 1 / SIZE);
