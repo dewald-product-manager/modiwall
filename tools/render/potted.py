@@ -79,6 +79,34 @@ LAYOUT = {
 WALL_Z = -.34
 
 
+def peperomia(s, M, soil_y, px, pz, r, R0):
+    """Round-leaf peperomia as it grows: a dome. Short fleshy stems rise from the crown and arch outward, each carrying
+    a few thick, rounded, glossy leaves on stout petioles; the leaves lie on the dome's surface facing out and up, the
+    outer ones overhanging the rim, the young ones small and upright at the top."""
+    import plants
+    b = plants.Build(); U = r.uniform; lm, st = M['pep'], M['stem']; up = np.array([0, 1., 0]); o = np.array([px, soil_y, pz])
+    D = R0 * 1.5; Hd = R0 * 2.0                                               # the dome's radius and height
+    n = 96; ga = 2.39996
+    for i in range(n):
+        q = (i + .5) / n                                                       # 0 the crown's top .. 1 the dome's rim
+        th = np.arccos(1 - q * 1.05) if q < .95 else np.pi / 2 * U(.95, 1.08)  # polar angle on the dome
+        az = i * ga + U(-.2, .2); rad = np.array([np.cos(az), 0, np.sin(az)])
+        if rad[2] < -.6: rad = rad + np.array([0, 0, .8]); rad /= np.linalg.norm(rad)
+        pos = o + rad * D * np.sin(th) * U(.85, 1.02) + up * (Hd * np.cos(th) * U(.88, 1.04) + .012)
+        base = o + rad * R0 * .25 * U(0, 1) + up * .005
+        mid = base + (pos - base) * .55 + up * .03
+        pp = plants.bez(base, mid, pos, 10); P, F = plants.tube(pp, .0036, .0024, 5)
+        lid = b.leafid(base); b.part(P, F, np.zeros((len(P), 2)), np.linspace(0, .3, len(pp)).repeat(6), lid, st)
+        nrm = rad * np.sin(th) + up * np.cos(th) * 1.15 + up * .2; nrm /= np.linalg.norm(nrm)
+        tdir = rad * np.cos(th) * .6 + rad * .5 - up * np.sin(th) * .35 + U(-.15, .15, 3); tdir /= np.linalg.norm(tdir)
+        L = (.062 + .03 * q) * U(.85, 1.1)
+        P, F, UV, t = plants.blade(plants.o_round, L, L * U(.82, .92), 13, 9, bend=U(.15, .4), fold=U(.04, .12), cup=U(.12, .3), twist=U(-.15, .15))
+        b.part(P @ plants.frame(tdir, nrm).T + pos, F, UV, .4 + .6 * t, lid, lm, U(-.12, .12) - .14 * (1 - q))
+    P = np.concatenate(b.P); F = np.concatenate(b.F); m = np.concatenate(b.mat)
+    i = s.mesh(P, F, 0, UV=np.concatenate(b.UV), t=np.concatenate(b.t), leaf=np.concatenate(b.leaf), tint=np.concatenate(b.tint))
+    s.T[-1][:, 3] = m.astype(np.uint32); s.add(i, seed=.53, id=1)
+
+
 def schefflera(s, M, soil_y, px, pz, r, R0):
     """Dwarf umbrella tree as it grows in a pot: several woody canes of different heights leaning out a little from the
     soil, each carrying its umbrellas on long petioles in loose tiers up its upper part, the youngest at the top smaller
@@ -198,13 +226,14 @@ def scene(name, kind, layout, plant=True, wall=True):
         P, F, UV = lathe(prof, 96); P = P + [px, 0, pz]; i = s.mesh(P, F, potm, UV=UV * [3, 1]); s.add(i, id=1)
         P, F, UV = lathe([(0, T + H - .03), (R0 * .845, T + H - .03)], 64); P = P + [px, 0, pz]; i = s.mesh(P, F, soil, UV=UV); s.add(i, id=1)
         r = np.random.default_rng(7); n = {'heart': 12, 'monstera': 7, 'fern': 9, 'sche': 9, 'pep': 13}.get(kind, 8); soil_y = T + H - .02
-        for j in range(n if kind != 'sche' else 0):
+        for j in range(n if kind not in ('sche', 'pep') else 0):
             th = 2 * np.pi * j / n + r.uniform(-.25, .25)
             if kind == 'monstera' and np.sin(th) < -.5: th += np.pi * .6            # its leaves face the room, not the wall
             tilt = {'heart': r.uniform(-.05, .3), 'fern': r.uniform(.25, .55), 'monstera': r.uniform(.95, 1.2), 'sche': r.uniform(.8, 1.15), 'pep': r.uniform(.45, .95)}.get(kind, r.uniform(.2, .5))
             s.add(K[kind][j % len(K[kind])][0], xf(roty(th) @ rotx(-tilt), (px + r.uniform(-.03, .03), soil_y, pz + r.uniform(-.03, .03)), {'monstera': 1.12, 'fern': 1.15, 'sche': 1.25, 'pep': 1.45}.get(kind, 1.0)), seed=j * .37 + .2, id=1)
         if kind == 'heart': trailing_vines(s, M, L, T, R0, H, soil_y, px, pz, r)
         if kind == 'sche': schefflera(s, M, soil_y, px, pz, r, R0)
+        if kind == 'pep': peperomia(s, M, soil_y, px, pz, r, R0)
     # low sun from the left and a little in front, as through a window: the shadows fall right, across the wall
     s.sun = dict(dir=[-.86, .44, .26], size=.085, e=[3.6, 3.15, 2.5], group=0)
     s.sky = dict(up=[1.0, 1.05, 1.10], hor=[.78, .77, .74], down=[.36, .34, .31], e=.55, group=0)
