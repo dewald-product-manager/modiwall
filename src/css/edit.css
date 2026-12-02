@@ -1113,3 +1113,9 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
   .com__nav .btn { grid-area: next; width: 100%; }
   .com__nav .form__msg { grid-area: msg; margin: 0; }
 }
+
+/* ---- the section's pebble bed: stones of every size settled three deep on the grid, lit from above, a fine glint on
+   the larger crowns ---- */
+.sect__bed .sect__peb { stroke: #030906; stroke-width: .6px; vector-effect: non-scaling-stroke; }
+.sect__glint { fill: none; stroke: #fffdf8; stroke-width: .7px; stroke-linecap: round; opacity: .75; vector-effect: non-scaling-stroke; }
+.sect__bed .sect__peb--1 { fill: url(#sect-pg); } .sect__bed .sect__peb--2 { fill: url(#sect-pg2); } .sect__bed .sect__peb--3 { fill: url(#sect-pg3); }
