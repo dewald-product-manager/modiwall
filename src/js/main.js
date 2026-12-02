@@ -18,10 +18,15 @@ if (location.hostname.endsWith('.github.io')) {
 const top = $('[data-top]');
 // the commission scrolls inside its own column, so moving that column settles the header as well
 const pane = $('.com__main');
+// on a phone, the plants' and the journal's scenes keep the bar clear (the menu alone, top right) until they are passed
+const clearOver = $('main > :is(.pl, .book)');
+const phone = matchMedia('(max-width: 1020px)');
 let ticking = false;
 function onScroll() {
   const y = page.y = scrollY;
-  top.classList.toggle('is-stuck', y > 40 || (pane?.scrollTop ?? 0) > 40);
+  const past = clearOver && phone.matches ? clearOver.offsetTop + clearOver.offsetHeight - top.offsetHeight : 40;
+  top.classList.toggle('is-stuck', y > past || (pane?.scrollTop ?? 0) > 40);
+  top.classList.toggle('is-clear', !!clearOver && phone.matches && y <= past);
   // the header stays: fixed at the top of every page, whichever way the page is moving
   ticking = false;
 }

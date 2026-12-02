@@ -12,10 +12,14 @@ if (tag) tag.content = 'noindex';
 }
 const top = $('[data-top]');
 const pane = $('.com__main');
+const clearOver = $('main > :is(.pl, .book)');
+const phone = matchMedia('(max-width: 1020px)');
 let ticking = false;
 function onScroll() {
 const y = page.y = scrollY;
-top.classList.toggle('is-stuck', y > 40 || (pane?.scrollTop ?? 0) > 40);
+const past = clearOver && phone.matches ? clearOver.offsetTop + clearOver.offsetHeight - top.offsetHeight : 40;
+top.classList.toggle('is-stuck', y > past || (pane?.scrollTop ?? 0) > 40);
+top.classList.toggle('is-clear', !!clearOver && phone.matches && y <= past);
 ticking = false;
 }
 addEventListener('scroll', () => {
