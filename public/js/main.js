@@ -175,7 +175,9 @@ $$('[data-mark]').forEach((m) => new IntersectionObserver(([e]) => {
 m.classList.toggle('in', e.isIntersecting);
 m.classList.toggle('lg-go', e.isIntersecting && !reduced);
 }, { threshold: 0.35 }).observe(m));
+if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
 import('./pointer.js?v=1bb8fb63').then((m) => m.initPointer());
+}
 const mat = $('[data-mat]');
 if (mat) {
 let begun = false;

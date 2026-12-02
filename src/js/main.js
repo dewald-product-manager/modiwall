@@ -208,7 +208,9 @@ $$('[data-mark]').forEach((m) => new IntersectionObserver(([e]) => {
 }, { threshold: 0.35 }).observe(m));
 
 /* ---- the pointer ---- */
-import('./pointer.js').then((m) => m.initPointer());
+if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  import('./pointer.js').then((m) => m.initPointer());
+}
 
 /* ---- stone, timber, light ---- */
 const mat = $('[data-mat]');
