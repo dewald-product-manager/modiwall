@@ -581,7 +581,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#222f1d"
+  "avg": "#222e1c"
  },
  "piece-grid": {
   "alt": "The Modiwall grid that holds the vessels",
@@ -595,7 +595,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#263521"
+  "avg": "#283621"
  },
  "piece-vessel": {
   "alt": "Three Modiwall vessels, one turned to show its two hooks",
@@ -609,7 +609,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#23321f"
+  "avg": "#25321e"
  },
  "press-pinehaven": {
   "alt": "African Design Magazine article on the green wall at Netcare Pinehaven",
