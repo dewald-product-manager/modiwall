@@ -14,15 +14,6 @@ if (location.hostname.endsWith('.github.io')) {
   if (tag) tag.content = 'noindex';
 }
 
-/* ---- buttons lean, a little, toward the pointer ---- */
-if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) $$('.btn').forEach((b) => {
-  b.addEventListener('pointermove', (e) => {
-    const r = b.getBoundingClientRect();
-    b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.05).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.12).toFixed(1)}px`;
-  }, { passive: true });
-  b.addEventListener('pointerleave', () => { b.style.translate = ''; });
-});
-
 /* ---- header: always there, settling into its compact bar once the page moves ---- */
 const top = $('[data-top]');
 // the commission scrolls inside its own column, so moving that column settles the header as well

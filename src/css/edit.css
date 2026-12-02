@@ -979,7 +979,7 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
    than being carried off the screen ---- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .page__next:not(:is(.book, .hall, .mat) *) { animation: next-out linear both; animation-timeline: view(); animation-range: cover 12% cover 38%; }
+    .page__next:not(:is(.book, .hall, .mat, .visit, .rooms2, .names, .cut, .years, .sys) *) { animation: next-out linear both; animation-timeline: view(); animation-range: cover 12% cover 38%; }
   }
 }
 @keyframes next-out { 60% { opacity: .2; } to { opacity: 0; transform: translate3d(0, -.9rem, 0); visibility: hidden; } }
@@ -1057,3 +1057,59 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
 .jy__now-t { display: grid; gap: 1.1rem; max-width: 34em; }
 .jy__now-t p { margin: 0; font-size: 1.04rem; line-height: 1.75; color: #dfe6e1; }
 @media (max-width: 900px) { .jy__now { grid-template-columns: 1fr; align-items: start; } }
+
+/* ---- where a potted plant's section runs on into a page of the same cream, its stone does not stop on a line: the foot
+   of the section fades it into the ground ---- */
+@media (min-width: 1100px) {
+  section.sec.band.potted--sche::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(8rem, 16vw, 13rem); z-index: -1; pointer-events: none; background: linear-gradient(rgba(245, 240, 231, 0), rgba(245, 240, 231, .82) 70%, rgb(245, 240, 231)); -webkit-mask: none; mask: none; animation: none; }
+}
+
+/* ---- the footer's socials, set as a line of their own: a fine drawn mark in a hairline ring, the network, and its name
+   in the serif. On hover the ring fills with cream from its foot, the mark turns deep green, and the name gives way to
+   what is to be found there, with a fine arrow out ---- */
+.foot__soc { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); align-items: center; gap: 1.6rem 3rem; margin-top: clamp(3rem, 6vw, 5rem); padding-top: clamp(1.8rem, 3vw, 2.4rem); border-top: 1px solid rgba(243, 238, 228, .12); }
+.foot__soc-h { margin: 0; font: 500 .7rem/1.6 var(--font); letter-spacing: .26em; text-transform: uppercase; color: rgba(243, 238, 228, .58); }
+.foot__soc ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem 2rem; margin: 0; padding: 0; list-style: none; }
+.foot__soc a { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); align-items: center; gap: 1rem; color: #f3eee4; text-decoration: none; }
+.foot__soc .fs-ic { position: relative; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(243, 238, 228, .32); transition: box-shadow .6s ease; }
+.foot__soc .fs-ic::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #f3eee4; transform: translateY(101%); transition: transform .75s cubic-bezier(.22, 1, .36, 1); }
+.foot__soc svg { position: relative; width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; transition: color .5s ease .1s, transform .75s cubic-bezier(.22, 1, .36, 1); }
+.foot__soc svg .dot { fill: currentColor; stroke: none; }
+.foot__soc .fs-t { display: grid; gap: .3rem; min-width: 0; }
+.foot__soc b { display: inline-flex; align-items: center; gap: .55rem; font: 500 .7rem/1.3 var(--font); letter-spacing: .2em; text-transform: uppercase; color: rgba(243, 238, 228, .7); transition: color .5s ease; }
+.foot__soc b::after { content: ''; width: .5rem; height: .5rem; border-top: 1px solid currentColor; border-right: 1px solid currentColor; background: linear-gradient(to top right, transparent calc(50% - .5px), currentColor calc(50% - .5px), currentColor calc(50% + .5px), transparent calc(50% + .5px)); opacity: 0; transform: translate(-.3rem, .3rem); transition: opacity .5s ease, transform .6s cubic-bezier(.22, 1, .36, 1); }
+.foot__soc .fs-sw { display: grid; overflow: hidden; }
+.foot__soc .fs-sw > * { grid-area: 1 / 1; font-family: var(--serif); font-size: 1.08rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform .7s cubic-bezier(.22, 1, .36, 1), opacity .5s ease; }
+.foot__soc .fs-sw i { font-style: italic; color: #f3eee4; }
+.foot__soc .fs-sw em { font-style: italic; color: var(--lime); transform: translateY(105%); opacity: 0; }
+@media (hover: hover) {
+  .foot__soc a:hover .fs-ic::before, .foot__soc a:focus-visible .fs-ic::before { transform: none; }
+  .foot__soc a:hover .fs-ic, .foot__soc a:focus-visible .fs-ic { box-shadow: inset 0 0 0 1px #f3eee4; }
+  .foot__soc a:hover svg, .foot__soc a:focus-visible svg { color: #0b2a20; transform: scale(1.06); }
+  .foot__soc a:hover b, .foot__soc a:focus-visible b { color: #f3eee4; }
+  .foot__soc a:hover b::after, .foot__soc a:focus-visible b::after { opacity: .8; transform: none; }
+  .foot__soc a:hover .fs-sw i, .foot__soc a:focus-visible .fs-sw i { transform: translateY(-105%); opacity: 0; }
+  .foot__soc a:hover .fs-sw em, .foot__soc a:focus-visible .fs-sw em { transform: none; opacity: 1; }
+}
+.foot__soc a:focus-visible { outline: 1px solid rgba(243, 238, 228, .5); outline-offset: 6px; }
+@media (max-width: 1100px) { .foot__soc { grid-template-columns: 1fr; } .foot__soc ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .foot__soc ul { grid-template-columns: 1fr; gap: 1.1rem; } }
+@media (prefers-reduced-motion: reduce) { .foot__soc * { transition: none !important; } }
+
+/* ---- the way out of the walk: a quiet label on the plaster beside the door, a hairline of bronze, no pill of light ---- */
+.hall__out { min-height: 2.2rem; padding: 0 .9rem; gap: .5rem; background: rgba(12, 9, 6, .38); box-shadow: inset 0 0 0 1px rgba(196, 160, 112, .55); color: #efe4d2; font: 500 .62rem/1 var(--font); letter-spacing: .32em; backdrop-filter: blur(4px); }
+.hall__out svg { width: .8rem; height: .8rem; stroke-width: 1.2; }
+.hall__out:is(:hover, :focus-visible) { background: #efe4d2; color: #1a120b; box-shadow: inset 0 0 0 1px #efe4d2; }
+
+
+/* ---- the commission on a phone: the step it is on stands on its own line over a fine rule, then Back and the button
+   below it, so nothing is hidden behind the button ---- */
+@media (max-width: 620px) {
+  .com__nav { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "count count" "back next" "msg msg"; align-items: center; gap: .75rem 1.1rem; padding: 1.1rem 0 calc(1rem + env(safe-area-inset-bottom)); background: var(--paper); }
+  .com__nav .com__count { grid-area: count; position: static; display: flex; align-items: center; gap: .9rem; height: auto; margin: 0; background: none; font: italic 400 1rem/1.2 var(--serif); color: color-mix(in srgb, var(--ink) 72%, transparent); }
+  .com__nav .com__count::before { content: none; }
+  .com__nav .com__count::after { content: ''; position: static; flex: 1; height: 1px; background: color-mix(in srgb, var(--ink) 18%, transparent); transform: none; }
+  .com__nav [data-back] { grid-area: back; min-height: 3.4rem; padding: 0 .2rem; }
+  .com__nav .btn { grid-area: next; width: 100%; }
+  .com__nav .form__msg { grid-area: msg; margin: 0; }
+}

@@ -10,13 +10,6 @@ if (location.hostname.endsWith('.github.io')) {
 const tag = document.querySelector('meta[name=robots]');
 if (tag) tag.content = 'noindex';
 }
-if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) $$('.btn').forEach((b) => {
-b.addEventListener('pointermove', (e) => {
-const r = b.getBoundingClientRect();
-b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.05).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.12).toFixed(1)}px`;
-}, { passive: true });
-b.addEventListener('pointerleave', () => { b.style.translate = ''; });
-});
 const top = $('[data-top]');
 const pane = $('.com__main');
 let ticking = false;
