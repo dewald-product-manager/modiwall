@@ -37,7 +37,7 @@ vec3 lin(vec3 c, float s){ return pow(c, vec3(2.4)) * s; }
 const WALL_FS = `#version 300 es
 ${COMMON}
 in vec3 vP; in vec2 vUv;
-uniform int uKind; uniform float uStops, uSide; uniform vec4 uPic[64], uHero;
+uniform int uKind; uniform float uStops, uSide; uniform vec4 uPic[64], uHero; uniform float uDoorH;
 out vec4 o;
 float sbox(vec2 p, vec2 a, vec2 b){ vec2 d = abs(p - (a + b) * .5) - (b - a) * .5; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
 float sseg(vec2 p, vec2 a, vec2 b, float r){ vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
@@ -103,9 +103,11 @@ float L = wash(vP.y) * .9 + projector(vP.xy - uHero.xy, uHero.zw * .5, shade);
 vec2 dp = vP.xy - vec2(${n2(SX)}, ${n2(DTOP)});
 float scal = exp(-pow(dp.x / (.32 + max(dp.y, 0.) * .5), 2.) * 1.6) * smoothstep(1.2, -.05, dp.y) * smoothstep(-.3, .08, dp.y);
 float dd = sbox(vP.xy, vec2(${n2(DX0)}, ${n2(FLOOR)}), vec2(${n2(DX1)}, ${n2(DTOP)}));
-float halo = exp(-max(dd, 0.) * 7.) * .55 * smoothstep(${n2(FLOOR)}, ${n2(FLOOR + 0.4)}, vP.y);
+float halo = exp(-max(dd, 0.) * 7.) * (.55 + .35 * uDoorH) * smoothstep(${n2(FLOOR)}, ${n2(FLOOR + 0.4)}, vP.y);
 col = alb * (L + scal * .9 + halo) * (1. - shade) + vec3(.10, .09, .075) * sheen(vec3(0., 0., 1.), m) * wash(vP.y);
 col = mix(col, vec3(.0025, .0022, .002), smoothstep(.0008, -.0008, dd - .006));                  // the shadow gap
+float ajar = uDoorH * smoothstep(.0008, -.0008, dd - .006) * step(0., dd + .0001);
+col += vec3(1., .84, .58) * 1.3 * ajar * (step(${n2(DX1)}, vP.x) * smoothstep(${n2(FLOOR)}, ${n2(FLOOR + 0.5)}, vP.y) + step(${n2(DTOP)}, vP.y) * smoothstep(${n2(DX0 + 0.3)}, ${n2(DX1)}, vP.x) * .55);
 col = mix(col, vec3(.11, .08, .05) * (.7 + .6 * halo), aline(abs(dd - .0085), .0022));           // its bronze thread
 vec2 sg = (vP.xy - vec2(${n2(SX)}, ${n2(SY)})) / vec2(.28, .12); col += vec3(1., .9, .72) * .025 * exp(-dot(sg, sg));
 float sk = vP.y - ${n2(FLOOR)};
@@ -127,7 +129,8 @@ col = mix(col, bz, aline(abs(ed - .085), .0012) * .9);           // the inlay
 col = mix(col, bz * .8, aline(ed, .0035));                       // the bronze edge
 col += vec3(.04, .03, .02) * aline(abs(bx), .0006) * .5;          // the book-match seam, barely
 col *= 1. - .38 * exp(-pow((vP.x - ${n2(DX1 - 0.17 - 0.035)}) * 32., 2.)) * smoothstep(${n2(FLOOR + 0.68)}, ${n2(FLOOR + 0.78)}, vP.y) * smoothstep(${n2(FLOOR + 2.02)}, ${n2(FLOOR + 1.92)}, vP.y);   // the pull's soft shadow
-col += vec3(1., .86, .62) * .9 * smoothstep(.993, 1., q.y);
+col += vec3(1., .86, .62) * (.9 + 1.1 * uDoorH) * smoothstep(.993 - .004 * uDoorH, 1., q.y);
+col += vec3(.10, .07, .04) * uDoorH * smoothstep(.75, 1., q.x) * (1. - q.y * .4);   // and the light behind it reaches the leaf's edge
 } else if (uKind == 9) {
 vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
 vec3 v = normalize(vP - uCam);
@@ -137,6 +140,7 @@ float face = abs(n.z);
 col = vec3(.090, .064, .040) * brush * (.55 + .65 * face) * (.7 + .5 * smoothstep(${n2(FLOOR)}, ${n2(DTOP)}, vP.y));
 col += vec3(.34, .26, .17) * pow(max(dot(reflect(v, n), normalize(vec3(0., 1., .5))), 0.), 14.) * .55 * brush;
 col += vec3(.20, .15, .10) * (1. - face) * .35;
+col *= 1. + .55 * uDoorH;                                        // warm in the hand
 } else if (uKind == 10) {
 vec2 c = vUv * vec2(24., 6.);
 float d = sbox(c, vec2(6.35, 1.7), vec2(6.55, 4.3));
@@ -480,6 +484,12 @@ let vp;
 const cam = { x: 0, y: 0, z: 2, yaw: 0, pitch: 0 };
 const mouse = { x: 0, y: 0, tx: 0, ty: 0, sx: { x: 0, v: 0 }, sy: { x: 0, v: 0 } };
 let hover = -1;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const tip = { x: 0, y: 0 };
+const doorH = { x: 0, v: 0 };
+let atDoor = false;
+let doorHK = 0;
+let endNow = 0;
 let doorK = 0; // how far through the doorway: until it is crossed, the photos beyond cannot be reached
 const size = sized(stage, 2);
 const set = {}; // what the page has been told, so it is only told of changes
@@ -510,6 +520,9 @@ const side = k % 2 ? 1 : -1;
 yaw += side * Math.exp(-((s - k - 0.06) ** 2) * 5.2) * (tall ? 0.72 : 0.36);
 }
 const endK = Math.min(1, Math.max(0, walk - (list.length - 1.05)));
+endNow = endK;
+if (endK < 0.2) atDoor = false;
+doorHK = follow(doorH, atDoor ? 1 : 0, dt, 260);
 const inK = smooth(clamp((doorK - 0.3) / 0.7));
 yaw *= (1 - endK) * inK;
 cam.x = (Math.sin(s * 1.3) * 0.05) * inK - yaw * (tall ? 1.15 : 0.5);
@@ -543,6 +556,7 @@ for (const [n, i] of [['uTex', 0], ['uMirror', 5]]) if (P.u[n]) gl.uniform1i(P.u
 if (P.u.uStops) gl.uniform1f(P.u.uStops, list.length);
 if (P.u.uPic) gl.uniform4fv(P.u.uPic, picData);
 if (P.u.uHero) gl.uniform4f(P.u.uHero, ...HERO);
+if (P.u.uDoorH) gl.uniform1f(P.u.uDoorH, doorHK);
 if (P.u.uEnd) gl.uniform1f(P.u.uEnd, quads.endZ ?? -999);
 };
 const seen = list.map((p, n) => ({ p, n })).filter(({ n }) => Math.abs(n - s) < 8.5);
@@ -659,7 +673,11 @@ const on = !!q && Math.abs(q[0]) < 0.8 && Math.abs(q[1]) < 0.9;
 if (on) soon.style.transform = `translate3d(${((q[0] * 0.5 + 0.5) * w).toFixed(1)}px,${((0.5 - q[1] * 0.5) * h).toFixed(1)}px,0) translate(-50%,-100%)`;
 if (set.soon !== on) soon.classList.toggle('on', (set.soon = on));
 }
-if (out && quads.doorAt) {
+if (out && fine) {
+const on = atDoor;
+if (on) out.style.transform = `translate3d(${(tip.x + 20).toFixed(1)}px,${(tip.y + 22).toFixed(1)}px,0)`;
+if (set.out !== on) out.classList.toggle('on', (set.out = on));
+} else if (out && quads.doorAt) {
 const q = endK > 0.2 ? project(quads.doorAt) : null;
 const on = !!q && Math.abs(q[0]) < 1.1 && Math.abs(q[1]) < 1.1;
 if (on) out.style.transform = `translate3d(${((q[0] * 0.5 + 0.5) * w).toFixed(1)}px,${((0.5 - q[1] * 0.5) * h).toFixed(1)}px,0) translate(-50%,-50%)`;
@@ -672,6 +690,16 @@ const project = ([x, y, z]) => {
 const o = [0, 1, 3].map((r) => vp[r] * x + vp[4 + r] * y + vp[8 + r] * z + vp[12 + r]);
 return o[2] > 0.05 ? [o[0] / o[2], o[1] / o[2]] : null;
 };
+function onDoor(e) {
+if (!vp || doorK < 0.9 || endNow < 0.2 || quads.endZ === undefined) return false;
+const r = stage.getBoundingClientRect();
+const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+const y = 1 - ((e.clientY - r.top) / r.height) * 2;
+const z = quads.endZ + 0.002;
+const a = project([DX0, DTOP, z]);
+const b = project([DX1, FLOOR, z]);
+return !!a && !!b && x > a[0] && x < b[0] && y < a[1] && y > b[1];
+}
 function hit(e) {
 const r = stage.getBoundingClientRect();
 const x = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -697,11 +725,25 @@ if (e.pointerType !== 'mouse') return;
 mouse.tx = e.clientX / page.w - 0.5;
 mouse.ty = e.clientY / page.h - 0.5;
 hover = e.target.closest('button, a') || !vp || doorK < 0.9 ? -1 : hit(e);
+if (fine) {
+atDoor = !e.target.closest('button, a') && onDoor(e);
+if (atDoor) {
+const r = stage.getBoundingClientRect();
+tip.x = e.clientX - r.left;
+tip.y = e.clientY - r.top;
+}
+stage.classList.toggle('at-door', atDoor);
+}
 if (hover >= 0) stage.dataset.cursor = 'View';
 else delete stage.dataset.cursor;
 }, { passive: true });
+stage.addEventListener('pointerleave', () => {
+atDoor = false;
+stage.classList.remove('at-door');
+});
 stage.addEventListener('click', (e) => {
 if (e.target.closest('button, a') || !vp || doorK < 0.9) return;
+if (fine ? atDoor : onDoor(e)) return out?.click();
 const n = hit(e);
 if (n >= 0) open(list[n].a);
 });
@@ -805,10 +847,13 @@ setTimeout(drop, 1600 + Math.random() * 4200);
 };
 drop();
 };
+let rest;
 return (on) => {
 if (!ctx) build();
-ctx.resume();
+clearTimeout(rest);
+if (on) ctx.resume();
 out.gain.cancelScheduledValues(ctx.currentTime);
-out.gain.setTargetAtTime(on ? 0.5 : 0, ctx.currentTime, 0.7);
+out.gain.setTargetAtTime(on ? 0.5 : 0, ctx.currentTime, on ? 0.7 : 0.35);
+if (!on) rest = setTimeout(() => ctx.suspend(), 2200); // faded out, then truly silent
 };
 }

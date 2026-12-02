@@ -406,7 +406,7 @@ body.animate({ height: ['0px', `${body.offsetHeight}px`] }, ease);
 });
 const filters = $('[data-filters]');
 const hall = $('[data-hall-page]');
-if (hall) import('./corridor.js?v=dccd937b').then(async (m) => {
+if (hall) import('./corridor.js?v=61774e94').then(async (m) => {
 const frames = $$('[data-frame]');
 const rows = $$('.cards li');
 const status = $('[data-filter-status]');
@@ -427,12 +427,17 @@ const on = sound.getAttribute('aria-pressed') !== 'true';
 sound.setAttribute('aria-pressed', on);
 play(on);
 });
-new IntersectionObserver(([e]) => {
-if (!e.isIntersecting && sound.getAttribute('aria-pressed') === 'true') {
+const mute = () => {
+if (sound.getAttribute('aria-pressed') !== 'true') return;
 sound.setAttribute('aria-pressed', 'false');
 play?.(false);
-}
-}).observe(hall);
+};
+$$('.hall__exit, .hall__out', hall).forEach((a) => a.addEventListener('click', mute));
+addEventListener('scroll', () => {
+const r = hall.getBoundingClientRect();
+if (r.bottom < innerHeight * 0.6 || r.top > innerHeight * 0.4) mute();
+}, { passive: true });
+document.addEventListener('visibilitychange', () => document.hidden && mute());
 });
 const shots = $$('a[data-lightbox]');
 if (shots.length) {

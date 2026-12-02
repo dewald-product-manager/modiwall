@@ -485,12 +485,18 @@ if (hall) import('./corridor.js').then(async (m) => {
     sound.setAttribute('aria-pressed', on);
     play(on);
   });
-  new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting && sound.getAttribute('aria-pressed') === 'true') {
-      sound.setAttribute('aria-pressed', 'false');
-      play?.(false);
-    }
-  }).observe(hall);
+  // the garden falls quiet as soon as you leave it: by the way out, past the end of the walk, or to another tab
+  const mute = () => {
+    if (sound.getAttribute('aria-pressed') !== 'true') return;
+    sound.setAttribute('aria-pressed', 'false');
+    play?.(false);
+  };
+  $$('.hall__exit, .hall__out', hall).forEach((a) => a.addEventListener('click', mute));
+  addEventListener('scroll', () => {
+    const r = hall.getBoundingClientRect();
+    if (r.bottom < innerHeight * 0.6 || r.top > innerHeight * 0.4) mute();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => document.hidden && mute());
 });
 
 /* ---- lightbox ---- */

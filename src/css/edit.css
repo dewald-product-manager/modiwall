@@ -1120,3 +1120,8 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
 .sect__bed .sect__peb { stroke: #030906; stroke-width: .6px; vector-effect: non-scaling-stroke; }
 .sect__glint { fill: none; stroke: #fffdf8; stroke-width: .7px; stroke-linecap: round; opacity: .75; vector-effect: non-scaling-stroke; }
 .sect__bed .sect__peb--1 { fill: url(#sect-pg); } .sect__bed .sect__peb--2 { fill: url(#sect-pg2); } .sect__bed .sect__peb--3 { fill: url(#sect-pg3); }
+/* ---- the way out, with a mouse: the label comes to the hand over the door, quickly, and never stands in its way ---- */
+@media (hover: hover) and (pointer: fine) {
+  .hall__out { pointer-events: none; transition: opacity .28s, visibility .28s; }
+  .hall__pin.at-door { cursor: pointer; }
+}
