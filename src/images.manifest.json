@@ -1225,7 +1225,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#979b90"
+  "avg": "#989b91"
  },
  "imagine-calm": {
   "alt": "Illustration: a pale bay-windowed bathroom with a Modiwall in the Gold leaf planting in the middle of the back wall, from the cornice down behind a freestanding bath, a woven pendant in front of it",
@@ -1242,7 +1242,7 @@
   "avg": "#b4b0a6"
  },
  "imagine-concrete": {
-  "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa",
+  "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa, on a tank in the floor's dark polished concrete",
   "w": 2880,
   "h": 1728,
   "widths": [
@@ -1253,6 +1253,6 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#727b75"
+  "avg": "#717e72"
  }
 }
