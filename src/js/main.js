@@ -521,12 +521,21 @@ if (shots.length) {
   const cap = $('.lightbox__cap', box);
   let list = shots;
   let at = 0;
+  // the caption is the picture's own short title where it has one (the name beside it on the page), otherwise its
+  // description cut to its first phrase; the full description stays on the image, for screen readers only
+  const title = (a) => {
+    const near = a.dataset.title ?? $('.tile__cap', a)?.textContent ?? a.closest('figure')?.querySelector('figcaption span')?.textContent
+      ?? a.closest('li')?.querySelector('.rm__cap b, figcaption b')?.textContent;
+    if (near?.trim()) return near.trim();
+    const t = ($('img', a)?.alt ?? '').replace(/^(illustration|photo(graph)?|render(ing)?)\s*:\s*/i, '').split(/,|;| with | where | beside | behind | under | below | beneath | above | around | at | in front of | in the | in a | in an | on the | of the /i)[0].trim();
+    return t ? t[0].toUpperCase() + t.slice(1) : '';
+  };
   const show = (i) => {
     at = (i + list.length) % list.length;
     const a = list[at];
     img.src = a.href;
     img.alt = $('img', a)?.alt ?? a.dataset.title ?? '';
-    cap.textContent = a.dataset.title ?? $('.tile__cap', a)?.textContent ?? img.alt;
+    cap.textContent = title(a);
     v.s = 1; v.x = 0; v.y = 0; img.style.transition = 'none'; img.style.transform = '';
     img.classList.remove('swap');
     void img.offsetWidth;

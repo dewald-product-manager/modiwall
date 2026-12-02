@@ -1399,3 +1399,30 @@ html { -webkit-tap-highlight-color: transparent; }
   .book__intro .lede { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .book .page__next { display: none; }
 }
+/* ---- the clients by lamplight: one even grid, every cell framed alike, its outer edge closed on all four sides ---- */
+.lit .logos { box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .07); }
+.lit .logos li, .lit .logos li:nth-child(4n), .lit .logos li:nth-last-child(-n+4), .lit .logos li:last-child { box-shadow: inset -1px -1px 0 rgba(255, 255, 255, .07); }
+.lit__spot .lit__on, .lit__spot .lit__on li { box-shadow: none; }
+/* ---- come home to it, on a phone: the switch at the top left, the room in the middle, the words and the four lights
+   gathered low beneath it, the lights two by two ---- */
+@media (max-width: 800px) {
+  .night--hold .night__t { position: static; padding-bottom: 5.6rem; gap: .7rem; }
+  .night--hold .night__t > * { position: relative; z-index: 4; }
+  .night--hold .night__t h2 { font-size: 2.6rem; max-width: none; }
+  .night--hold .night__t .lede { font-size: .98rem; }
+  .night--hold .dim { gap: 0; width: 100%; position: static; }
+  .night--hold .dim__set { position: relative; z-index: 4; }
+  .night--hold .dim .switch { position: absolute; z-index: 5; left: var(--gut); top: calc(var(--top) + 1rem); gap: .8rem; font-size: .9rem; }
+  .night--hold .dim__set { width: calc(100% - 4.4rem); grid-template-columns: 1fr 1fr; gap: .2rem 1.4rem; padding-top: .8rem; }
+  .night--hold .dim__set label { grid-template-columns: 1fr; gap: 0; min-height: 0; font-size: .82rem; }
+  .night--hold .dim__set input { height: 1.9rem; }
+}
+/* a picture's description is for screen readers: never drawn on the page while the picture is still on its way */
+img { color: transparent; font-size: 0; }
+.lightbox__cap { max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---- phones: words laid over a picture are kept to its name, so the picture stays the subject ---- */
+@media (max-width: 800px) {
+  .rm__cap span, .tile__cap2 span, .door__m p, .ch__t dl { display: none; }
+  .ch__l { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rm__cap, .tile__cap2 { padding-bottom: .9rem; }
+}

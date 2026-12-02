@@ -167,7 +167,7 @@ if (night) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(night, 1).then(() => import('./room.js?v=ba2ea21d')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
+quiet(night, 1).then(() => import('./room.js?v=d478cdc6')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
 }, { rootMargin: '220% 0px' });
 near.observe(night);
 }
@@ -182,7 +182,7 @@ let begun = false;
 const begin = () => {
 if (begun) return;
 begun = true;
-import('./materials.js?v=d73de749').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
+import('./materials.js?v=d905c9fb').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
 };
 if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
 const near = new IntersectionObserver(([e]) => {
@@ -411,7 +411,7 @@ body.animate({ height: ['0px', `${body.offsetHeight}px`] }, ease);
 });
 const filters = $('[data-filters]');
 const hall = $('[data-hall-page]');
-if (hall) import('./corridor.js?v=61774e94').then(async (m) => {
+if (hall) import('./corridor.js?v=1a5db643').then(async (m) => {
 const frames = $$('[data-frame]');
 const rows = $$('.cards li');
 const status = $('[data-filter-status]');
@@ -456,12 +456,19 @@ const img = $('img', box);
 const cap = $('.lightbox__cap', box);
 let list = shots;
 let at = 0;
+const title = (a) => {
+const near = a.dataset.title ?? $('.tile__cap', a)?.textContent ?? a.closest('figure')?.querySelector('figcaption span')?.textContent
+?? a.closest('li')?.querySelector('.rm__cap b, figcaption b')?.textContent;
+if (near?.trim()) return near.trim();
+const t = ($('img', a)?.alt ?? '').replace(/^(illustration|photo(graph)?|render(ing)?)\s*:\s*/i, '').split(/,|;| with | where | beside | behind | under | below | beneath | above | around | at | in front of | in the | in a | in an | on the | of the /i)[0].trim();
+return t ? t[0].toUpperCase() + t.slice(1) : '';
+};
 const show = (i) => {
 at = (i + list.length) % list.length;
 const a = list[at];
 img.src = a.href;
 img.alt = $('img', a)?.alt ?? a.dataset.title ?? '';
-cap.textContent = a.dataset.title ?? $('.tile__cap', a)?.textContent ?? img.alt;
+cap.textContent = title(a);
 v.s = 1; v.x = 0; v.y = 0; img.style.transition = 'none'; img.style.transform = '';
 img.classList.remove('swap');
 void img.offsetWidth;

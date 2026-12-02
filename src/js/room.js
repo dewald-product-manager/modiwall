@@ -144,9 +144,9 @@ export async function nightRoom(sec) {
   });
   const place = () => {
     const tall = R.size.w < R.size.h;
-    // on a tall screen the camera stands back to take in the whole room, set high, above the words and the switch
+    // on a tall screen the camera stands back to take in the whole room, set between the switch above and the words below
     R.view[0] = tall ? 0.56 : 0.5;
-    R.view[1] = tall ? 0.74 : 0.52;
+    R.view[1] = tall ? 0.68 : 0.52;
   };
   const set = (v) => {
     on = v;
@@ -162,7 +162,7 @@ export async function nightRoom(sec) {
   function still() {
     place();
     R.w = on ? [...mine] : [1.35, 0, 0, 0];
-    R.view[2] = R.size.w < R.size.h ? 0.6 : 1;
+    R.view[2] = R.size.w < R.size.h ? 0.46 : 1;
     R.draw(0);
   }
   sec.classList.add('wall-ready');
@@ -186,7 +186,7 @@ export async function nightRoom(sec) {
     to[2] = on && since > 1250 ? mine[2] : 0;
     for (let i = 0; i < 4; i++) R.w[i] = follow(lamp[i], to[i], dt, since > 4000 && on ? 160 : on ? warm[i] : warm[i] * 0.7);
     place();
-    R.view[2] = follow(zoom, (R.size.w < R.size.h ? 0.62 : 1.1) - Math.min(1, Math.max(0, 1 - top / page.h)) * 0.07, dt, 480);
+    R.view[2] = follow(zoom, (R.size.w < R.size.h ? 0.47 : 1.1) - Math.min(1, Math.max(0, 1 - top / page.h)) * (R.size.w < R.size.h ? 0.02 : 0.07), dt, 480);
     const k = R.w[2].toFixed(2);
     if (k !== lit) sec.style.setProperty('--lit', (lit = k));
   });

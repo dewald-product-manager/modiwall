@@ -517,7 +517,7 @@ cam.z = -s * GAP + back + Math.max(0, walk - (list.length - 1)) * 0.4;
 let yaw = 0;
 for (let k = Math.max(0, i - 1); k <= Math.min(list.length - 1, i + 2); k++) {
 const side = k % 2 ? 1 : -1;
-yaw += side * Math.exp(-((s - k - 0.06) ** 2) * 5.2) * (tall ? 0.72 : 0.36);
+yaw += side * Math.exp(-((s - k - 0.06) ** 2) * 5.2) * (tall ? 0.98 : 0.36); // a phone turns nearly square to the picture
 }
 const endK = Math.min(1, Math.max(0, walk - (list.length - 1.05)));
 endNow = endK;
@@ -525,7 +525,7 @@ if (endK < 0.2) atDoor = false;
 doorHK = follow(doorH, atDoor ? 1 : 0, dt, 260);
 const inK = smooth(clamp((doorK - 0.3) / 0.7));
 yaw *= (1 - endK) * inK;
-cam.x = (Math.sin(s * 1.3) * 0.05) * inK - yaw * (tall ? 1.15 : 0.5);
+cam.x = (Math.sin(s * 1.3) * 0.05) * inK - yaw * (tall ? 1.25 : 0.5);
 cam.y = 0.12 + Math.sin(s * Math.PI * 2) * 0.008 * inK;
 cam.yaw = yaw + mouse.x * 0.1 * inK;
 cam.pitch = mouse.y * 0.05 * inK;
