@@ -31,6 +31,9 @@ const COMMON = `
 precision highp float;
 const vec3 FOG = vec3(.020, .033, .027);
 uniform vec3 uCam; uniform float uT, uFlip;
+// a fine line drawn the width the screen can show: soft over one pixel, and fading rather than crawling once it is
+// thinner than a pixel (d: distance to the line, w: its half width, both in the same units)
+float aline(float d, float w){ float fw = max(fwidth(d), 1e-6); return smoothstep(w + fw, w - fw, d) * clamp(w * 2. / fw, 0., 1.); }
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
 // mist that lies along the floor and drifts
@@ -72,7 +75,7 @@ void main(){
     // and above each piece the small bronze-trimmed spot that lights it
     float x = vP.x;
     col = vec3(.011, .010, .009) * (.85 + .3 * soft(vP.xz * 1.3));
-    col += vec3(1.0, .90, .72) * 2.2 * smoothstep(.016, .010, abs(x));
+    col += vec3(1.0, .90, .72) * 2.2 * aline(abs(x), .013);
     col += vec3(1.0, .88, .68) * .05 * exp(-abs(x) * 9.);
     col *= 1. - .85 * smoothstep(${n2(HALF - 0.05)}, ${n2(HALF - 0.035)}, abs(x));
     float i = floor(-vP.z / ${n2(GAP)} + .5);
@@ -92,7 +95,7 @@ void main(){
     vec2 sd = (vP.xy - vec2(${n2(SX)}, ${n2(SY)})) / vec2(.6, .32); col += vec3(.30, .42, .28) * .04 * exp(-dot(sd, sd));
     col *= .45 + .4 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y);
     float sk = vP.y - ${n2(FLOOR)};
-    col = mix(col, vec3(.006, .006, .006), smoothstep(.086, .082, sk) * smoothstep(.068, .072, sk));
+    col = mix(col, vec3(.006, .006, .006), aline(abs(sk - .077), .007));
     col = mix(col, vec3(.020, .018, .016), step(sk, .07));
   } else if (uKind == 7) {
     // the way out: a leaf of dark bronze, set back in its frame and hung on the left, two hinges, a fine shadow gap all
@@ -149,11 +152,11 @@ void main(){
     }
     col = (col * (.30 + .28 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y)) + lit * 1.1) * (1. - shade);   // dim between the pieces
     float t = mod(-vP.z - ${n2(GAP / 2)}, ${n2(GAP)}), rv = min(t, ${n2(GAP)} - t);
-    col = mix(col, vec3(.004, .004, .004), smoothstep(.0055, .0035, rv));
-    col += vec3(.05, .037, .024) * smoothstep(.0035, .0, abs(rv - .0075)) * (.5 + .5 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y));
+    col = mix(col, vec3(.004, .004, .004), aline(rv, .0045));
+    col += vec3(.05, .037, .024) * aline(abs(rv - .0075), .0016) * (.5 + .5 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y));
     float sk = vP.y - ${n2(FLOOR)};
-    col = mix(col, vec3(.004, .004, .004), smoothstep(.086, .082, sk) * smoothstep(.068, .072, sk));
-    col = mix(col, vec3(.020, .018, .016) + vec3(.03, .022, .014) * smoothstep(.068, .062, sk) * smoothstep(.056, .062, sk), step(sk, .07));
+    col = mix(col, vec3(.004, .004, .004), aline(abs(sk - .077), .007));
+    col = mix(col, vec3(.020, .018, .016) + vec3(.03, .022, .014) * aline(abs(sk - .062), .003), step(sk, .07));
     col *= 1. + .25 * pow(1. - abs(normalize(vP - uCam).x), 3.);
   }
   vec3 c = mix(film(col), FOG, fog) + mist(vP);
@@ -194,7 +197,7 @@ void main(){
   // polished dark stone in large slabs, a faint warm vein, the joints hairline
   vec2 fp = vec2(vP.z, vP.x);
   vec2 tile = vec2(1.2, .72), ti = floor(fp / tile), tf = fract(fp / tile);
-  float seam = max(smoothstep(.0035, 0., min(tf.x, 1. - tf.x) * tile.x), smoothstep(.0035, 0., min(tf.y, 1. - tf.y) * tile.y));
+  float seam = max(aline(min(tf.x, 1. - tf.x) * tile.x, .0016), aline(min(tf.y, 1. - tf.y) * tile.y, .0016));
   float r = hash(ti);
   float vn = soft(fp * vec2(1.1, 2.3) + r * 40.) + .5 * soft(fp * vec2(3.7, 5.1) - r * 17.);
   float vein = smoothstep(.02, .0, abs(vn - .78)) * .6 + smoothstep(.008, .0, abs(vn - .66)) * .3;
