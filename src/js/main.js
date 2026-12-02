@@ -315,7 +315,9 @@ $$('[data-lit]').forEach((sec) => {
       to.focus({ preventScroll: true });
     };
     if (reduced) return arrive();
-    if (Math.abs(y - scrollY) < innerHeight * 1.6) {
+    // out of a pinned scene the glide would drag its stage loose on the way: there the page dissolves instead
+    const pinned = a.matches('.mat__next, .page__next') && a.closest('.cut, .sys, .mat, .visit, .book, .years, .rooms2, .names');
+    if (!pinned && Math.abs(y - scrollY) < innerHeight * 1.6) {
       // near: the page glides there on one long, even curve, slow to leave and slow to settle, and a hand on the wheel
       // or the screen takes it back at once
       const y0 = scrollY, d = y - y0, T = Math.min(1500, 700 + Math.abs(d) * .45), t0 = performance.now(), html = document.documentElement;

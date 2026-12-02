@@ -273,7 +273,8 @@ if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
 to.focus({ preventScroll: true });
 };
 if (reduced) return arrive();
-if (Math.abs(y - scrollY) < innerHeight * 1.6) {
+const pinned = a.matches('.mat__next, .page__next') && a.closest('.cut, .sys, .mat, .visit, .book, .years, .rooms2, .names');
+if (!pinned && Math.abs(y - scrollY) < innerHeight * 1.6) {
 const y0 = scrollY, d = y - y0, T = Math.min(1500, 700 + Math.abs(d) * .45), t0 = performance.now(), html = document.documentElement;
 let live = true;
 const stop = () => { live = false; html.style.scrollBehavior = ''; };
