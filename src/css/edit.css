@@ -1048,3 +1048,12 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
   /* a page is turned with a finger, so the scroll per turn is shorter, and the book is never a long way to pass */
   .book { height: calc(var(--turns) * 30vh + 100vh); }
 }
+
+/* ---- the journey's present: after the last season, one statement of where the house stands, over a fine rule ---- */
+.jy__now { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.6rem clamp(2.5rem, 6vw, 6rem); align-items: end; margin-top: clamp(4rem, 9vw, 7.5rem); }
+.jy__now .kick { grid-column: 1 / -1; margin: 0; }
+.jy__say { margin: 0; font-family: var(--disp); font-weight: 500; font-size: clamp(2.3rem, 4.2vw, 4.4rem); line-height: 1.02; letter-spacing: -.018em; color: #f3eee4; text-wrap: balance; }
+.jy__say em { font-style: italic; color: var(--lime); }
+.jy__now-t { display: grid; gap: 1.1rem; max-width: 34em; }
+.jy__now-t p { margin: 0; font-size: 1.04rem; line-height: 1.75; color: #dfe6e1; }
+@media (max-width: 900px) { .jy__now { grid-template-columns: 1fr; align-items: start; } }
