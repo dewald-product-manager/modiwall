@@ -1029,3 +1029,22 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
   .hall__end { place-content: start center; padding-top: 15vh; gap: 1.4rem; }
   .hall__end p { font-size: clamp(2.4rem, 11vw, 3.4rem); }
 }
+
+/* ---- the journal on a phone: one page at a time, the page filling the width and standing clear of its controls. At
+   the foot one row turns the pages (back, where you are, on); above it, Contents and the bookmark at the left and the
+   way into the story at the right. The arrow on past the book waits at the top right, out of the reader's way ---- */
+@media (max-width: 800px) {
+  .book .book__bar { left: var(--gut); right: var(--gut); bottom: calc(1rem + env(safe-area-inset-bottom)); justify-content: space-between; gap: .6rem; }
+  .book:not(.is-open) .book__bar { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  .book .book__bar p { flex: 1; min-width: 0; font-size: .92rem; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book .book__b { width: 2.9rem; height: 2.9rem; flex: none; }
+  .book .book__read { position: absolute; right: 0; bottom: calc(100% + .7rem); margin: 0; min-height: 2.75rem; padding: 0 1.25rem; font-size: .9rem; }
+  .book .book__tools { left: var(--gut); right: auto; bottom: calc(1rem + env(safe-area-inset-bottom) + 3.6rem); justify-content: flex-start; gap: .5rem; }
+  .book .book__t { min-height: 2.75rem; padding: 0 1rem 0 .85rem; gap: .55rem; font-size: .86rem; }
+  .book .book__keep { width: 2.75rem; padding: 0; justify-content: center; }
+  .book .book__keep span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .book .page__next { top: calc(var(--top) + .4rem); bottom: auto; right: var(--gut); transition: opacity .6s, visibility 0s; }
+  .book.is-open .page__next { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+  /* a page is turned with a finger, so the scroll per turn is shorter, and the book is never a long way to pass */
+  .book { height: calc(var(--turns) * 30vh + 100vh); }
+}

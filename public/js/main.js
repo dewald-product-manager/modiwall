@@ -413,7 +413,7 @@ body.animate({ height: ['0px', `${body.offsetHeight}px`] }, ease);
 });
 const filters = $('[data-filters]');
 const hall = $('[data-hall-page]');
-if (hall) import('./corridor.js?v=811af220').then(async (m) => {
+if (hall) import('./corridor.js?v=a44d6eaf').then(async (m) => {
 const frames = $$('[data-frame]');
 const rows = $$('.cards li');
 const status = $('[data-filter-status]');
@@ -506,11 +506,11 @@ const d = e.changedTouches[0].clientX - sx;
 if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
 }, { passive: true });
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=a0a34e21', 'initBook'], ['[data-names]', './tale.js?v=adbd8a3a', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=bca8083f', 'initBook'], ['[data-names]', './tale.js?v=adbd8a3a', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=a0a34e21' ? import('./book.js?v=a0a34e21') : import('./tale.js?v=adbd8a3a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=bca8083f' ? import('./book.js?v=bca8083f') : import('./tale.js?v=adbd8a3a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));

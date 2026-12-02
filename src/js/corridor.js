@@ -1,6 +1,7 @@
-/* The walk: a dark hall, path traced one bay at a time, and walked through in real time. Photos hang on one side of
-   each bay under their own lights; the other side is planted, with true depth. The polished floor reflects all of it. Scroll walks you through; the camera slows and turns to each wall as you reach it. */
-import { ROOM } from './roomdata.js';
+/* The walk: a private gallery of our walls, in real time. A long dark hall of warm charcoal limewash, our photographs hung
+   on both sides in turn, each floated off the wall in a slim bronze frame under its own spot, drifting slowly inside it.
+   A polished stone floor reflects them. Scroll walks you through; the camera slows and turns to each piece as you
+   reach it, and at the end a last piece hangs beside the way out. */
 import { page, scene as onScreen, follow, clamp, smooth } from './frame.js';
 import { programs, picture, texture, sized } from './gl.js';
 
@@ -11,10 +12,8 @@ const FLOOR = -1.35;
 const ROOF = 1.75;
 const NEAR = 0.05;
 const FAR = 44;
-const JAMB = 0.1; // how far the stone portals stand out
-const LEAF = 0.27; // how far the planting stands out
-// the end of the hall: its last wall planted from the left to END_XP, then plaster, and in it the way out
-const END_XP = 0.12;
+// the end of the hall: a last, larger piece on the left, and on the right, in the plaster, the way out
+const HERO = [-1.02, 0.2, 1.8, 1.26]; // centre x, centre y, width, height
 const DX0 = 0.62; // the door leaf, a metre wide and 2.2 high, hung on its left
 const DX1 = 1.62;
 const DTOP = FLOOR + 2.2;
@@ -41,166 +40,84 @@ vec3 film(vec3 c){ c *= vec3(1.26, 1.24, 1.22); c = c * (c * 2.51 + .03) / (c * 
 vec3 lin(vec3 c, float s){ return pow(c, vec3(2.4)) * s; }
 `;
 
-/* kind 0 side wall, 1 ceiling, 2 end wall, 3 planted bay in relief, 4 stone portal, 5 the charcoal steel reservoir under a planted bay,
-   6 the dark head above it, 7 the door leaf, 9 its frame, pull and threshold, 10 the exit sign, 11 a reservoir's pebbled top, 12 the end wall's planting */
+/* kind 0 side wall, 1 ceiling, 2 end wall, 7 the door leaf, 9 its frame, pull and threshold, 10 the exit sign */
 const WALL_FS = `#version 300 es
 ${COMMON}
 in vec3 vP; in vec2 vUv;
-uniform sampler2D uElev, uDepth, uCeil; uniform int uKind; uniform float uStops, uSide, uQ, uEnd; uniform vec4 uS;
+uniform int uKind; uniform float uStops, uSide; uniform vec4 uPic[64], uHero;
 out vec4 o;
-float along(float z){ return (${n2(GAP / 2)} - z - (uSide > 0. ? ${n2(GAP)} : 0.)) / ${n2(GAP * 2)}; }
-float up(float y){ return (${n2(ROOF)} - y) / ${n2(ROOF - FLOOR)}; }
-vec3 elev(vec2 uv, float b){ return lin(texture(uElev, vec2(uv.x, clamp(uv.y, .002, .998)), b).rgb, uS.x); }
-// planting in relief, on a side bay or on the end wall: where its depth is read, and where the volume ends
-vec2 rmap(vec3 p, bool e){ return e ? vec2(.53 + (p.x + ${n2(HALF)}) / ${n2(GAP * 2)}, up(p.y)) : vec2(along(p.z), up(p.y)); }
-bool rout(vec3 p, bool e, float bay){ return (e ? (p.x < -${n2(HALF)} + .03 || p.x > ${n2(END_XP)}) : abs(p.z - bay) > 1.61) || p.y > ${n2(ROOF)} - .03; }
-float ign(vec2 c){ return fract(52.9829189 * fract(dot(c, vec2(.06711056, .00583715)))); }   // a fixed dither: the same every frame
-vec3 relief(bool e){
-  vec3 v = normalize(vP - uCam);
-  vec3 N0 = e ? vec3(0., 0., 1.) : vec3(-uSide, 0., 0.);
-  vec3 U = e ? vec3(1., 0., 0.) : vec3(0., 0., -1.);
-  float inX = max(-dot(v, N0), .035);
-  // seen very obliquely the relief is laid a little flatter, so no leaf is drawn out into a smear
-  float graze = smoothstep(.05, .34, inX);
-  vec3 st = v * (${n2(LEAF + 0.15)} / inX);
-  float K = (.36 / ${n2(LEAF + 0.15)}) * mix(.45, 1., graze);
-  float bay = floor(-vP.z / ${n2(GAP)} + .5) * -${n2(GAP)};
-  int N = int(mix(44., 128., smoothstep(.75, .08, inX)) * uQ);
-  float hit = -1., last = 0., jit = ign(gl_FragCoord.xy);
-  for (int i = 0; i < 128; i++) {
-    if (i > N) break;
-    float f = (float(i) + jit) / float(N); vec3 p = vP + st * f;
-    if (rout(p, e, bay)) break;
-    if (textureLod(uDepth, rmap(p, e), 1.1).r * K >= 1. - f) { hit = f; break; }
-    last = f;
-  }
-  if (hit < 0.) discard;                                               // through a gap, past the last leaf: the wall shows
-  float a = last, b = hit;
-  for (int i = 0; i < 10; i++) { float m = (a + b) * .5; if (textureLod(uDepth, rmap(vP + st * m, e), 1.).r * K >= 1. - m) b = m; else a = m; }
-  vec3 p = vP + st * b; vec2 uv = rmap(p, e);
-  float d0 = textureLod(uDepth, uv, .5).r;
-  // the level of detail from distance and angle alone, so it never jumps between neighbouring pixels or frames
-  float lodE = clamp(log2(distance(p, uCam) * .0011 / (.25 + .75 * inX) / .0024) - .2, 0., 6.);
-  vec3 c = lin(textureLod(uElev, vec2(uv.x, clamp(uv.y, .002, .998)), lodE).rgb, uS.x);
-  // each leaf's shape, from the depth, in metres: a soft normal, so leaves model without looking cut out
-  const float H = .36;
-  vec2 tx = vec2(2.4 / 2016., 2.4 / 868.);
-  float dl = textureLod(uDepth, uv - vec2(tx.x, 0.), 1.5).r, dr = textureLod(uDepth, uv + vec2(tx.x, 0.), 1.5).r;
-  float dd = textureLod(uDepth, uv - vec2(0., tx.y), 1.5).r, du = textureLod(uDepth, uv + vec2(0., tx.y), 1.5).r;
-  float su = clamp((dr - dl) * H / (2. * tx.x * ${n2(GAP * 2)}), -2., 2.);
-  float sv = clamp((du - dd) * H / (2. * tx.y * ${n2(ROOF - FLOOR)}), -2., 2.);
-  vec3 n = normalize(N0 - su * U + vec3(0., sv, 0.));
-  // the light of the planting: a slot in the head above the front of the leaves
-  vec3 Ls = e ? vec3(p.x, ${n2(ROOF)} - .08, uEnd + ${n2(LEAF)} - .06) : vec3(uSide * (${n2(HALF)} - ${n2(LEAF)} - .06), ${n2(ROOF)} - .08, p.z);
-  vec3 l = normalize(Ls - p);
-  // the shade one leaf throws on the next, found through the depth toward the light, with a soft edge
-  float vis = 1., t = .014, hp = d0 * H;
-  for (int k = 0; k < 9; k++) {
-    vec3 q = p + l * t;
-    float dq = textureLod(uDepth, rmap(q, e), 1.5).r * H;
-    vis = min(vis, clamp(8. * (hp + t * dot(l, N0) - dq) / t + .5, 0., 1.));
-    t *= 1.5; if (t > .34) break;
-  }
-  vis = mix(.5, 1., smoothstep(0., 1., vis));
-  // the hollows fall away into shade, and less light reaches the leaves deep in
-  float ao = clamp(1. - max(textureLod(uDepth, uv, 4.5).r - d0, 0.) * 2.2, .4, 1.);
-  float deep = mix(.45, 1.05, smoothstep(.0, .85, d0));
-  float wrap = clamp((dot(n, l) + .5) / 1.5, 0., 1.), wrap0 = clamp((dot(N0, l) + .5) / 1.5, .2, 1.);
-  c *= mix(1., wrap / wrap0, .45) * vis * ao * deep;
-  c *= 1. - smoothstep(1., 1.9, length(vec2(su, sv * .6))) * (.3 + .35 * (1. - graze));   // into the gap between two layers of leaves
-  // some leaves a little younger and warmer, some deeper
-  float cv = soft(uv * vec2(90., 39.)) - .5;
-  c *= vec3(1. + cv * .10, 1. + cv * .05, 1. - cv * .08);
-  // a soft rim where a leaf's edge turns from the eye and takes the light, and a quiet waxy sheen on the faces
-  float lf = smoothstep(.25, .75, d0) * vis;
-  c += c * vec3(.35, .45, .22) * pow(1. - clamp(dot(n, -v), 0., 1.), 3.) * lf * .55;
-  c += vec3(.75, .82, .68) * pow(max(dot(n, normalize(l - v)), 0.), 26.) * .045 * lf;
-  return c;
-}
 float sbox(vec2 p, vec2 a, vec2 b){ vec2 d = abs(p - (a + b) * .5) - (b - a) * .5; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
 float sseg(vec2 p, vec2 a, vec2 b, float r){ vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
+// deep warm charcoal limewash: soft clouds of the brush, a fine tooth, never flat
+vec3 plaster(vec2 p){
+  float n = soft(p * vec2(1.7, 2.3)) * .5 + soft(p * vec2(6.1, 7.3)) * .3 + soft(p * vec2(23., 29.)) * .2;
+  return vec3(.034, .029, .025) * (.80 + .34 * n);
+}
+// what a framing spot does to the wall round one piece: a soft pool the size of the frame, its scallop above, and the
+// deep, soft shadow the piece throws down onto the wall it floats off
+vec3 spot(vec2 q, vec2 hs, vec3 base, inout float shade){
+  float d = length(max(abs(q) - hs - vec2(.10, .12), 0.));
+  float pool = exp(-d * d * 30.) * (.85 + .15 * smoothstep(-hs.y, hs.y, q.y));
+  float up = q.y - hs.y;
+  float scal = exp(-pow(q.x / (hs.x * .55 + .12 + max(up, 0.) * .45), 2.) * 1.6) * smoothstep(1.4, .1, up) * smoothstep(-.05, .15, up);
+  vec2 sq = q - vec2(0., -.065);
+  float sd = length(max(abs(sq) - hs, 0.));
+  shade = max(shade, exp(-sd * 18.) * .72 * step(0., -q.y + hs.y + .02));
+  return base * vec3(1.32, 1.12, .86) * (pool * 2.2 + scal * .9);
+}
 void main(){
   vec3 col; float fog = fogOf(vP);
   if (uKind == 1) {
-    col = lin(texture(uCeil, vec2((${n2(GAP / 2)} - vP.z) / ${n2(GAP * 2)}, (${n2(HALF)} - clamp(vP.x, -1.64, 1.64)) / ${n2(HALF * 2)})).rgb, uS.y);
-    col *= 1. + 1.6 * smoothstep(.3, 1.2, col.g);                // the line of light itself
-  } else if (uKind == 2) {
-    // the end wall: charcoal plaster, the ceiling's line of light fading down it, and the soft light of the sign
-    float n = soft(vP.xy * vec2(9., 7.)) * .5 + soft(vP.xy * 31.) * .3 + hash(floor(vP.xy * 500.)) * .2;
-    float top = smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y);
-    col = vec3(.022, .024, .023) * (.85 + .3 * n) * (.55 + .8 * top * top);
-    vec2 sd = (vP.xy - vec2(${n2(SX)}, ${n2(SY)})) / vec2(.6, .32); col += vec3(.30, .42, .28) * .045 * exp(-dot(sd, sd));
-  } else if (uKind == 12) {
-    col = relief(true);
-  } else if (uKind == 3) {
-    col = relief(false);
-    vec3 v = normalize(vP - uCam);
-    col *= 1. + .30 * pow(1. - abs(v.x), 3.);
-  } else if (uKind == 11) {
-    // the reservoir's top: a folded steel lip at its front, and inside it white river pebbles laid on the grid over the
-    // water, rounded and of every size, in the light that falls past the leaves
-    float W = .45, acr = vUv.y * W;                                     // 0 at the wall, W at the front lip
-    vec2 w = vP.xz / .04;                                              // cells of the pebble bed, fixed in the world
-    vec2 ci = floor(w); float best = 9., bh = 0.; vec2 bl = vec2(0.);
-    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-      vec2 c = ci + vec2(i, j), r2 = vec2(hash(c), hash(c + 7.1));
-      vec2 o = c + .5 + (r2 - .5) * .55;
-      float rad = .52 + .16 * hash(c + 3.3), an = hash(c + 9.7) * 6.283;
-      vec2 q = w - o; q = mat2(cos(an), -sin(an), sin(an), cos(an)) * q; q /= vec2(rad, rad * (.68 + .25 * hash(c + 5.9)));
-      float d = length(q);
-      if (d < best) { best = d; bl = q; bh = hash(c + 1.3); }
+    // the ceiling: dark plaster, one fine line of light recessed down its middle, a shadow gap where it meets the walls,
+    // and above each piece the small bronze-trimmed spot that lights it
+    float x = vP.x;
+    col = vec3(.011, .010, .009) * (.85 + .3 * soft(vP.xz * 1.3));
+    col += vec3(1.0, .90, .72) * 2.2 * smoothstep(.016, .010, abs(x));
+    col += vec3(1.0, .88, .68) * .05 * exp(-abs(x) * 9.);
+    col *= 1. - .85 * smoothstep(${n2(HALF - 0.05)}, ${n2(HALF - 0.035)}, abs(x));
+    float i = floor(-vP.z / ${n2(GAP)} + .5);
+    for (int k = -1; k <= 1; k++) {
+      float n = i + float(k); if (n < 0. || n > uStops - .5) continue;
+      float sd = mod(n, 2.) > .5 ? 1. : -1.;
+      float r = length(vec2(x - sd * ${n2(HALF - 0.75)}, vP.z + n * ${n2(GAP)}));
+      col = mix(col, vec3(.06, .045, .03), smoothstep(.052, .048, r));
+      col = mix(col, vec3(1.1, .95, .74) * 1.4, smoothstep(.026, .022, r));
     }
-    float aa = max(fwidth(best), .02);
-    float peb = smoothstep(1., 1. - aa * 1.5, best);
-    float hz = sqrt(max(1. - best * best, 0.));
-    vec3 nn = normalize(vec3(bl.x * .9, hz + .25, bl.y * .9));
-    vec3 pc = vec3(.80, .78, .73) * (.80 + .28 * bh);                   // off-white, each its own
-    vec3 hv = normalize(vec3(0., 1., 0.) - normalize(vP - uCam));
-    float light = .40 + .55 * clamp(nn.y, 0., 1.) + .16 * pow(max(dot(nn, hv), 0.), 12.);
-    vec3 pebc = pc * light * (.55 + .45 * smoothstep(1., .55, best));  // rounder at the crown, shaded where it meets the next
-    col = mix(pc * .16, pebc, peb);                                       // between the stones, their own shade, never black
-    float dist = distance(vP, uCam);
-    col = mix(col, vec3(.80, .78, .73) * .62, smoothstep(5., 13., dist));   // far off, the bed reads as one tone
-    // under the leaves the bed is in their shade; at the lip, a fold of charcoal steel with a fine lit edge
-    col *= mix(.62, 1., smoothstep(.20, .31, acr));
-    float lip = smoothstep(W - .018, W - .016, acr);
-    col = mix(col * (1. - .5 * smoothstep(W - .04, W - .018, acr)), vec3(.030, .032, .036) + vec3(.05, .05, .045) * smoothstep(W - .004, W, acr), lip);
-  } else if (uKind == 5 || uKind == 6) {
-    // charcoal powder-coated steel, grey and never black: a soft sheen that takes a little of the leaves above it and of the light line
-    vec3 v = normalize(vP - uCam);
-    float br = hash(vec2(floor(vP.y * 1400.), 7.)) * .5 + soft(vec2(vP.z * 3., vP.y * 900.)) * .5;
-    vec3 near = elev(vec2(along(vP.z), .70 + .1 * vUv.y), 5.);
-    float rim = smoothstep(.10, .0, vUv.y) , foot = smoothstep(.55, 1., vUv.y);
-    float sheen = exp(-pow((vUv.y - .30) * 3.2, 2.)) * .6 + .25;
-    vec3 steel = vec3(.026, .028, .032) * (.95 + .1 * br);
-    col = uKind == 6 ? vec3(.012, .013, .012) + near * .10 : steel * .95 + (near * vec3(.9, .95, .9) + vec3(.012, .013, .014)) * (.08 + sheen * .22);
-    col += (vec3(.05, .048, .044) + near * .3) * rim * float(uKind == 5) * .7; col *= 1. - foot * .6;
-    col *= 1. + .5 * pow(1. - abs(v.x), 4.);
+  } else if (uKind == 2) {
+    // the end wall: the same plaster, the hero piece under its spot, and the soft light of the sign over the door
+    col = plaster(vP.xy);
+    float shade = 0.;
+    col += spot(vP.xy - uHero.xy, uHero.zw * .5, col, shade);
+    col *= 1. - shade;
+    vec2 sd = (vP.xy - vec2(${n2(SX)}, ${n2(SY)})) / vec2(.6, .32); col += vec3(.30, .42, .28) * .04 * exp(-dot(sd, sd));
+    col *= .45 + .4 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y);
+    float sk = vP.y - ${n2(FLOOR)};
+    col = mix(col, vec3(.006, .006, .006), smoothstep(.086, .082, sk) * smoothstep(.068, .072, sk));
+    col = mix(col, vec3(.020, .018, .016), step(sk, .07));
   } else if (uKind == 7) {
     // the way out: a leaf of dark bronze, set back in its frame and hung on the left, two hinges, a fine shadow gap all
     // round, and the light of the room beyond in the line beneath it
-    vec2 q = vUv;                                                       // x: hinge to latch, y: head to floor
+    vec2 q = vUv;
     float brush = hash(vec2(floor(vP.x * 1800.), 5.)) * .08 + soft(vec2(vP.x * 70., vP.y * 1.2)) * .10 + .88;
     float low = smoothstep(.55, 1., q.y);
-    float slide = exp(-pow(q.x - .5 - (uCam.x - vP.x) * .3, 2.) * 7.);  // the hall's light, sliding across the metal
+    float slide = exp(-pow(q.x - .5 - (uCam.x - vP.x) * .3, 2.) * 7.);
     vec3 bronze = vec3(.058, .043, .028) * brush * (.82 + .4 * low) * (.75 + .5 * slide);
     float gap = max(max(smoothstep(.012, .0, q.x), smoothstep(.988, 1., q.x)), smoothstep(.007, .0, q.y));
     col = bronze * (1. - gap * .85);
     float hk = smoothstep(.02, .008, q.x) * (step(abs(q.y - .11), .032) + step(abs(q.y - .84), .032));
     col = mix(col, vec3(.15, .115, .075), hk);
-    col *= 1. - .32 * smoothstep(.07, .0, abs(q.x - .87)) * smoothstep(.28, .34, q.y) * smoothstep(.72, .66, q.y);   // the pull's shade
+    col *= 1. - .32 * smoothstep(.07, .0, abs(q.x - .87)) * smoothstep(.28, .34, q.y) * smoothstep(.72, .66, q.y);
     col += vec3(.85, .80, .58) * .55 * smoothstep(.986, 1., q.y);
   } else if (uKind == 9) {
-    // the frame, the pull and the threshold: satin dark bronze, its edges catching the light
+    // the door's frame, its pull and threshold: satin dark bronze, the edges catching the light
     float brush = hash(vec2(floor((vP.x + vP.z) * 900.), floor(vP.y * 3.))) * .1 + .9;
-    float top = smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y);
-    col = vec3(.070, .052, .034) * brush * (.7 + .6 * top);
+    col = vec3(.070, .052, .034) * brush * (.7 + .6 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y));
     float edge = max(smoothstep(.09, 0., min(vUv.x, 1. - vUv.x)), smoothstep(.09, 0., min(vUv.y, 1. - vUv.y)));
     col += vec3(.09, .07, .045) * edge * .55;
     vec2 sd = (vP.xy - vec2(${n2(SX)}, ${n2(SY)})) / vec2(.5, .3); col += vec3(.25, .35, .22) * .07 * exp(-dot(sd, sd));
   } else if (uKind == 10) {
     // EXIT, in a slim lit sign: soft white-green letters on dark glass, quiet enough for a gallery
-    vec2 c = vUv * vec2(32., 11.);                                     // centimetres across the sign
+    vec2 c = vUv * vec2(32., 11.);
     float d = sbox(c, vec2(6.8, 3.), vec2(7.5, 8.));
     d = min(d, sbox(c, vec2(6.8, 3.), vec2(10.2, 3.7)));
     d = min(d, sbox(c, vec2(6.8, 5.15), vec2(9.6, 5.85)));
@@ -215,27 +132,29 @@ void main(){
     float frame = max(smoothstep(.6, .3, min(c.x, 32. - c.x)), smoothstep(.6, .3, min(c.y, 11. - c.y)));
     col = vec3(.006, .008, .007) + vec3(.62, .80, .58) * g + vec3(.10, .16, .10) * exp(-max(d, 0.) * .9) * .5;
     col = mix(col, vec3(.07, .055, .035), frame);
-  } else if (uKind == 4) {
-    // a slim bronze fin: dark metal that takes the light of whatever is beside it
-    vec3 v = normalize(vP - uCam);
-    float face = abs(vUv.x - .5);
-    vec3 near = elev(vec2(along(vP.z + (v.z < 0. ? -.34 : .34)), up(vP.y)), 4.5);
-    near = mix(vec3(dot(near, vec3(.3, .55, .15))), near, .2);
-    float brush = hash(vec2(floor(vP.y * 900.), 3.)) * .12 + .94;
-    col = (vec3(.030, .021, .013) + near * vec3(.62, .46, .31) * .9) * brush * mix(.75, 1.25, smoothstep(0., 1., up(vP.y)) * -.5 + 1.);
   } else {
-    vec2 uv = vec2(along(vP.z), up(vP.y));
-    col = elev(uv, 0.);
-    float z = -vP.z, i = floor(z / ${n2(GAP)} + .5), dz = z - i * ${n2(GAP)};
-    float mine = step(.5, 1. - abs(mod(i, 2.) - (uSide > 0. ? 1. : 0.))) * step(-.4, i) * step(i, uStops - .5);
-    float photo = step(.5, 1. - abs(mod(i, 2.) - (uSide > 0. ? 1. : 0.)));
-    col = mix(col, mix(vec3(dot(col, vec3(.3, .55, .15))) * vec3(1.03, 1., .95), col, .3), photo);   // charcoal, whatever the leaves throw on it
-    // three small lights in the ceiling wash each photo
-    float drop = ${n2(ROOF)} - vP.y, wide = .20 + drop * .30; float pool = 0.;
-    for (int k = -1; k < 2; k++) { float q = (dz - float(k) * .80) / wide; pool += exp(-q * q * 1.7) * smoothstep(.02, .34, drop) * exp(-drop * .66); }
-    col += col * vec3(1.3, 1.12, .84) * pool * mine * .9;
-    vec2 fr = abs(vec2(dz, vP.y - .14)) - vec2(1.06, .80);       // the frame's soft shadow, thrown down
-    col *= 1. - mine * .5 * exp(-length(max(fr, 0.)) * 6.);
+    // a side wall: plaster, each piece in its own pool of light, dim between; a fine bronze reveal halfway between stops,
+    // and a shadow-gap skirting
+    col = plaster(vec2(vP.z, vP.y));
+    float i = floor(-vP.z / ${n2(GAP)} + .5), shade = 0.;
+    vec3 lit = vec3(0.);
+    for (int k = -1; k <= 1; k++) {
+      float n = i + float(k);
+      if (n < 0. || n > uStops - .5) continue;
+      float sd = mod(n, 2.) > .5 ? 1. : -1.;
+      if (sd != uSide) continue;
+      vec4 P = uPic[int(min(n, 63.))];
+      vec2 q = vec2((-vP.z - n * ${n2(GAP)}) * -uSide, vP.y - P.z);
+      lit += spot(q, P.xy * .5, col, shade);
+    }
+    col = (col * (.30 + .28 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y)) + lit * 1.1) * (1. - shade);   // dim between the pieces
+    float t = mod(-vP.z - ${n2(GAP / 2)}, ${n2(GAP)}), rv = min(t, ${n2(GAP)} - t);
+    col = mix(col, vec3(.004, .004, .004), smoothstep(.0055, .0035, rv));
+    col += vec3(.05, .037, .024) * smoothstep(.0035, .0, abs(rv - .0075)) * (.5 + .5 * smoothstep(${n2(FLOOR)}, ${n2(ROOF)}, vP.y));
+    float sk = vP.y - ${n2(FLOOR)};
+    col = mix(col, vec3(.004, .004, .004), smoothstep(.086, .082, sk) * smoothstep(.068, .072, sk));
+    col = mix(col, vec3(.020, .018, .016) + vec3(.03, .022, .014) * smoothstep(.068, .062, sk) * smoothstep(.056, .062, sk), step(sk, .07));
+    col *= 1. + .25 * pow(1. - abs(normalize(vP - uCam).x), 3.);
   }
   vec3 c = mix(film(col), FOG, fog) + mist(vP);
   o = vec4(c + (hash(gl_FragCoord.xy) - .5) / 220., 1.);
@@ -244,59 +163,79 @@ void main(){
 const PIC_FS = `#version 300 es
 ${COMMON}
 in vec3 vP; in vec2 vUv;
-uniform sampler2D uTex; uniform float uOn, uHot;
+uniform sampler2D uTex; uniform float uOn, uHot, uK; uniform vec4 uCrop;
 out vec4 o;
 void main(){
-  if (uOn < -.5) {                                       // brass
-    float sh = .5 + .5 * sin(vP.z * 3.1 + vP.y * 2.3 + uCam.z * 1.4);
-    vec3 b = mix(vec3(.030, .024, .017), vec3(.30, .225, .14), sh * sh * .8) * (.8 + uHot * .9);
+  if (uOn < -.5) {                                       // the frame: slim satin dark bronze, its edge catching the spot
+    float sh = .5 + .5 * sin(vP.z * 3.1 + vP.y * 2.3 + uCam.z * 1.4 + vP.x * 2.);
+    vec3 b = mix(vec3(.040, .030, .020), vec3(.26, .19, .12), sh * sh * .55) * (.85 + uHot * .6);
     b = mix(b, FOG, fogOf(vP)); o = vec4(b, 1.); return;
   }
-  vec3 col = uOn > 0. ? texture(uTex, vUv, uFlip > .5 ? 1.5 : -.35).rgb : vec3(.030, .034, .030);
-  col = mix(vec3(.030, .034, .030), col, uOn);
-  float l = 1.06 - .26 * vUv.y;                        // lit from above
-  col *= vec3(1.02, .99, .95) * l * (.97 + uHot * .16);
-  float fog = fogOf(vP);
-  col = mix(col, FOG, fog * .9);
+  // a slow drift inside the frame, each piece on its own course: never still, never hurried
+  float s = 1.05 + .015 * sin(uT * .06 + uK * 1.7);
+  vec2 pan = vec2(sin(uT * .041 + uK * 2.3), cos(uT * .033 + uK * 1.1)) * (1. - 1. / s) * .44;
+  vec2 uv = uCrop.xy + uCrop.zw * .5 + (vUv - .5) * uCrop.zw / s + pan * uCrop.zw;
+  vec3 col = uOn > 0. ? texture(uTex, uv, uFlip > .5 ? 1.5 : -.35).rgb : vec3(.030, .030, .028);
+  col = mix(vec3(.030, .030, .028), col, uOn);
+  // lit by its own spot: warm, even, the faintest fall-off to the corners and a touch brighter at the top
+  vec2 c = vUv - .5;
+  float l = 1.04 - .22 * dot(c, c) + .06 * (.5 - vUv.y);
+  col *= vec3(1.03, 1.0, .95) * l * (.97 + uHot * .14);
+  col = mix(col, FOG, fogOf(vP) * .9);
   o = vec4(col, 1.);
 }`;
 
 const FLOOR_FS = `#version 300 es
 ${COMMON}
 in vec3 vP; in vec2 vUv;
-uniform sampler2D uFloor, uMirror; uniform vec2 uView; uniform vec4 uS;
+uniform sampler2D uMirror; uniform vec2 uView; uniform float uStops; uniform vec4 uPic[64];
 out vec4 o;
 void main(){
-  vec2 uv = vec2((vP.z + ${n2(GAP * 1.5)}) / ${n2(GAP * 2)}, (${n2(HALF)} - clamp(vP.x, -1.46, 1.46)) / ${n2(HALF * 2)});
-  vec3 t = texture(uFloor, uv, -.3).rgb;
-  vec3 base = lin(t, uS.z) * (1. - smoothstep(1.5, 2.1, abs(vP.x)) * .5);
+  // polished dark stone in large slabs, a faint warm vein, the joints hairline
+  vec2 fp = vec2(vP.z, vP.x);
+  vec2 tile = vec2(1.2, .72), ti = floor(fp / tile), tf = fract(fp / tile);
+  float seam = max(smoothstep(.0035, 0., min(tf.x, 1. - tf.x) * tile.x), smoothstep(.0035, 0., min(tf.y, 1. - tf.y) * tile.y));
+  float r = hash(ti);
+  float vn = soft(fp * vec2(1.1, 2.3) + r * 40.) + .5 * soft(fp * vec2(3.7, 5.1) - r * 17.);
+  float vein = smoothstep(.02, .0, abs(vn - .78)) * .6 + smoothstep(.008, .0, abs(vn - .66)) * .3;
+  vec3 base = vec3(.017, .016, .014) * (.9 + .2 * r) + vec3(.07, .058, .045) * vein * .07;
+  base *= 1. - seam * .55;
+  // the light of each piece's spot, spilling onto the floor at the foot of its wall
+  float i = floor(-vP.z / ${n2(GAP)} + .5); float pool = 0.;
+  for (int k = -1; k <= 1; k++) {
+    float n = i + float(k); if (n < 0. || n > uStops - .5) continue;
+    float sd = mod(n, 2.) > .5 ? 1. : -1.;
+    vec4 P = uPic[int(min(n, 63.))];
+    vec2 q = vec2(vP.x - sd * ${n2(HALF - 0.35)}, vP.z + n * ${n2(GAP)});
+    pool += exp(-q.x * q.x * 5. - q.y * q.y / (P.x * P.x * .35 + .1));
+  }
+  base += vec3(.16, .12, .08) * pool * .35;
   vec3 v = normalize(uCam - vP);
   float dist = distance(uCam, vP);
-  // polished stone: a clear reflection close to, softening as it runs away
-  float grain = textureLod(uFloor, uv * 5.3, 1.).r - textureLod(uFloor, uv * 5.3, 5.).r;
-  vec2 st = gl_FragCoord.xy / uView + vec2(grain * .010, grain * .022);
-  float lod = clamp(.5 + dist * .20, .5, 3.1);
-  vec3 m = textureLod(uMirror, st, lod).rgb * .58 + textureLod(uMirror, st + vec2(0., .010), lod + .9).rgb * .27 + textureLod(uMirror, st - vec2(0., .014), lod + 1.6).rgb * .15;
-  float f = .16 + .74 * pow(1. - max(v.y, 0.), 2.6);
-  vec3 c = film(base * .8) * (1. - f * .5) + m * f * (.82 + grain * 1.6);
-  c = mix(c, FOG, fogOf(vP)) + mist(vP) * 1.25;
+  float grain = soft(fp * 9.) - .5;
+  vec2 st = gl_FragCoord.xy / uView + vec2(grain * .006, grain * .012);
+  float lod = clamp(.4 + dist * .18, .4, 3.);
+  vec3 m = textureLod(uMirror, st, lod).rgb * .6 + textureLod(uMirror, st + vec2(0., .008), lod + .9).rgb * .26 + textureLod(uMirror, st - vec2(0., .012), lod + 1.6).rgb * .14;
+  float f = .14 + .70 * pow(1. - max(v.y, 0.), 2.6);
+  f *= 1. - seam * .4;
+  vec3 c = film(base) * (1. - f * .4) + m * f * .78;
+  c = mix(c, FOG, fogOf(vP)) + mist(vP) * .8;
   o = vec4(c + (hash(gl_FragCoord.xy) - .5) / 220., 1.);
 }`;
 
 const GLOW_VS = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aU; uniform mat4 uVP; out vec3 vP, vU;
 void main(){ vP = aP; vU = aU; gl_Position = uVP * vec4(aP, 1.); }`;
-/* light hanging in the air: 0 under a lamp, 1 over the planting, 2 about the line in the ceiling */
+/* light hanging in the air: 0 a spot's beam, 2 about the line in the ceiling, 3 the light under the way out */
 const GLOW_FS = `#version 300 es
 ${COMMON}
 in vec3 vP, vU; out vec4 o;
 void main(){
   float x = abs(vU.x * 2. - 1.), y = vU.y, a; vec3 c = vec3(1., .86, .64);
-  if (vU.z < .5) { a = pow(1. - x, 1.8) * smoothstep(.0, .42, y) * smoothstep(1., .35, y) * .085; }
-  else if (vU.z < 1.5) { a = smoothstep(1., .55, x) * pow(1. - y, 2.2) * .13; c = vec3(1., .93, .74); }
-  else if (vU.z < 2.5) { a = pow(1. - x, 2.6) * .10; c = vec3(1., .92, .78); }
-  else { a = smoothstep(1., .25, x) * pow(1. - y, 2.6) * .30; c = vec3(.78, .92, .62); }   // the light from under the way out, along the floor
-  float n = soft(vec2(vP.z * 1.3 + uT * .06, vP.y * 2. - uT * .16)) * .6 + soft(vec2(vP.z * 4. - uT * .1, vP.y * 5. + uT * .07)) * .4;
+  if (vU.z < .5) { a = pow(1. - x, 1.6) * smoothstep(.0, .3, y) * smoothstep(1., .5, y) * .05; }
+  else if (vU.z < 2.5) { a = pow(1. - x, 2.6) * .07; c = vec3(1., .92, .78); }
+  else { a = smoothstep(1., .25, x) * pow(1. - y, 2.6) * .30; c = vec3(.85, .82, .62); }   // the light from under the way out, along the floor
+  float n = soft(vec2(vP.z * 1.3, vP.y * 2.)) * .6 + soft(vec2(vP.z * 4., vP.y * 5.)) * .4;   // the air has grain, but is still
   a *= .55 + .9 * n;                                                     // air is never still
   float d = distance(vP, uCam); a *= smoothstep(.35, 1.5, d) * (1. - fogOf(vP));
   o = vec4(c * a, 0.);
@@ -336,39 +275,6 @@ const viewM = (x, y, z, yaw, pitch) => {
   return mul(r, t);
 };
 
-async function depth16(gl, url) {
-  const img = await picture(url, true);
-  const { width: w, height: h } = img;
-  const c = new OffscreenCanvas(w, h);
-  const x = c.getContext('2d', { willReadFrequently: true });
-  x.drawImage(img, 0, 0);
-  img.close();
-  const px = x.getImageData(0, 0, w, h).data;
-  const f = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) f[i] = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535;
-  const t = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  // half floats filter but cannot have their mipmaps made by the GPU everywhere: each level is halved here instead
-  let lw = w, lh = h, lv = f, level = 0;
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, lw, lh, 0, gl.RED, gl.FLOAT, lv);
-  while (lw > 1 || lh > 1) {
-    const nw = Math.max(1, lw >> 1), nh = Math.max(1, lh >> 1), nv = new Float32Array(nw * nh);
-    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
-      const x0 = Math.min(lw - 1, x * 2), x1 = Math.min(lw - 1, x * 2 + 1), y0 = Math.min(lh - 1, y * 2), y1 = Math.min(lh - 1, y * 2 + 1);
-      nv[y * nw + x] = (lv[y0 * lw + x0] + lv[y0 * lw + x1] + lv[y1 * lw + x0] + lv[y1 * lw + x1]) / 4;
-    }
-    lw = nw; lh = nh; lv = nv;
-    gl.texImage2D(gl.TEXTURE_2D, ++level, gl.R16F, lw, lh, 0, gl.RED, gl.FLOAT, lv);
-  }
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  if (gl.getError() !== gl.NO_ERROR) throw new Error('depth16');
-  return t;
-}
-
 export async function initCorridor(sec, frames, open) {
   const stage = sec.querySelector('[data-hall]');
   const canvas = sec.querySelector('[data-hall-canvas]');
@@ -391,24 +297,9 @@ export async function initCorridor(sec, frames, open) {
   let floorP;
   let dustP;
   let glowP;
-  let T;
   try {
     const making = programs(gl, [[WALL_VS, WALL_FS], [WALL_VS, PIC_FS], [WALL_VS, FLOOR_FS], [DUST_VS, DUST_FS], [GLOW_VS, GLOW_FS]], 'hall');
-    making.catch(() => {});
-    const pics = await Promise.all(['elev', 'depth', 'ceil', 'floor'].map((f) => picture(new URL(`../img/room/hall-${f}.avif`, import.meta.url).href)));
     [wallP, picP, floorP, dustP, glowP] = await making;
-    T = [];
-    for (const p of pics) {
-      T.push(await texture(gl, p, { mip: true, wrap: 's', sharp: 8 }));
-      p.close();
-    }
-    // the planting's relief at sixteen bits, unpacked to a half-float texture, so the leaves have no eight-bit steps;
-    // if it cannot be had, the eight-bit relief above stays
-    try {
-      const d16 = await depth16(gl, new URL('../img/room/hall-depth16.webp', import.meta.url).href);
-      gl.deleteTexture(T[1]);
-      T[1] = d16;
-    } catch { /* keeps the eight-bit relief */ }
   } catch {
     return fail();
   }
@@ -444,6 +335,9 @@ export async function initCorridor(sec, frames, open) {
   let list = all;
   let dirty = true;
   const quads = {}; // name -> [first vertex, count]
+  const picData = new Float32Array(256); // each piece's width, height and centre height, for the light on the walls and floor
+  // the last piece, kept whichever pieces the filter shows
+  const hero = { ...all[0], tex: null, on: 0, hot: 0, busy: false };
 
   function geometry() {
     const v = [];
@@ -457,33 +351,36 @@ export async function initCorridor(sec, frames, open) {
     quad('right', [HALF, ROOF, z0], [HALF, ROOF, z1], [HALF, FLOOR, z0], [HALF, FLOOR, z1]);
     quad('roof', [-HALF, ROOF, z0], [HALF, ROOF, z0], [-HALF, ROOF, z1], [HALF, ROOF, z1]);
     quad('floor', [-HALF, FLOOR, z0], [HALF, FLOOR, z0], [-HALF, FLOOR, z1], [HALF, FLOOR, z1]);
-    quads.bays = [];
-    quads.tanks = [];
-    quads.jambs = [];
-    // the end of the hall: a planted wall on the left in its own reservoir, and on the right, in the plaster, the way out
+    // the end wall, the last piece on it, and the way out
     quad('end', [-HALF, ROOF, z1], [HALF, ROOF, z1], [-HALF, FLOOR, z1], [HALF, FLOOR, z1]);
     quads.endZ = z1;
+    quads.frame = [];
+    quads.rims = [];
+    // a piece floated 45 mm off its wall in a slim bronze frame: the face, its border, and the four returns to the wall
+    const hangPiece = (nm, c, u, w, h, wallAt, out) => {
+      // c: centre on the wall plane; u: the wall's left-to-right direction as seen; out: the wall's normal into the hall
+      const P = (a, b, d) => [c[0] + u[0] * a + out[0] * d, c[1] + b, c[2] + u[2] * a + out[2] * d];
+      const g = 0.016;
+      const df = 0.045;
+      quad(`${nm}p`, P(-w / 2, h / 2, df), P(w / 2, h / 2, df), P(-w / 2, -h / 2, df), P(w / 2, -h / 2, df));
+      quad(`${nm}b`, P(-w / 2 - g, h / 2 + g, df - 0.006), P(w / 2 + g, h / 2 + g, df - 0.006), P(-w / 2 - g, -h / 2 - g, df - 0.006), P(w / 2 + g, -h / 2 - g, df - 0.006));
+      const e = [[-w / 2 - g, h / 2 + g], [w / 2 + g, h / 2 + g], [w / 2 + g, -h / 2 - g], [-w / 2 - g, -h / 2 - g]];
+      for (let k = 0; k < 4; k++) {
+        const [a0, b0] = e[k];
+        const [a1, b1] = e[(k + 1) % 4];
+        quad(`${nm}r${k}`, P(a0, b0, df - 0.006), P(a1, b1, df - 0.006), P(a0, b0, 0.001), P(a1, b1, 0.001));
+        quads.rims.push([quads[`${nm}r${k}`], nm]);
+      }
+      return [P(-w / 2, h / 2, df), P(w / 2, h / 2, df), P(-w / 2, -h / 2, df), P(w / 2, -h / 2, df)];
+    };
+    hangPiece('hero', [HERO[0], HERO[1], z1], [1, 0, 0], HERO[2], HERO[3], z1, [0, 0, 1]);
     {
-      const nEnd = list.length - 1;
-      const zE = z1 + LEAF;
-      quad('endp', [-HALF, ROOF, zE], [END_XP, ROOF, zE], [-HALF, FLOOR, zE], [END_XP, FLOOR, zE]);
-      const T = FLOOR + 0.33;
-      const K = ROOF - 0.075;
-      const zf = zE + 0.16;
-      const xl = -HALF + 0.03;
-      const xr = END_XP + 0.03;
-      const at = (nm, kind, ...q) => {
-        quad(nm, ...q);
-        quads.tanks.push([quads[nm], kind, 0, nEnd]);
-      };
-      at('teF', 5, [xl, T, zf], [xr, T, zf], [xl, FLOOR, zf], [xr, FLOOR, zf]);
-      at('teU', 11, [xl, T, z1], [xr, T, z1], [xl, T, zf], [xr, T, zf]);
-      at('teR', 5, [xr, T, zf], [xr, T, z1], [xr, FLOOR, zf], [xr, FLOOR, z1]);
-      at('ehF', 6, [-HALF, ROOF, zE + 0.03], [xr, ROOF, zE + 0.03], [-HALF, K, zE + 0.03], [xr, K, zE + 0.03]);
-      at('ehU', 6, [-HALF, K, zE + 0.03], [xr, K, zE + 0.03], [-HALF, K, z1], [xr, K, z1]);
-      at('ehR', 6, [xr, ROOF, zE + 0.03], [xr, ROOF, z1], [xr, K, zE + 0.03], [xr, K, z1]);
-      // the door: its leaf set back 35 mm in a bronze frame 60 mm wide, a long pull on the latch side, a threshold, and
-      // a slim lit sign above
+      const cover = hero.ratio / (HERO[2] / HERO[3]);
+      const du = cover > 1 ? (1 - 1 / cover) / 2 : 0;
+      const dv = cover < 1 ? (1 - cover) / 2 : 0;
+      hero.crop = [du, dv, 1 - 2 * du, 1 - 2 * dv];
+    }
+    {
       const zd = z1 + 0.004;
       const zA = z1 + 0.04;
       const fw = 0.06;
@@ -492,7 +389,6 @@ export async function initCorridor(sec, frames, open) {
         quad(nm, ...q);
         quads.frame.push(quads[nm]);
       };
-      quads.frame = [];
       fr('daL', [DX0 - fw, DTOP + fw, zA], [DX0, DTOP + fw, zA], [DX0 - fw, FLOOR, zA], [DX0, FLOOR, zA]);
       fr('daR', [DX1, DTOP + fw, zA], [DX1 + fw, DTOP + fw, zA], [DX1, FLOOR, zA], [DX1 + fw, FLOOR, zA]);
       fr('daT', [DX0, DTOP + fw, zA], [DX1, DTOP + fw, zA], [DX0, DTOP, zA], [DX1, DTOP, zA]);
@@ -510,65 +406,23 @@ export async function initCorridor(sec, frames, open) {
       quad('sign', [SX - 0.16, SY + 0.055, z1 + 0.03], [SX + 0.16, SY + 0.055, z1 + 0.03], [SX - 0.16, SY - 0.055, z1 + 0.03], [SX + 0.16, SY - 0.055, z1 + 0.03]);
       fr('sgB', [SX - 0.16, SY - 0.055, z1 + 0.03], [SX + 0.16, SY - 0.055, z1 + 0.03], [SX - 0.16, SY - 0.055, z1], [SX + 0.16, SY - 0.055, z1]);
       quads.doorAt = [SX, FLOOR + 1.0, zA];
-      quads.soonAt = [(-HALF + END_XP) / 2, ROOF - 0.22, zE];
+      quads.soonAt = [HERO[0], HERO[1] + HERO[3] / 2 + 0.24, z1 + 0.05];
     }
-    // planted bays opposite each photo, and the stone portal between one stop and the next
-    for (let n = -1; n <= list.length; n++) {
-      const z = -n * GAP;
-      const side = n % 2 ? -1 : 1;
-      const x = side * (HALF - LEAF);
-      const zb = z - 1.72;
-      const name = `g${n}`;
-      quad(name, [x, ROOF, z + 1.72], [x, ROOF, zb], [x, FLOOR, z + 1.72], [x, FLOOR, zb]);
-      quads.bays.push([quads[name], side, n]);
-      // under each planted bay its reservoir, and over it a slim head: the planting begins and ends on something
-      const tf = side * (HALF - LEAF - 0.16);
-      const tb = side * (HALF + 0.02);
-      const T = FLOOR + 0.33;
-      const K = ROOF - 0.075;
-      const at = (nm, kind, ...q) => {
-        quad(nm, ...q);
-        quads.tanks.push([quads[nm], kind, side, n]);
-      };
-      at(`t${n}f`, 5, [tf, T, z + 1.72], [tf, T, zb], [tf, FLOOR, z + 1.72], [tf, FLOOR, zb]);
-      at(`t${n}u`, 11, [tb, T, z + 1.72], [tb, T, zb], [tf, T, z + 1.72], [tf, T, zb]);
-      at(`t${n}a`, 5, [tf, T, z + 1.72], [tb, T, z + 1.72], [tf, FLOOR, z + 1.72], [tb, FLOOR, z + 1.72]);
-      at(`t${n}b`, 5, [tf, T, zb], [tb, T, zb], [tf, FLOOR, zb], [tb, FLOOR, zb]);
-      const hf = side * (HALF - LEAF - 0.03);
-      at(`t${n}h`, 6, [hf, ROOF, z + 1.72], [hf, ROOF, zb], [hf, K, z + 1.72], [hf, K, zb]);
-      at(`t${n}k`, 6, [hf, K, z + 1.72], [hf, K, zb], [tb, K, z + 1.72], [tb, K, zb]);
-      const zp = z - GAP / 2;
-      const box = (nm, a, b, c, d) => {
-        quad(nm, a, b, c, d);
-        quads.jambs.push([quads[nm], n]);
-      };
-      for (const sd of [-1, 1]) {
-        const xi = sd * (HALF - JAMB);
-        const xo = sd * (HALF + 0.1);
-        box(`j${n}a${sd}`, [xi, ROOF, zp + 0.02], [xo, ROOF, zp + 0.02], [xi, FLOOR, zp + 0.02], [xo, FLOOR, zp + 0.02]);
-        box(`j${n}b${sd}`, [xi, ROOF, zp - 0.02], [xo, ROOF, zp - 0.02], [xi, FLOOR, zp - 0.02], [xo, FLOOR, zp - 0.02]);
-        box(`j${n}c${sd}`, [xi, ROOF, zp + 0.02], [xi, ROOF, zp - 0.02], [xi, FLOOR, zp + 0.02], [xi, FLOOR, zp - 0.02]);
-      }
-    }
+    // the pieces, in turn on the left and the right, generous, each cropped to its frame and never stretched
+    picData.fill(0);
     list.forEach((f, n) => {
       const side = n % 2 ? 1 : -1;
-      const h = f.ratio > 1 ? 1.62 : 2.06;
-      const w = Math.min(2.5, h * Math.min(1.5, Math.max(0.66, f.ratio)));
+      const h = f.ratio > 1 ? 1.5 : 1.86;
+      const w = Math.min(2.55, h * Math.min(1.6, Math.max(0.66, f.ratio)));
       const z = -n * GAP;
-      const x = side * (HALF - 0.045);
       const y = 0.16;
-      const cover = f.ratio / (w / h); // crop, never stretch
+      const cover = f.ratio / (w / h);
       const du = cover > 1 ? (1 - 1 / cover) / 2 : 0;
       const dv = cover < 1 ? (1 - cover) / 2 : 0;
-      // seen from inside the corridor, left to right
-      const zl = z + (side < 0 ? w / 2 : -w / 2);
-      const zr = z - (side < 0 ? w / 2 : -w / 2);
-      f.box = [[x, y + h / 2, zl], [x, y + h / 2, zr], [x, y - h / 2, zl], [x, y - h / 2, zr]];
-      const g = 0.022;
-      const bx = side * (HALF - 0.02);
-      const s = side < 0 ? 1 : -1;
-      quad(`b${n}`, [bx, y + h / 2 + g, zl + g * s], [bx, y + h / 2 + g, zr - g * s], [bx, y - h / 2 - g, zl + g * s], [bx, y - h / 2 - g, zr - g * s]);
-      quad(`p${n}`, ...f.box, [du, dv, 1 - du, dv, du, 1 - dv, 1 - du, 1 - dv]);
+      f.crop = [du, dv, 1 - 2 * du, 1 - 2 * dv];
+      // seen from inside the hall, left to right: on the left wall that runs toward -z, on the right toward +z
+      f.box = hangPiece(`f${n}`, [side * HALF, y, z], [0, 0, side < 0 ? -1 : 1], w, h, side * HALF, [-side, 0, 0]);
+      if (n < 64) picData.set([w, h, y, 0], n * 4);
     });
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
@@ -576,17 +430,16 @@ export async function initCorridor(sec, frames, open) {
     const sheet = (kind, a, b, c, d) => {
       for (const [p, x, y] of [[a, 0, 0], [b, 1, 0], [c, 0, 1], [c, 0, 1], [b, 1, 0], [d, 1, 1]]) g.push(...p, x, y, kind);
     };
-    for (let n = -1; n <= list.length; n++) {
+    list.forEach((f, n) => {
       const z = -n * GAP;
-      const sd = n % 2 ? 1 : -1; // the side the photo hangs on
-      if (n >= 0 && n < list.length) for (const dz of [-0.8, 0, 0.8]) {
-        const x0 = sd * (HALF - 0.72);
-        const x1 = sd * (HALF - 0.06);
-        sheet(0, [x0, ROOF, z + dz - 0.04], [x0, ROOF, z + dz + 0.04], [x1, 0.1, z + dz - 0.46], [x1, 0.1, z + dz + 0.46]);
-        sheet(0, [x0 - 0.04, ROOF, z + dz], [x0 + 0.04, ROOF, z + dz], [x1 - 0.4 * sd, 0.1, z + dz], [x1, 0.1, z + dz]);
-      }
-      for (const off of [0.26, 0.4]) sheet(1, [-sd * (HALF - off), ROOF + 0.06, z - 1.6], [-sd * (HALF - off), ROOF + 0.06, z + 1.6], [-sd * (HALF - off - 0.1), -0.4, z - 1.6], [-sd * (HALF - off - 0.1), -0.4, z + 1.6]);
-    }
+      const sd = n % 2 ? 1 : -1;
+      const [w, h, y] = [picData[n * 4] || 2, picData[n * 4 + 1] || 1.6, 0.16];
+      const fx = sd * (HALF - 0.75);
+      const px = sd * (HALF - 0.08);
+      sheet(0, [fx, ROOF, z - 0.05], [fx, ROOF, z + 0.05], [px, y - h * 0.5, z - w * 0.5 - 0.12], [px, y - h * 0.5, z + w * 0.5 + 0.12]);
+      sheet(0, [fx - 0.05 * sd, ROOF, z], [fx + 0.05 * sd, ROOF, z], [px - 0.5 * sd, y - h * 0.5, z], [px, y - h * 0.5, z]);
+    });
+    sheet(0, [HERO[0] - 0.05, ROOF, z1 + 0.75], [HERO[0] + 0.05, ROOF, z1 + 0.75], [HERO[0] - HERO[2] / 2 - 0.12, HERO[1] - HERO[3] / 2, z1 + 0.08], [HERO[0] + HERO[2] / 2 + 0.12, HERO[1] - HERO[3] / 2, z1 + 0.08]);
     sheet(2, [-0.5, ROOF - 0.004, z0], [0.5, ROOF - 0.004, z0], [-0.5, ROOF - 0.004, z1], [0.5, ROOF - 0.004, z1]);
     if (list.length) sheet(3, [DX0 + 0.04, FLOOR + 0.004, z1 + 0.05], [DX1 - 0.04, FLOOR + 0.004, z1 + 0.05], [DX0 + 0.04, FLOOR + 0.004, z1 + 1.0], [DX1 - 0.04, FLOOR + 0.004, z1 + 1.0]);
     gl.bindBuffer(gl.ARRAY_BUFFER, glowB);
@@ -681,47 +534,46 @@ export async function initCorridor(sec, frames, open) {
       gl.uniform3f(P.u.uCam, cam.x, cam.y, cam.z);
       gl.uniform1f(P.u.uT, t);
       gl.uniform1f(P.u.uFlip, flip);
-      for (const [n, i] of [['uTex', 0], ['uElev', 1], ['uDepth', 2], ['uCeil', 3], ['uFloor', 4], ['uMirror', 5]]) if (P.u[n]) gl.uniform1i(P.u[n], i);
-      if (P.u.uS) gl.uniform4f(P.u.uS, ROOM.hall.elev, ROOM.hall.ceil, ROOM.hall.floor, 0);
-      if (P.u.uQ) gl.uniform1f(P.u.uQ, page.w < 800 ? 0.62 : 1);
-      if (P.u.uEnd) gl.uniform1f(P.u.uEnd, quads.endZ ?? -999);
+      for (const [n, i] of [['uTex', 0], ['uMirror', 5]]) if (P.u[n]) gl.uniform1i(P.u[n], i);
+      if (P.u.uStops) gl.uniform1f(P.u.uStops, list.length);
+      if (P.u.uPic) gl.uniform4fv(P.u.uPic, picData);
+      if (P.u.uHero) gl.uniform4f(P.u.uHero, ...HERO);
     };
-    T.forEach((x, i) => bind(i + 1, x));
     const seen = list.map((p, n) => ({ p, n })).filter(({ n }) => Math.abs(n - s) < 8.5);
     const scene = (flip) => {
       gl.bindVertexArray(vao);
       common(wallP, flip);
-      gl.uniform1f(wallP.u.uStops, list.length);
       const part = (kind, at, side = 0) => {
         gl.uniform1i(wallP.u.uKind, kind);
         gl.uniform1f(wallP.u.uSide, side);
         gl.drawArrays(gl.TRIANGLE_STRIP, at, 4);
       };
-      for (const [at, n] of quads.jambs) if (n > s - 1.6 && n < s + 9) part(4, at);
-      for (const [at, kind, side, n] of quads.tanks) if (n > s - 1.6 && n < s + 9) part(kind, at, side);
-      if (!flip) for (const [at, side, n] of quads.bays) if (n > s - 1.4 && n < s + 4.2) part(3, at, side);
       part(0, quads.left, -1);
       part(0, quads.right, 1);
       part(2, quads.end);
-      if (s > list.length - 4) {
-        if (!flip) part(12, quads.endp);
+      const nearEnd = s > list.length - 4;
+      if (nearEnd) {
         part(7, quads.door);
         part(10, quads.sign);
         for (const at of quads.frame) part(9, at);
       }
-      if (!flip || true) part(1, quads.roof);
+      part(1, quads.roof);
       common(picP, flip);
-      for (const { p, n } of seen) {
+      const piece = (p, nm, k, dim = 0) => {
         gl.uniform1f(picP.u.uOn, -1);
         gl.uniform1f(picP.u.uHot, p.hot);
-        gl.drawArrays(gl.TRIANGLE_STRIP, quads[`b${n}`], 4);
-        if (!p.tex) continue;
+        gl.drawArrays(gl.TRIANGLE_STRIP, quads[`${nm}b`], 4);
+        for (let r = 0; r < 4; r++) gl.drawArrays(gl.TRIANGLE_STRIP, quads[`${nm}r${r}`], 4);
+        if (!p.tex) return;
         p.on += flip ? 0 : (1 - p.on) * (1 - Math.exp(-dt / 420));
         bind(0, p.tex);
-        gl.uniform1f(picP.u.uOn, p.on);
-        gl.uniform1f(picP.u.uHot, p.hot);
-        gl.drawArrays(gl.TRIANGLE_STRIP, quads[`p${n}`], 4);
-      }
+        gl.uniform1f(picP.u.uOn, p.on * (1 - dim));
+        gl.uniform1f(picP.u.uK, k);
+        gl.uniform4f(picP.u.uCrop, ...(p.crop || [0, 0, 1, 1]));
+        gl.drawArrays(gl.TRIANGLE_STRIP, quads[`${nm}p`], 4);
+      };
+      for (const { p, n } of seen) piece(p, `f${n}`, n * 1.618 + 0.4);
+      if (nearEnd) piece(hero, 'hero', 7.3, 0.62 * smooth(clamp((endK - 0.55) / 0.4))); // its light lowers as the last words come up
     };
     const mw = cw >> 1;
     const mh = ch >> 1;
@@ -766,7 +618,8 @@ export async function initCorridor(sec, frames, open) {
     gl.drawArrays(gl.POINTS, 0, N);
     gl.depthMask(true);
 
-    // photos: load ahead, release behind
+    // photos: load ahead, release behind; the last piece once the end is near
+    if (s > list.length - 4) hang(hero);
     list.forEach((p, n) => {
       if (n > s - 2.5 && n < s + 5) hang(p);
       else if (p.tex && Math.abs(n - s) > 9) {

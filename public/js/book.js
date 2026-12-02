@@ -741,14 +741,14 @@ cx = q.i < 1 && f <= 0.5 ? 0.5 : f > 0.5 ? -0.5 : side;
 }
 const mx = follow(mouse.x, mouse.tx, dt, 240);
 const my = follow(mouse.y, mouse.ty, dt, 240);
-const wide = narrow ? 1.2 : 1.12 + opened * 1.06;
+const wide = narrow ? 1.2 - 0.14 * opened : 1.12 + opened * 1.06; // on a phone the open page fills the width, to be read
 const fov = 0.5;
 const need = Math.max((PH * (narrow ? 1.28 + 0.2 * (1 - opened) : 1.55)) / (2 * Math.tan(fov / 2)), wide / (2 * Math.tan(fov / 2) * asp)); // on a phone the shut book stands a little smaller, its ribbon clear of the controls
 const d = follow(eye.d, need, dt, 420);
 const ex = follow(eye.x, cx, dt, narrow ? 230 : 380);
 const lift = 0.22 + 0.10 * (1 - opened);
 const e = [ex + mx * 0.16, -d * Math.sin(lift) + my * -0.12, d * Math.cos(lift)];
-VP = mul(persp(fov, asp, 0.1, 30), look(e, [ex + mx * 0.16, (narrow ? -0.03 * (1 - opened) : -0.012) + my * -0.12, 0])); // the pointer pans the eye, it never turns it, so one page is never nearer than the other
+VP = mul(persp(fov, asp, 0.1, 30), look(e, [ex + mx * 0.16, (narrow ? -0.03 * (1 - opened) - 0.11 * opened : -0.012) + my * -0.12, 0])); // and stands a little high, clear of the controls under it // the pointer pans the eye, it never turns it, so one page is never nearer than the other
 lamp += (1 - lamp) * (1 - Math.exp(-dt / 900));
 const light = [-1.35 + mx * 0.5, 1.3 - my * 0.4, 2.0];
 gl.viewport(0, 0, cw, ch);
@@ -849,7 +849,7 @@ const q = spreads[spread];
 const s = q?.kind === 'story' ? stories[q.i] : null;
 sec.classList.toggle('has-story', !!s || spread === plate);
 sec.classList.toggle('is-open', spread > 0);
-at.textContent = s ? s.groupName : spread === 0 ? 'Scroll to open' : spread >= 2 && spread <= 4 ? 'Contents' : spread === plate ? 'Plants' : '';
+at.textContent = s ? s.groupName : spread === 0 ? 'Scroll to open' : spread === 1 ? 'Journal' : spread >= 2 && spread <= 4 ? 'Contents' : spread === plate ? 'Plants' : '';
 if (s) {
 open.href = s.url;
 open.textContent = 'Read this story';
@@ -898,7 +898,18 @@ const go = (by) => {
 const b = box(sec);
 const len = b.height - page.h;
 const now = clamp((page.y - b.top) / len) * ENDS;
-const to = clamp(Math.round(now) + by, 0, ENDS);
+let to;
+if (tall()) {
+const RIGHT = 0.22;
+let i = Math.floor(now + 0.04);
+const f = now - i;
+let right = f > 0.11 && f < 0.6;
+if (f >= 0.6) { i += 1; right = false; }
+if (i < 1) right = false;
+if (by > 0) to = i < 1 ? 1 : right ? i + 1 : i + RIGHT;
+else to = right ? i : i <= 1 ? 0 : i - 1 + RIGHT;
+} else to = Math.round(now) + by;
+to = clamp(to, 0, ENDS);
 scrollTo({ top: b.top + (to / ENDS) * len, behavior: 'smooth' });
 };
 sec.querySelectorAll('[data-book-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.bookGo))));
@@ -934,9 +945,10 @@ return { s: shown === 0 ? 1 : s, hit, sh, face: s > 0 ? 0 : 1, px, py };
 };
 let down = null;
 canvas.addEventListener('pointermove', (e) => {
+if (e.pointerType !== 'mouse') return; // a finger turns pages; only a mouse pans the eye
 mouse.tx = e.clientX / page.w - 0.5;
 mouse.ty = e.clientY / page.h - 0.5;
-if (e.pointerType !== 'mouse' || !VP) return;
+if (!VP) return;
 const { s, hit, sh, face, tail, px } = spot(e);
 const kind = tail ? 'ribbon' : hit?.list ? 'list' : hit?.url ? (hit.pic ? 'read' : 'read') : hit?.by ? 'next' : hit?.to ? 'line' : s ? (shown === 0 ? 'open' : s > 0 && shown < ENDS ? 'next' : s < 0 ? 'back' : '') : '';
 const outer = px > PXW * 0.8 && s > 0 ? 1 : px < PXW * 0.2 && s < 0 ? -1 : 0;
@@ -970,6 +982,7 @@ const outer = (px > PXW * 0.8 && s > 0) || (px < PXW * 0.2 && s < 0);
 if (tail) goTo(placeOf());
 else if (hit?.list) goTo(2);
 else if (hit?.to) goTo(hit.to);
+else if (tall()) go(hit?.by ?? (e.clientX > page.w / 2 ? 1 : -1)); // on a phone: the right of the screen turns on, the left back
 else if (outer && s && shown > 0) go(s);
 else if (hit?.url) location.href = hit.url;
 else if (hit?.by) go(hit.by);
