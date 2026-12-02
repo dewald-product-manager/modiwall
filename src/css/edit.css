@@ -1126,3 +1126,53 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
   .hall__out { pointer-events: none; transition: opacity .28s, visibility .28s; }
   .hall__pin.at-door { cursor: pointer; }
 }
+/* ---- see it on your wall: the reservoir stands at the wall's foot in its perspective, its pebbles under the planting and
+   its front face before it; the room's furniture is laid back over both ---- */
+.vis__plane canvas.vis__peb, .vis__plane canvas.vis__trough { position: absolute; pointer-events: none; cursor: auto; transition: filter 1.1s; }
+.vis__plane canvas.vis__peb { z-index: 0; }
+.vis__plane canvas[data-vis-wall] { z-index: 1; }
+.vis__plane canvas.vis__trough { z-index: 2; background: none; box-shadow: 0 1px 1px rgba(0, 0, 0, .35), 0 6px 10px -5px rgba(0, 0, 0, .5), 0 16px 24px -14px rgba(0, 0, 0, .35); }
+.vis__fg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: filter 1.1s; }
+.is-evening .vis__fg { filter: brightness(.3) saturate(.72) contrast(1.06); }
+.is-evening .vis__peb, .is-evening .vis__trough { filter: brightness(.42); }
+.is-morning .vis__peb, .is-morning .vis__trough { filter: sepia(.1) brightness(1.02); }
+
+/* ---- the journal's controls come and go as the book is read: Contents and the bookmark rise in and settle, and leave
+   by fading, never popping; the bookmark's ribbon mark fills as the page is kept ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .book .book__t { transition: background .5s, opacity .7s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1), display .7s allow-discrete, overlay .7s allow-discrete; }
+  .book .book__t[hidden] { display: none; opacity: 0; transform: translate3d(0, .5rem, 0); }
+  @starting-style { .book .book__t:not([hidden]) { opacity: 0; transform: translate3d(0, .5rem, 0); } }
+  .book .book__keep svg path { transition: fill .8s cubic-bezier(.22, 1, .36, 1), stroke .8s cubic-bezier(.22, 1, .36, 1); }
+  .book .book__read { transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform 1s cubic-bezier(.22, 1, .36, 1), visibility 0s .7s; }
+  .book.has-story .book__read { transition: opacity .8s .1s cubic-bezier(.22, 1, .36, 1), transform 1s .1s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+}
+/* ---- the picture's own controls: your photo, the hour, before and after, save; the same pills on a phone, along the top ---- */
+.vis__tools { align-items: center; }
+.vis__tools > button, .vis__shoot { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.8rem; padding: 0 1.15rem; border: 0; border-radius: 99px; background: rgba(6, 37, 28, .78); color: #fff; font-weight: 450; font-size: .94rem; line-height: 1; cursor: pointer; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: background-color .4s, color .4s; }
+.vis__tools svg { width: 1.15rem; height: 1.15rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.vis__shoot { background: rgba(255, 255, 255, .94); color: #123c30; }
+.vis__shoot:hover { background: var(--lime); color: var(--deep); }
+.vis__shoot:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 800px) {
+  .vis__tools { top: .8rem; bottom: auto; left: .6rem; right: .6rem; gap: .4rem; flex-wrap: nowrap; justify-content: space-between; }
+  .vis__tools > button, .vis__shoot { min-height: 2.6rem; padding: 0 .8rem; font-size: .84rem; }
+  .vis__tools > button { width: 2.6rem; padding: 0; justify-content: center; }
+  .vis__tools > button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vis__tools .day button { width: 2.3rem; min-width: 2.3rem; height: 2.3rem; min-height: 2.3rem; }
+}
+/* before and after: the planting is cut away left of the divider */
+.vis__with { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--cut, 0%)); }
+.is-sweep .vis__with { transition: clip-path 1.1s cubic-bezier(.65, 0, .25, 1); }
+.vis__cmp { position: absolute; inset: 0; z-index: 3; cursor: ew-resize; touch-action: none; }
+.vis__cmp[hidden] { display: none; }
+.vis__cmp::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 1.5px; margin-left: -.75px; background: rgba(255, 255, 255, .95); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 0 18px rgba(0, 0, 0, .25); }
+.is-sweep .vis__cmp::before, .is-sweep .vis__cmp-h { transition: left 1.1s cubic-bezier(.65, 0, .25, 1); }
+.vis__cmp-h { position: absolute; top: 50%; left: var(--cut, 50%); display: grid; place-items: center; width: 3.2rem; height: 3.2rem; margin: -1.6rem 0 0 -1.6rem; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #123c30; box-shadow: 0 6px 22px rgba(0, 0, 0, .28); cursor: ew-resize; }
+.vis__cmp-h svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vis__cmp-h:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.vis__cmp-l, .vis__cmp-r { position: absolute; bottom: 1.2rem; padding: .5rem .9rem; border-radius: 99px; background: rgba(6, 30, 22, .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }
+.vis__cmp-l { left: 1.2rem; }
+.vis__cmp-r { right: 1.2rem; }
+.is-cmp .vis__corner, .is-cmp .vis__svg { opacity: 0; pointer-events: none; }
+@media (max-width: 800px) { .vis__shoot { white-space: nowrap; gap: .4rem; padding: 0 .75rem; font-size: .8rem; } .vis__tools { gap: .3rem; } }

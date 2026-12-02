@@ -520,6 +520,7 @@ if (shots.length) {
     img.src = a.href;
     img.alt = $('img', a)?.alt ?? a.dataset.title ?? '';
     cap.textContent = a.dataset.title ?? $('.tile__cap', a)?.textContent ?? img.alt;
+    v.s = 1; v.x = 0; v.y = 0; img.style.transition = 'none'; img.style.transform = '';
     img.classList.remove('swap');
     void img.offsetWidth;
     img.classList.add('swap');
@@ -555,18 +556,96 @@ if (shots.length) {
   box.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (b?.dataset.step) show(at + Number(b.dataset.step));
-    else if (b || e.target === box || e.target === img) box.close();
+    else if (b || e.target === box) box.close();
+    else if (e.target === img && !moved && v.s <= 1.02) {
+      if (matchMedia('(pointer: coarse)').matches) setTimeout(() => { if (!lastTap || performance.now() - lastTap < 330) return; if (v.s <= 1.02) box.close(); }, 340);
+      else box.close();
+    }
   });
   box.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') show(at + 1);
     if (e.key === 'ArrowLeft') show(at - 1);
   });
-  let sx = 0;
-  box.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-  box.addEventListener('touchend', (e) => {
-    const d = e.changedTouches[0].clientX - sx;
-    if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
-  }, { passive: true });
+  // by hand: pinch to come closer or stand back, drag to look around once close, double tap to go in and out again;
+  // at its own size a swipe turns to the next photo and a tap closes it
+  const v = { s: 1, x: 0, y: 0 };
+  const pts = new Map();
+  let g = null;
+  let moved = false;
+  let lastTap = 0;
+  const put = (ease) => {
+    img.style.transition = ease ? 'transform .45s cubic-bezier(.22, 1, .36, 1)' : 'none';
+    img.style.transform = v.s === 1 && !v.x && !v.y ? '' : `translate3d(${v.x}px,${v.y}px,0) scale(${v.s})`;
+  };
+  const home = (ease) => { v.s = 1; v.x = 0; v.y = 0; put(ease); };
+  const keep = () => {
+    // never let the photo drift off: its edges stay at or beyond the screen's while it is larger than the screen
+    const w = img.offsetWidth * v.s;
+    const h = img.offsetHeight * v.s;
+    const bx = img.offsetLeft;
+    const by = img.offsetTop;
+    if (v.s <= 1) return home(true);
+    v.x = w <= innerWidth ? (innerWidth - w) / 2 - bx : Math.min(-bx, Math.max(innerWidth - w - bx, v.x));
+    v.y = h <= innerHeight ? (innerHeight - h) / 2 - by : Math.min(-by, Math.max(innerHeight - h - by, v.y));
+    put(true);
+  };
+  const zoomAt = (s2, cx, cy) => {
+    const ox = img.offsetLeft;
+    const oy = img.offsetTop;
+    const lx = (cx - ox - v.x) / v.s;
+    const ly = (cy - oy - v.y) / v.s;
+    v.s = Math.min(5, Math.max(0.7, s2));
+    v.x = cx - ox - lx * v.s;
+    v.y = cy - oy - ly * v.s;
+  };
+  img.style.transformOrigin = '0 0';
+  img.style.touchAction = 'none';
+  img.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    img.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = [...pts.values()];
+    if (p.length === 1) { g = { x: p[0].x, y: p[0].y, vx: v.x, vy: v.y, sx: p[0].x }; moved = false; }
+    if (p.length === 2) g = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s: v.s };
+  });
+  img.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId) || !g) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = [...pts.values()];
+    if (p.length >= 2 && g.d) {
+      moved = true;
+      zoomAt(g.s * (Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) / g.d), (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+      put(false);
+    } else if (p.length === 1 && g.vx !== undefined) {
+      const dx = e.clientX - g.x;
+      const dy = e.clientY - g.y;
+      if (Math.hypot(dx, dy) > 6) moved = true;
+      if (v.s > 1) { v.x = g.vx + dx; v.y = g.vy + dy; put(false); }
+      else { img.style.transition = 'none'; img.style.transform = `translate3d(${dx * 0.6}px,0,0)`; }
+    }
+  });
+  const up = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size) { const p = [...pts.values()][0]; g = { x: p.x, y: p.y, vx: v.x, vy: v.y, sx: p.x }; return; }
+    const dx = e.clientX - (g?.sx ?? e.clientX);
+    g = null;
+    if (v.s <= 1.02 && moved && Math.abs(dx) > 50) { home(false); show(at + (dx < 0 ? 1 : -1)); return; }
+    if (!moved && e.type === 'pointerup') {
+      const t = performance.now();
+      if (t - lastTap < 320) {
+        lastTap = 0;
+        if (v.s > 1.05) home(true);
+        else { zoomAt(2.5, e.clientX, e.clientY); keep(); }
+        return;
+      }
+      lastTap = t;
+    }
+    keep();
+  };
+  img.addEventListener('pointerup', up);
+  img.addEventListener('pointercancel', up);
+  box.addEventListener('close', () => home(false));
 }
 
 /* ---- the journal as a book; names among the leaves ---- */

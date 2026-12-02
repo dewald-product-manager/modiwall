@@ -10,7 +10,7 @@ layout(location=0) in vec2 a; out vec2 q; void main(){ q = a; gl_Position = vec4
 const FS = `#version 300 es
 precision highp float;
 in vec2 q; out vec4 o;
-uniform sampler2D uA, uB, uC, uD, uZ; uniform vec4 uW, uS; uniform vec3 uView; uniform vec2 uAsp, uPar; uniform float uRise, uT, uExp;
+uniform sampler2D uA, uB, uC, uD, uZ; uniform vec4 uW, uS; uniform vec3 uView, uBg; uniform vec2 uAsp, uPar; uniform float uRise, uT, uExp;
 vec3 lin(sampler2D t, vec2 uv, float s){ return pow(texture(t, uv).rgb, vec3(2.4)) * s; }
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main(){
@@ -18,6 +18,9 @@ void main(){
   // a few steps into the depth: near things move more than far ones
   vec2 d = uPar; vec2 p = uv;
   for (int i = 0; i < 3; i++) p = uv - d * (texture(uZ, p).r - .35);
+  // drawn back past the picture's edge (a tall screen, the whole wall), it softens into the dark ground
+  vec2 eg = smoothstep(vec2(-.004), vec2(.07), p) * smoothstep(vec2(-.004), vec2(.07), 1. - p);
+  float edge = mix(1., eg.x * eg.y, clamp((1. - uView.z) * 5., 0., 1.));
   uv = clamp(p, .001, .999);
   vec3 c = lin(uA, uv, uS.x) * uW.x + lin(uB, uv, uS.y) * uW.y + lin(uC, uv, uS.z) * uW.z;
   float lift = smoothstep(-.28, .06, uRise - (1. - uv.y) * 1.1);
@@ -26,6 +29,7 @@ void main(){
   c = c * (c * 2.51 + .03) / (c * (c * 2.43 + .59) + .14);
   float l = dot(c, vec3(.2126, .7152, .0722)); c = clamp(l + (c - l) * .97, 0., 1.);
   c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
+  c = mix(uBg, c, edge);
   o = vec4(c + (hash(gl_FragCoord.xy + fract(uT) * 61.) - .5) / 180., 1.);
 }`;
 
@@ -58,6 +62,7 @@ export async function createRoom(canvas, name) {
     gl.uniform1i(u[['uA', 'uB', 'uC', 'uD', 'uZ'][i]], i);
   });
   gl.uniform4fv(u.uS, ROOM[name]);
+  gl.uniform3fv(u.uBg, name === 'mat' ? [0.016, 0.075, 0.055] : [0.016, 0.035, 0.047]); // each section's own ground
   const size = sized(canvas, 1.75);
   let key = '';
   const R = {
@@ -80,7 +85,7 @@ export async function createRoom(canvas, name) {
       const z = R.view[2];
       const hx = cov[0] / z / 2 + 0.008;
       const hy = cov[1] / z / 2 + 0.008;
-      const fit = (v, half) => (half >= 0.5 ? 0.5 : Math.min(1 - half, Math.max(half, v)));
+      const fit = (v, half) => (half >= 0.5 ? (z < 1 ? v : 0.5) : Math.min(1 - half, Math.max(half, v)));
       gl.uniform2f(u.uAsp, ...cov);
       gl.uniform3f(u.uView, fit(R.view[0], hx), fit(R.view[1], hy), z * 1.012);
       gl.uniform4fv(u.uW, R.w);
@@ -139,8 +144,9 @@ export async function nightRoom(sec) {
   });
   const place = () => {
     const tall = R.size.w < R.size.h;
-    R.view[0] = tall ? 0.66 : 0.5;
-    R.view[1] = tall ? 0.5 : 0.52;
+    // on a tall screen the camera stands back to take in the whole room, set high, above the words and the switch
+    R.view[0] = tall ? 0.56 : 0.5;
+    R.view[1] = tall ? 0.74 : 0.52;
   };
   const set = (v) => {
     on = v;
@@ -156,7 +162,7 @@ export async function nightRoom(sec) {
   function still() {
     place();
     R.w = on ? [...mine] : [1.35, 0, 0, 0];
-    R.view[2] = 1;
+    R.view[2] = R.size.w < R.size.h ? 0.6 : 1;
     R.draw(0);
   }
   sec.classList.add('wall-ready');
@@ -180,7 +186,7 @@ export async function nightRoom(sec) {
     to[2] = on && since > 1250 ? mine[2] : 0;
     for (let i = 0; i < 4; i++) R.w[i] = follow(lamp[i], to[i], dt, since > 4000 && on ? 160 : on ? warm[i] : warm[i] * 0.7);
     place();
-    R.view[2] = follow(zoom, 1.1 - Math.min(1, Math.max(0, 1 - top / page.h)) * 0.07, dt, 480);
+    R.view[2] = follow(zoom, (R.size.w < R.size.h ? 0.62 : 1.1) - Math.min(1, Math.max(0, 1 - top / page.h)) * 0.07, dt, 480);
     const k = R.w[2].toFixed(2);
     if (k !== lit) sec.style.setProperty('--lit', (lit = k));
   });

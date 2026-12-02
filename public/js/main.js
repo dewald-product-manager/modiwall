@@ -97,7 +97,7 @@ if (document.readyState === 'complete') start();
 else requestAnimationFrame(() => setTimeout(start, 0));
 }
 const vis = $('[data-vis]');
-if (vis) import('./visualise.js?v=b9d7296d').then((m) => m.initVisualiser(vis));
+if (vis) import('./visualise.js?v=5140472a').then((m) => m.initVisualiser(vis));
 const system = $('[data-system]');
 if (system) {
 const near = new IntersectionObserver(([e]) => {
@@ -162,7 +162,7 @@ if (night) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(night, 1).then(() => import('./room.js?v=fc69bddd')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
+quiet(night, 1).then(() => import('./room.js?v=ba2ea21d')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
 }, { rootMargin: '220% 0px' });
 near.observe(night);
 }
@@ -177,7 +177,7 @@ let begun = false;
 const begin = () => {
 if (begun) return;
 begun = true;
-import('./materials.js?v=d1376eb5').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
+import('./materials.js?v=d73de749').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
 };
 if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
 const near = new IntersectionObserver(([e]) => {
@@ -458,6 +458,7 @@ const a = list[at];
 img.src = a.href;
 img.alt = $('img', a)?.alt ?? a.dataset.title ?? '';
 cap.textContent = a.dataset.title ?? $('.tile__cap', a)?.textContent ?? img.alt;
+v.s = 1; v.x = 0; v.y = 0; img.style.transition = 'none'; img.style.transform = '';
 img.classList.remove('swap');
 void img.offsetWidth;
 img.classList.add('swap');
@@ -492,24 +493,99 @@ root.classList.remove('morph');
 box.addEventListener('click', (e) => {
 const b = e.target.closest('button');
 if (b?.dataset.step) show(at + Number(b.dataset.step));
-else if (b || e.target === box || e.target === img) box.close();
+else if (b || e.target === box) box.close();
+else if (e.target === img && !moved && v.s <= 1.02) {
+if (matchMedia('(pointer: coarse)').matches) setTimeout(() => { if (!lastTap || performance.now() - lastTap < 330) return; if (v.s <= 1.02) box.close(); }, 340);
+else box.close();
+}
 });
 box.addEventListener('keydown', (e) => {
 if (e.key === 'ArrowRight') show(at + 1);
 if (e.key === 'ArrowLeft') show(at - 1);
 });
-let sx = 0;
-box.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-box.addEventListener('touchend', (e) => {
-const d = e.changedTouches[0].clientX - sx;
-if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
-}, { passive: true });
+const v = { s: 1, x: 0, y: 0 };
+const pts = new Map();
+let g = null;
+let moved = false;
+let lastTap = 0;
+const put = (ease) => {
+img.style.transition = ease ? 'transform .45s cubic-bezier(.22, 1, .36, 1)' : 'none';
+img.style.transform = v.s === 1 && !v.x && !v.y ? '' : `translate3d(${v.x}px,${v.y}px,0) scale(${v.s})`;
+};
+const home = (ease) => { v.s = 1; v.x = 0; v.y = 0; put(ease); };
+const keep = () => {
+const w = img.offsetWidth * v.s;
+const h = img.offsetHeight * v.s;
+const bx = img.offsetLeft;
+const by = img.offsetTop;
+if (v.s <= 1) return home(true);
+v.x = w <= innerWidth ? (innerWidth - w) / 2 - bx : Math.min(-bx, Math.max(innerWidth - w - bx, v.x));
+v.y = h <= innerHeight ? (innerHeight - h) / 2 - by : Math.min(-by, Math.max(innerHeight - h - by, v.y));
+put(true);
+};
+const zoomAt = (s2, cx, cy) => {
+const ox = img.offsetLeft;
+const oy = img.offsetTop;
+const lx = (cx - ox - v.x) / v.s;
+const ly = (cy - oy - v.y) / v.s;
+v.s = Math.min(5, Math.max(0.7, s2));
+v.x = cx - ox - lx * v.s;
+v.y = cy - oy - ly * v.s;
+};
+img.style.transformOrigin = '0 0';
+img.style.touchAction = 'none';
+img.addEventListener('pointerdown', (e) => {
+if (e.pointerType === 'mouse') return;
+img.setPointerCapture(e.pointerId);
+pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+const p = [...pts.values()];
+if (p.length === 1) { g = { x: p[0].x, y: p[0].y, vx: v.x, vy: v.y, sx: p[0].x }; moved = false; }
+if (p.length === 2) g = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s: v.s };
+});
+img.addEventListener('pointermove', (e) => {
+if (!pts.has(e.pointerId) || !g) return;
+pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+const p = [...pts.values()];
+if (p.length >= 2 && g.d) {
+moved = true;
+zoomAt(g.s * (Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) / g.d), (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+put(false);
+} else if (p.length === 1 && g.vx !== undefined) {
+const dx = e.clientX - g.x;
+const dy = e.clientY - g.y;
+if (Math.hypot(dx, dy) > 6) moved = true;
+if (v.s > 1) { v.x = g.vx + dx; v.y = g.vy + dy; put(false); }
+else { img.style.transition = 'none'; img.style.transform = `translate3d(${dx * 0.6}px,0,0)`; }
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=bca8083f', 'initBook'], ['[data-names]', './tale.js?v=adbd8a3a', 'clearing']]) {
+});
+const up = (e) => {
+if (!pts.has(e.pointerId)) return;
+pts.delete(e.pointerId);
+if (pts.size) { const p = [...pts.values()][0]; g = { x: p.x, y: p.y, vx: v.x, vy: v.y, sx: p.x }; return; }
+const dx = e.clientX - (g?.sx ?? e.clientX);
+g = null;
+if (v.s <= 1.02 && moved && Math.abs(dx) > 50) { home(false); show(at + (dx < 0 ? 1 : -1)); return; }
+if (!moved && e.type === 'pointerup') {
+const t = performance.now();
+if (t - lastTap < 320) {
+lastTap = 0;
+if (v.s > 1.05) home(true);
+else { zoomAt(2.5, e.clientX, e.clientY); keep(); }
+return;
+}
+lastTap = t;
+}
+keep();
+};
+img.addEventListener('pointerup', up);
+img.addEventListener('pointercancel', up);
+box.addEventListener('close', () => home(false));
+}
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=2382c275', 'initBook'], ['[data-names]', './tale.js?v=adbd8a3a', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=bca8083f' ? import('./book.js?v=bca8083f') : import('./tale.js?v=adbd8a3a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=2382c275' ? import('./book.js?v=2382c275') : import('./tale.js?v=adbd8a3a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));

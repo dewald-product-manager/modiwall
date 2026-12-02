@@ -1,5 +1,5 @@
 
-import { page, scene, follow, clamp, smooth, box } from './frame.js?v=842166cd';
+import { page, scene, follow, clamp, smooth, box, hush } from './frame.js?v=842166cd';
 import { programs, picture, texture, sized, slot } from './gl.js?v=2ded2b0b';
 const PW = 1; // page width
 const PH = 1.36;
@@ -122,11 +122,11 @@ vec3 a = path(aR.x + .004, aR.y) - path(aR.x - .004, aR.y), b = path(aR.x, min(1
 gl_Position = uVP * vec4(vP + vec3(.017, -.017, -.0011) * uCast, 1.);
 }`;
 const RIB_FS = `#version 300 es
-precision highp float; in vec2 vR; in vec3 vP, vN; in float vDrop; uniform sampler2D uTex; uniform vec3 uLight, uEye; uniform float uCast, uLamp; out vec4 o;
+precision highp float; in vec2 vR; in vec3 vP, vN; in float vDrop; uniform sampler2D uTex; uniform vec3 uLight, uEye; uniform float uCast, uLamp, uFade; out vec4 o;
 void main(){
 float e = (1. - vR.x) * ${RIB_L.toFixed(3)} - .052 * (1. - abs(vR.y)); float aa = fwidth(e); float cut = smoothstep(-aa, aa, e);
 if (cut < .02) discard;
-if (uCast > .5) { float a = (1. - smoothstep(.35, 1., abs(vR.y))) * .42 * uLamp * cut; o = vec4(0., 0., 0., a); return; }
+if (uCast > .5) { float a = (1. - smoothstep(.35, 1., abs(vR.y))) * .42 * uLamp * cut; o = vec4(0., 0., 0., a * uFade); return; }
 vec3 col = pow(texture(uTex, vec2(vR.y * .5 + .5, vR.x), -.4).rgb, vec3(2.2));
 vec3 N = normalize(vN + vec3(vR.y * .16, 0., 0.)), L = normalize(uLight - vP), V = normalize(uEye - vP), H = normalize(L + V);
 vec3 T = normalize(vec3(0., 1., 0.) - N * N.y); float th = dot(T, H); float satin = pow(max(0., 1. - th * th), 26.) * .34 + pow(max(0., 1. - th * th), 5.) * .10;
@@ -134,7 +134,7 @@ float warp = .965 + .035 * sin(vR.y * 260.) * (1. - smoothstep(.0, .05, fwidth(v
 float edge = smoothstep(1., .93, abs(vR.y));
 vec3 c = col * warp * (vec3(.24, .22, .18) + vec3(1.32, 1.1, .8) * max(dot(N, L), 0.)) * mix(.62, 1., edge) + (col * .7 + .05) * vec3(1.25, 1.05, .78) * satin;
 c *= uLamp; c = c * (c * 2.51 + .03) / (c * (c * 2.43 + .59) + .14);
-o = vec4(pow(c, vec3(1. / 2.2)), 1.);
+o = vec4(pow(c, vec3(1. / 2.2)) * uFade, uFade);   // premultiplied: as it is lifted out or laid in, it fades as itself, never to black
 }`;
 const BAKE_EYE = [0.12, -3.89 * Math.sin(0.22), 3.89 * Math.cos(0.22)];
 const mul = (a, b) => {
@@ -699,7 +699,9 @@ try { kept = localStorage.getItem(KEY); } catch { /* not allowed: the ribbon sim
 const placeOf = () => { const k = kept ? spreads.findIndex((q, i) => q && nameOf(i) === kept) : -1; return k > 0 ? k : 2; };
 let ribAt = placeOf();
 let ribTo = ribAt;
-const pull = { x: 0, v: 0 };
+const RIB_OUT = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 700;
+const RIB_IN = RIB_OUT > 1 ? 1000 : 1;
+const rib2 = { dir: 0, t: 0, dy: 0, fade: 1 };
 const peel = { r: { x: 0, v: 0 }, l: { x: 0, v: 0 }, tr: 0, tl: 0 };
 const hl = { x: 0, v: 0, rect: [0, 0, 0, 0], face: 0, sheet: -1, on: 0 };
 const tall = () => size.w < size.h * 0.86;
@@ -810,8 +812,24 @@ gl.activeTexture(gl.TEXTURE1);
 gl.bindTexture(gl.TEXTURE_2D, s.bT ?? blank);
 gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
 }
-if (ribTo !== ribAt && pull.x > 0.985) ribAt = ribTo;
-follow(pull, ribTo !== ribAt ? 1 : 0, dt, 260);
+{
+const r = rib2;
+if (r.dir === 0 && ribTo !== ribAt) { r.dir = 1; r.t = 0; }
+else if (r.dir === 1 && ribTo === ribAt) { r.dir = -1; r.t = RIB_IN * (1 - clamp(r.t / RIB_OUT)); r.back = true; } // changed its mind: back in where it was
+else if (r.dir === -1 && ribTo !== ribAt) { r.dir = 1; r.t = RIB_OUT * (1 - clamp(r.t / RIB_IN)); }
+r.t += dt;
+if (r.dir === 1) {
+const k = smooth(clamp(r.t / RIB_OUT));
+r.fade = 1 - k;
+r.dy = 0.42 * k;
+if (r.t >= RIB_OUT) { ribAt = ribTo; r.dir = -1; r.t = 0; r.back = false; }
+} else if (r.dir === -1) {
+const k = smooth(clamp(r.t / RIB_IN));
+r.fade = k;
+r.dy = (r.back ? 0.42 : -0.16) * (1 - k); // laid in from above, the way a ribbon is drawn down into a book
+if (r.t >= RIB_IN) { r.dir = 0; r.dy = 0; r.fade = 1; }
+}
+}
 {
 const g = clamp(x - ribAt);
 const ang = g * Math.PI;
@@ -823,8 +841,9 @@ const bow = 0.028 * (1 - g) * clamp((x - ribAt + 1) * 2 - 1); // a leaf at rest 
 gl.useProgram(ribP.p);
 gl.uniformMatrix4fv(ribP.u.uVP, false, VP);
 gl.uniform3f(ribP.u.uAt, Math.cos(ang) * out, 0, right + (left - right) * smooth(g) + lift + (g < 0.5 ? bow : 0));
-gl.uniform1f(ribP.u.uDy, pull.x * 1.95);
-gl.uniform1f(ribP.u.uLamp, lamp * clamp(1.4 - Math.max(0, pull.x - 0.7) * 5));
+gl.uniform1f(ribP.u.uDy, rib2.dy);
+gl.uniform1f(ribP.u.uLamp, lamp);
+gl.uniform1f(ribP.u.uFade, rib2.fade);
 gl.uniform3fv(ribP.u.uLight, light);
 gl.uniform3fv(ribP.u.uEye, e);
 gl.uniform1i(ribP.u.uTex, 2);
@@ -839,7 +858,16 @@ gl.drawElements(gl.TRIANGLES, rib.n, gl.UNSIGNED_SHORT, 0);
 gl.depthMask(true);
 gl.disable(gl.BLEND);
 gl.uniform1f(ribP.u.uCast, 0);
+const ghost = rib2.fade < 0.999;
+if (ghost) {
+gl.enable(gl.BLEND);
+gl.depthMask(false);
+}
 gl.drawElements(gl.TRIANGLES, rib.n, gl.UNSIGNED_SHORT, 0);
+if (ghost) {
+gl.depthMask(true);
+gl.disable(gl.BLEND);
+}
 }
 const spread = Math.round(x);
 if (spread !== shown) {
@@ -849,7 +877,9 @@ const q = spreads[spread];
 const s = q?.kind === 'story' ? stories[q.i] : null;
 sec.classList.toggle('has-story', !!s || spread === plate);
 sec.classList.toggle('is-open', spread > 0);
+const said = at.textContent;
 at.textContent = s ? s.groupName : spread === 0 ? 'Scroll to open' : spread === 1 ? 'Journal' : spread >= 2 && spread <= 4 ? 'Contents' : spread === plate ? 'Plants' : '';
+if (!calm && said !== at.textContent) at.animate([{ opacity: 0, transform: 'translate3d(0,.35em,0)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
 if (s) {
 open.href = s.url;
 open.textContent = 'Read this story';
@@ -869,17 +899,53 @@ intro.style.visibility = k > 0.01 ? '' : 'hidden';
 intro.style.transform = `translate3d(0,${((1 - k) * -1.6).toFixed(2)}rem,0)`;
 }
 }
-const goTo = (k) => {
-const b = box(sec);
-scrollTo({ top: b.top + (clamp(k, 0, ENDS) / ENDS) * (b.height - page.h), behavior: 'smooth' });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let gliding = 0;
+let aim = null;
+const letGo = () => {
+cancelAnimationFrame(gliding);
+gliding = 0;
+aim = null;
+hush(false);
+removeEventListener('wheel', letGo, true);
+removeEventListener('touchstart', letGo, true);
 };
+const glide = (to) => {
+const b = box(sec);
+const len = b.height - page.h;
+const top = b.top + (to / ENDS) * len;
+if (gliding) letGo();
+const y0 = scrollY;
+const d = top - y0;
+if (Math.abs(d) < 1) return;
+if (calm) return scrollTo({ top, behavior: 'instant' });
+const steps = Math.abs(d) / (len / ENDS);
+const T = Math.min(2600, (tall() ? 1100 : 1300) * (steps < 0.5 ? 0.72 : 1) + Math.max(0, steps - 1) * 340); // across a phone's spread, a shorter walk
+const t0 = performance.now();
+aim = to;
+hush(true);
+addEventListener('wheel', letGo, { capture: true, passive: true });
+addEventListener('touchstart', letGo, { capture: true, passive: true });
+const step = (now) => {
+const k = Math.min(1, (now - t0) / T);
+scrollTo({ top: y0 + d * (0.5 * k + 0.25 * (1 - Math.cos(Math.PI * k))), behavior: 'instant' });
+if (k < 1) gliding = requestAnimationFrame(step);
+else letGo();
+};
+gliding = requestAnimationFrame(step);
+};
+const goTo = (k) => glide(clamp(k, 0, ENDS));
 function keepLabel() {
 const here = Math.max(0, shown);
 const mine = kept && placeOf() === here;
 const back = kept && here < 1;
 sec.classList.toggle('is-kept', !!mine);
 keep.hidden = !spreads[here] && !back;
-keep.lastElementChild.textContent = back ? 'Back to your page' : mine ? 'Take the bookmark out' : 'Bookmark this page';
+const word = back ? 'Back to your page' : mine ? 'Take the bookmark out' : 'Bookmark this page';
+if (keep.lastElementChild.textContent !== word) {
+keep.lastElementChild.textContent = word;
+if (!calm && !keep.hidden) keep.lastElementChild.animate([{ opacity: 0, transform: 'translate3d(.3em,0,0)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
 keep.setAttribute('aria-pressed', !!mine);
 toList.hidden = here < 1 || here === 2; // the way back, from anywhere
 }
@@ -897,7 +963,7 @@ toList.addEventListener('click', () => goTo(2));
 const go = (by) => {
 const b = box(sec);
 const len = b.height - page.h;
-const now = clamp((page.y - b.top) / len) * ENDS;
+const now = aim ?? clamp((page.y - b.top) / len) * ENDS;
 let to;
 if (tall()) {
 const RIGHT = 0.22;
@@ -906,11 +972,10 @@ const f = now - i;
 let right = f > 0.11 && f < 0.6;
 if (f >= 0.6) { i += 1; right = false; }
 if (i < 1) right = false;
-if (by > 0) to = i < 1 ? 1 : right ? i + 1 : i + RIGHT;
-else to = right ? i : i <= 1 ? 0 : i - 1 + RIGHT;
+if (by > 0) to = i < 1 ? 1 + RIGHT : right ? i + 1 : i + RIGHT;
+else to = right ? (i <= 1 ? 0 : i) : i <= 1 ? 0 : i - 1 + RIGHT;
 } else to = Math.round(now) + by;
-to = clamp(to, 0, ENDS);
-scrollTo({ top: b.top + (to / ENDS) * len, behavior: 'smooth' });
+glide(clamp(to, 0, ENDS));
 };
 sec.querySelectorAll('[data-book-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.bookGo))));
 addEventListener('keydown', (e) => {
@@ -1004,6 +1069,6 @@ scene(sec, (dt, t, top, h) => {
 if (lost) return;
 const to = clamp(-top / Math.max(1, h - page.h));
 if (turn.x < 0) turn.x = to;
-draw(t, dt, follow(turn, to, dt, 165));
+draw(t, dt, follow(turn, to, dt, 200));
 });
 }

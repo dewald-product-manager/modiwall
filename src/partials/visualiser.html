@@ -2,7 +2,7 @@
   <div class="vis__stage" data-vis-stage>
     <canvas class="vis__photo" data-vis-photo aria-hidden="true"></canvas>
     <div class="vis__lamp" aria-hidden="true"></div>
-    <div class="vis__plane" data-vis-plane aria-hidden="true"><canvas class="vis__peb" data-vis-peb></canvas><canvas data-vis-wall></canvas><canvas class="vis__trough" data-vis-trough></canvas></div>
+    <div class="vis__with" data-vis-with><div class="vis__plane" data-vis-plane aria-hidden="true"><canvas class="vis__peb" data-vis-peb></canvas><canvas data-vis-wall></canvas><canvas class="vis__trough" data-vis-trough></canvas></div></div>
     <canvas class="vis__fg" data-vis-fg aria-hidden="true"></canvas>
     <svg class="vis__svg" aria-hidden="true"><polygon data-vis-line></polygon></svg>
     <button class="vis__corner" type="button" data-corner aria-label="Top left corner. Move with the arrow keys"></button>
@@ -10,7 +10,8 @@
     <button class="vis__corner" type="button" data-corner aria-label="Bottom right corner. Move with the arrow keys"></button>
     <button class="vis__corner" type="button" data-corner aria-label="Bottom left corner. Move with the arrow keys"></button>
     <div class="vis__sun" aria-hidden="true"></div>
-    <div class="vis__tools"><div class="day" role="group" aria-label="Light"><button type="button" data-vis-light="0" aria-pressed="false" aria-label="Morning light" title="Morning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M7.500 18a4.500 4.500 0 0 1 9 0M12 8.500V6M6.300 11.300 4.600 9.600M17.700 11.300l1.700-1.700"/></svg></button><button type="button" data-vis-light="1" aria-pressed="true" aria-label="Midday light" title="Midday"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 3.500V5M12 19v1.500M3.500 12H5M19 12h1.500M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/></svg></button><button type="button" data-vis-light="2" aria-pressed="false" aria-label="Evening light" title="Evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/></svg></button></div><button type="button" data-vis-bare>Hold to compare</button><button type="button" data-vis-save>Save picture</button></div>
+    <div class="vis__cmp" data-vis-cmp hidden><span class="vis__cmp-l" aria-hidden="true">Before</span><span class="vis__cmp-r" aria-hidden="true">With Modiwall</span><button class="vis__cmp-h" type="button" role="slider" aria-label="Drag to compare your wall before and with Modiwall" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-vis-cmp-h><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5 4.5 12 9 16.5M15 7.5l4.5 4.5-4.5 4.5"/></svg></button></div>
+    <div class="vis__tools"><div class="day" role="group" aria-label="Light"><button type="button" data-vis-light="0" aria-pressed="false" aria-label="Morning light" title="Morning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M7.500 18a4.500 4.500 0 0 1 9 0M12 8.500V6M6.300 11.300 4.600 9.600M17.700 11.300l1.700-1.700"/></svg></button><button type="button" data-vis-light="1" aria-pressed="true" aria-label="Midday light" title="Midday"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 3.500V5M12 19v1.500M3.500 12H5M19 12h1.500M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/></svg></button><button type="button" data-vis-light="2" aria-pressed="false" aria-label="Evening light" title="Evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/></svg></button></div><label class="vis__shoot"><input class="vh" type="file" accept="image/*" data-vis-file><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.3"/></svg><span>Add your photo</span></label><button type="button" data-vis-cmp-go aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M4.5 6.5h5v11h-5zM14.5 6.5h5v11h-5z"/></svg><span>Before and after</span></button><button type="button" data-vis-save><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Save picture</span></button></div>
     <div class="vis__wait"><svg class="mark lg lg-wait" viewBox="0 0 776 567" aria-label="Loading" role="img">{{> mark-paths}}</svg></div>
   </div>
   <div class="vis__panel">
@@ -23,10 +24,6 @@
         <div class="vis__dim"><span>Width</span><button class="step" type="button" data-vis-step="cols,-1" aria-label="Narrower">−</button><button class="step" type="button" data-vis-step="cols,1" aria-label="Wider">+</button></div>
         <div class="vis__dim"><span>Height</span><button class="step" type="button" data-vis-step="rows,-1" aria-label="Lower">−</button><button class="step" type="button" data-vis-step="rows,1" aria-label="Taller">+</button></div>
         <p role="status"><span data-vis-out></span> <span class="vis__area" data-vis-area></span></p>
-      </div>
-      <div class="vis__src">
-        <label class="btn btn--line"><input class="vh" type="file" accept="image/*" capture="environment" data-vis-file>Photograph your wall</label>
-        <label class="link vis__pick"><input class="vh" type="file" accept="image/*" data-vis-file>Choose a photo</label>
       </div>
       <a class="btn" data-vis-cta href="/get-a-quote.html">Commission this wall</a>
     </div>

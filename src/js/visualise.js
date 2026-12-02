@@ -3,6 +3,12 @@ import { frameWall } from './wall.js';
 import { picture } from './gl.js';
 
 const STEP = 0.5; // metres per panel
+// the reservoir: charcoal steel, standing proud of the panels, white pebbles on a grid over the water
+const TANK = { h: 0.3, d: 0.3, over: 0.03 }; // height, depth out from the wall, and how far it runs past the wall each side
+const EYE = 1.5; // the eye height the rooms were photographed at
+const PLINTH = 0.12; // the stone ledge along the rooms' wall the reservoir stands on
+// where the furniture before the wall sits in img/room/{k}-fg.webp, in metres on the wall plane (tools/render/fgmask.py)
+const FG = { in: { x: -6.6862, y: 1.5985, w: 13.2022, h: 1.8 }, out: { x: -5.04, y: 0.7345, w: 11.7, h: 0.936 } };
 
 /* CSS matrix3d that maps a w x h box onto four points */
 function quadMatrix(w, h, [a, b, c, d]) { // a top left, b top right, c bottom right, d bottom left
@@ -29,6 +35,10 @@ export async function initVisualiser(root) {
   const stage = $('[data-vis-stage]');
   const photo = $('[data-vis-photo]');
   const plane = $('[data-vis-plane]');
+  const wallC = $('[data-vis-wall]');
+  const pebC = $('[data-vis-peb]');
+  const tankC = $('[data-vis-trough]');
+  const fgC = $('[data-vis-fg]');
   const line = $('[data-vis-line]');
   const handles = [...root.querySelectorAll('[data-corner]')];
   const out = $('[data-vis-out]');
@@ -43,7 +53,7 @@ export async function initVisualiser(root) {
   let mood = [1, 1, 1];
 
   try {
-    frame = await frameWall(plane.querySelector('canvas'), stage);
+    frame = await frameWall(wallC, stage);
   } catch {
     root.classList.add('is-off');
     msg.textContent = 'This browser cannot draw the wall. Send us a photo instead and we will show you.';
@@ -53,8 +63,12 @@ export async function initVisualiser(root) {
   /* a room, or a terrace, to begin with: rendered bare, and known to the centimetre, so the wall stands in it to scale */
   const F = 14.4;
   const CY = 2.6;
+  const D_ROOM = 16; // the rooms' camera, this far from the wall
   const scenes = {};
   const scene = (k) => (scenes[k] ??= picture(new URL(`../img/room/${k}-0.avif`, import.meta.url).href));
+  const fronts = {};
+  const front = (k) => (fronts[k] ??= picture(new URL(`../img/room/${k}-fg.webp`, import.meta.url).href).catch(() => null));
+  let fg = null;
   let seen = { x: -4.4, y: -1.3, w: 8.8, h: 5 }; // metres of the scene on show
   let place = 'in';
   function look() {
@@ -67,9 +81,10 @@ export async function initVisualiser(root) {
   async function stand(k) {
     place = k;
     try {
-      const img = await scene(k);
+      const [img, f] = await Promise.all([scene(k), front(k)]);
       if (place !== k || state.source) return;
       bg = img;
+      fg = f;
       paint();
       size();
     } catch { /* the plain wall stays */ }
@@ -93,6 +108,15 @@ export async function initVisualiser(root) {
       const k = bg.width / F;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(bg, (seen.x + F / 2) * k, (CY - seen.y - seen.h + F / 2) * k, seen.w * k, seen.h * k, 0, 0, w, h);
+    }
+    // the furniture in front of the wall, laid back over the wall and its reservoir
+    fgC.width = w;
+    fgC.height = h;
+    const g = FG[place];
+    if (!state.source && bg && fg && g) {
+      const fc = fgC.getContext('2d');
+      fc.imageSmoothingQuality = 'high';
+      fc.drawImage(fg, ((g.x - seen.x) / seen.w) * w, ((seen.y + seen.h - g.y) / seen.h) * h, (g.w / seen.w) * w, (g.h / seen.h) * h);
     }
     light();
   }
@@ -128,7 +152,7 @@ export async function initVisualiser(root) {
       const X = (x) => (x - seen.x) / seen.w;
       const Y = (y) => 1 - (y - seen.y) / seen.h;
       const hw = (state.cols * STEP) / 2;
-      const foot = place === 'in' ? 0.7 : 0.46;
+      const foot = PLINTH + TANK.h;
       state.pts = [{ x: X(-hw), y: Y(foot + state.rows * STEP) }, { x: X(hw), y: Y(foot + state.rows * STEP) }, { x: X(hw), y: Y(foot) }, { x: X(-hw), y: Y(foot) }];
       return;
     }
@@ -146,12 +170,10 @@ export async function initVisualiser(root) {
     const target = Math.min(1000, Math.max(560, box.w * 0.8));
     m = Math.round(Math.min(150, Math.max(70, target / Math.max(state.cols, state.rows))));
     pad = Math.round(m * 0.95);
-    const c = plane.querySelector('canvas');
-    c.style.width = `${state.cols * m + pad * 2}px`;
-    c.style.height = `${state.rows * m + pad * 2}px`;
-    c.style.left = c.style.top = `${-pad}px`;
-    const trough = root.querySelector('[data-vis-trough]');
-    Object.assign(trough.style, { top: `${state.rows * m - 2}px`, left: `${-m * 0.03}px`, width: `${state.cols * m + m * 0.06}px`, height: `${Math.round(m * 0.44)}px` });
+    wallC.style.width = `${state.cols * m + pad * 2}px`;
+    wallC.style.height = `${state.rows * m + pad * 2}px`;
+    wallC.style.left = wallC.style.top = `${-pad}px`;
+    tank();
     evening();
     frame.set({ cols: state.cols, rows: state.rows, m, pad, style: state.style });
     const area = state.cols * state.rows * STEP * STEP;
@@ -160,6 +182,110 @@ export async function initVisualiser(root) {
     root.querySelector('[data-vis-area]').textContent = `${area % 1 ? area : area.toFixed(0)} m²`;
     cta.href = `get-a-quote.html?area=${area}`;
     fit();
+  }
+
+  /* the reservoir, drawn in the wall's own plane so it takes the wall's perspective. Its front face stands TANK.d out from
+     the panels, so it is seen a little larger and lower than the wall's foot; between its lip and the panels lie the
+     pebbles on its top, as much of them as the eye height allows. The pebbles lie under the planting, the front face
+     before it */
+  function tank() {
+    const q = m / STEP; // pixels to the metre on the wall plane
+    const dist = !state.source && bg ? D_ROOM : 4; // how far off the wall the picture was taken: the room's camera, or a phone's
+    const foot = PLINTH + TANK.h;
+    const f = dist / (dist - TANK.d); // the front face, nearer, is seen this much larger
+    const hw = (state.cols * STEP) / 2 + TANK.over;
+    const top = Math.max(0.8, (EYE - foot) * (f - 1) * q); // the top of the front face, below the wall's foot
+    const bot = (EYE - foot + TANK.h) * f * q - (EYE - foot) * q;
+    const x0 = (state.cols * m) / 2 - hw * f * q;
+    const W = hw * 2 * f * q;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const tuck = 0.04 * q; // the bed runs in under the panels' foot
+    const rows = state.rows * m;
+    const hold = (cv, x, y, w, h) => {
+      Object.assign(cv.style, { left: `${x.toFixed(2)}px`, top: `${y.toFixed(2)}px`, width: `${w.toFixed(2)}px`, height: `${h.toFixed(2)}px` });
+      cv.width = Math.max(1, Math.round(w * dpr));
+      cv.height = Math.max(1, Math.round(h * dpr));
+      const c = cv.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return c;
+    };
+    // the pebbles: white river stones, each its own size and tone, foreshortened as the top is seen from above
+    {
+      const h = top + tuck;
+      const c = hold(pebC, x0, rows - tuck, W, h);
+      c.fillStyle = '#3a3b3a';
+      c.fillRect(0, 0, W, h);
+      const squash = Math.min(1, top / q / TANK.d); // how much of the top's depth the eye sees
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const bands = 9;
+      const per = Math.round((W / q) * 34);
+      for (let b = 0; b < bands; b++) {
+        const y = tuck + top * ((b + 0.5) / bands); // back to front
+        for (let i = 0; i < per; i++) {
+          const r = (0.014 + rnd() * 0.012) * q;
+          const ry = Math.max(0.5, r * squash * (0.7 + rnd() * 0.35));
+          const x = rnd() * W;
+          const t = 212 + rnd() * 32;
+          const g = c.createRadialGradient(x - r * 0.3, y - ry * 0.5, 0, x, y, r * 1.1);
+          g.addColorStop(0, `rgb(${t + 8},${t + 6},${t})`);
+          g.addColorStop(1, `rgb(${t - 56},${t - 58},${t - 62})`);
+          c.fillStyle = g;
+          c.beginPath();
+          c.ellipse(x, y, r, ry, 0, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      // the planting's shade over the back of the bed
+      const sh = c.createLinearGradient(0, 0, 0, h);
+      sh.addColorStop(0, 'rgba(16,18,16,.85)');
+      sh.addColorStop(Math.min(0.95, (tuck + top * 0.3) / h), 'rgba(16,18,16,.3)');
+      sh.addColorStop(1, 'rgba(16,18,16,0)');
+      c.fillStyle = sh;
+      c.fillRect(0, 0, W, h);
+    }
+    // the front face: satin powder-coated steel, an off-black charcoal, a folded lip catching the light along its top
+    {
+      const h = bot - top;
+      const c = hold(tankC, x0, rows + top, W, h);
+      const v = c.createLinearGradient(0, 0, 0, h);
+      v.addColorStop(0, '#4b5056');
+      v.addColorStop(0.18, '#45494f');
+      v.addColorStop(0.7, '#3e4146');
+      v.addColorStop(1, '#33363a');
+      c.fillStyle = v;
+      c.fillRect(0, 0, W, h);
+      const a = c.createLinearGradient(0, 0, W, 0);
+      a.addColorStop(0, 'rgba(0,0,0,.16)');
+      a.addColorStop(0.28, 'rgba(255,255,255,.035)');
+      a.addColorStop(0.55, 'rgba(0,0,0,0)');
+      a.addColorStop(0.8, 'rgba(255,255,255,.03)');
+      a.addColorStop(1, 'rgba(0,0,0,.18)');
+      c.fillStyle = a;
+      c.fillRect(0, 0, W, h);
+      const lip = Math.max(1.5, 0.014 * q);
+      const l = c.createLinearGradient(0, 0, 0, lip);
+      l.addColorStop(0, 'rgba(255,255,255,.34)');
+      l.addColorStop(0.25, 'rgba(255,255,255,.12)');
+      l.addColorStop(1, 'rgba(255,255,255,.05)');
+      c.fillStyle = l;
+      c.fillRect(0, 0, W, lip);
+      c.fillStyle = 'rgba(0,0,0,.28)';
+      c.fillRect(0, lip, W, Math.max(0.6, lip * 0.18));
+      const e = Math.max(0.8, 0.004 * q); // the folded ends
+      c.fillStyle = 'rgba(255,255,255,.07)';
+      c.fillRect(0, 0, e, h);
+      c.fillStyle = 'rgba(0,0,0,.2)';
+      c.fillRect(W - e, 0, e, h);
+      c.fillStyle = 'rgba(0,0,0,.4)'; // where it meets the ledge
+      c.fillRect(0, h - Math.max(0.8, 0.006 * q), W, Math.max(0.8, 0.006 * q));
+      // and the colour of the room's light on the steel, as the planting takes it
+      const mx = Math.max(...mood);
+      c.globalCompositeOperation = 'multiply';
+      c.fillStyle = `rgb(${mood.map((v) => Math.round(255 * (0.55 + 0.45 * v / mx))).join(',')})`;
+      c.fillRect(0, 0, W, h);
+      c.globalCompositeOperation = 'source-over';
+    }
   }
 
   function fit() {
@@ -189,11 +315,44 @@ export async function initVisualiser(root) {
     evening();
     frame.W.draw();
   }));
-  const bare = root.querySelector('[data-vis-bare]');
-  const show = (v) => root.classList.toggle('is-bare', v);
-  bare.addEventListener('pointerdown', () => show(true));
-  for (const n of ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup']) bare.addEventListener(n, () => show(false));
-  bare.addEventListener('keydown', (e) => (e.key === ' ' || e.key === 'Enter') && show(true));
+  /* before and after: a divider across the picture, the wall as it is on its left and with the planting on its right */
+  const cmpGo = root.querySelector('[data-vis-cmp-go]');
+  const cmp = $('[data-vis-cmp]');
+  const knob = $('[data-vis-cmp-h]');
+  let cmpDrag = false;
+  const cut = (v, ease = false) => {
+    const c = Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
+    root.classList.toggle('is-sweep', ease);
+    root.style.setProperty('--cut', `${c}%`);
+    knob.setAttribute('aria-valuenow', Math.round(c));
+    knob.setAttribute('aria-valuetext', `${Math.round(c)}% shown before`);
+  };
+  const compare = (on) => {
+    cmpGo.setAttribute('aria-pressed', on);
+    cmp.hidden = !on;
+    root.classList.toggle('is-cmp', on);
+    cut(0);
+    if (on) requestAnimationFrame(() => requestAnimationFrame(() => cut(50, true))); // the divider sweeps in, so it is seen to move
+  };
+  cmpGo.addEventListener('click', () => compare(cmpGo.getAttribute('aria-pressed') !== 'true'));
+  const slide = (e) => {
+    const r = stage.getBoundingClientRect();
+    cut(((e.clientX - r.left) / r.width) * 100);
+  };
+  cmp.addEventListener('pointerdown', (e) => {
+    cmpDrag = true;
+    cmp.setPointerCapture(e.pointerId);
+    slide(e);
+    e.preventDefault();
+  });
+  cmp.addEventListener('pointermove', (e) => cmpDrag && slide(e));
+  for (const n of ['pointerup', 'pointercancel']) cmp.addEventListener(n, () => { cmpDrag = false; });
+  knob.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, Home: -100, End: 100 }[e.key];
+    if (d === undefined) return;
+    e.preventDefault();
+    cut(Number(knob.getAttribute('aria-valuenow')) + d);
+  });
 
   /* save: the wall is laid into the photo as a fine mesh of triangles */
   root.querySelector('[data-vis-save]').addEventListener('click', async () => {
@@ -206,6 +365,20 @@ export async function initVisualiser(root) {
     if (hour === 0) x.filter = 'sepia(.14) saturate(1.08) brightness(1.02)';
     x.drawImage(photo, 0, 0);
     x.filter = 'none';
+    // the wall with its reservoir: the pebbles under the planting, the front face before it
+    const k1 = bmp.width / (state.cols * m + pad * 2);
+    const all = document.createElement('canvas');
+    all.width = bmp.width;
+    all.height = bmp.height;
+    const ac = all.getContext('2d');
+    const lay = (cv) => {
+      ac.filter = hour === 2 ? 'brightness(.42)' : 'none';
+      ac.drawImage(cv, (parseFloat(cv.style.left) + pad) * k1, (parseFloat(cv.style.top) + pad) * k1, parseFloat(cv.style.width) * k1, parseFloat(cv.style.height) * k1);
+      ac.filter = 'none';
+    };
+    lay(pebC);
+    ac.drawImage(bmp, 0, 0);
+    lay(tankC);
     const M = new DOMMatrix(quadMatrix(state.cols * m, state.rows * m, state.pts.map((p) => ({ x: p.x * cv.width, y: p.y * cv.height }))));
     const W0 = state.cols * m + pad * 2;
     const H0 = state.rows * m + pad * 2;
@@ -226,9 +399,14 @@ export async function initVisualiser(root) {
       const d = at(u0, v0 + dv);
       x.save();
       x.setTransform((b.x - a.x) / du, (b.y - a.y) / du, (d.x - a.x) / dv, (d.y - a.y) / dv, a.x, a.y);
-      x.drawImage(bmp, u0 * sx, v0 * sy, du * sx, dv * sy, 0, 0, du + 0.8, dv + 0.8);
+      x.drawImage(all, u0 * sx, v0 * sy, du * sx, dv * sy, 0, 0, du + 0.8, dv + 0.8);
       x.restore();
     }
+    // and the furniture in front of it, as on screen
+    if (hour === 2) x.filter = 'brightness(.3) saturate(.72)';
+    if (hour === 0) x.filter = 'sepia(.14) saturate(1.08) brightness(1.02)';
+    x.drawImage(fgC, 0, 0);
+    x.filter = 'none';
     cv.toBlob((blob) => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -259,7 +437,7 @@ export async function initVisualiser(root) {
     fit();
   };
   stage.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.vis__tools')) return;
+    if (e.target.closest('.vis__tools, .vis__cmp')) return;
     const corner = e.target.closest('[data-corner]');
     const onWall = e.target.closest('[data-vis-plane], [data-vis-line]');
     if (!corner && !onWall) return;
