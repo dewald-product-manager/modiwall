@@ -768,16 +768,17 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
 .tl::backdrop { background: #030906; }
 .tl[open] { animation: tl-in .7s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes tl-in { from { opacity: 0; } to { opacity: 1; } }
-.tl__stage { position: relative; align-self: center; justify-self: center; width: min(100%, calc((100vh - 12rem) * 2880 / 2112)); aspect-ratio: 2880 / 2112; overflow: clip; background: #06130e; }
+.tl__stage { position: relative; align-self: center; justify-self: center; width: min(100%, calc((100vh - 15.5rem) * 2880 / 2112)); aspect-ratio: 2880 / 2112; overflow: clip; background: #06130e; }
 .tl__push { position: absolute; inset: 0; will-change: transform; transform-origin: 50% 46%; }
 .tl__f { position: absolute; inset: 0; will-change: opacity; }
 .tl__f :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tl__vig { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 12rem rgba(3, 9, 6, .45); }
 .tl.is-wait .tl__stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(243, 238, 228, .5); transform-origin: 0 50%; animation: tl-wait 1.2s ease-in-out infinite alternate; }
 @keyframes tl-wait { from { transform: scaleX(.05); } to { transform: scaleX(.6); } }
-.tl__hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 1rem clamp(1.4rem, 3vw, 3rem); width: min(100%, calc((100vh - 12rem) * 2880 / 2112)); justify-self: center; }
-.tl__yr { margin: 0; height: 1em; overflow: clip; font: 500 clamp(3rem, 6.4vw, 5.6rem)/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.02em; }
-.tl__col { display: block; will-change: transform; } .tl__col > span { display: block; height: 1em; }
+.tl__hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 1rem clamp(1.4rem, 3vw, 3rem); width: min(100%, calc((100vh - 15.5rem) * 2880 / 2112)); justify-self: center; }
+.tl__yr { margin: 0; height: 1.2em; overflow: clip; font: 500 clamp(3rem, 6.4vw, 5.6rem)/1.2 var(--serif); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.02em;
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); }   /* the year rolls in and out of a soft edge, never cut */
+.tl__col { display: block; will-change: transform; } .tl__col > span { display: block; height: 1.2em; }
 .tl__cap { margin: 0 0 .4rem; display: grid; gap: .35rem; }
 .tl__cap b { font: 500 .7rem/1.4 var(--font); letter-spacing: .26em; text-transform: uppercase; color: #e7e2d4; }
 .tl__cap span { font: italic 400 clamp(1.3rem, 1.9vw, 1.8rem)/1.2 var(--serif); color: #f3eee4; }
@@ -786,9 +787,41 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
   font: 500 .7rem/1 var(--font); letter-spacing: .24em; text-transform: uppercase; transition: background-size .6s, color .4s; }
 .tl__b:is(:hover, :focus-visible) { background-image: linear-gradient(#f3eee4, #f3eee4); }
 .tl__again { color: #f3eee4; background-image: linear-gradient(#b9b16a, #b9b16a); }
-.tl__bar { height: 1px; background: rgba(243, 238, 228, .16); width: min(100%, calc((100vh - 12rem) * 2880 / 2112)); justify-self: center; }
-.tl__bar i { display: block; height: 100%; background: #b9b16a; transform: scaleX(0); transform-origin: 0 50%; }
-@media (max-width: 700px) { .tl__hud { grid-template-columns: auto minmax(0, 1fr); } .tl__ctl { grid-column: 1 / -1; } .tl__stage, .tl__hud, .tl__bar { width: 100%; } }
+/* the scrubber: a fine line that fills with the years, a small pale handle to take hold of, and a mark for each photograph */
+.tl__scrub { --p: 0; position: relative; width: min(100%, calc((100vh - 15.5rem) * 2880 / 2112)); justify-self: center; padding-bottom: 1.5rem; }
+.tl__scrub input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 1.75rem; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.tl__scrub input:focus { outline: none; }
+.tl__scrub input::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(#b9b16a, #b9b16a) 0 0 / calc(var(--p) * 100%) 100% no-repeat, rgba(243, 238, 228, .18); }
+.tl__scrub input::-moz-range-track { height: 2px; border-radius: 1px; background: rgba(243, 238, 228, .18); }
+.tl__scrub input::-moz-range-progress { height: 2px; background: #b9b16a; }
+.tl__scrub input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; margin-top: calc(1px - .475rem); border: 0; border-radius: 50%; background: #f3eee4; box-shadow: 0 0 0 .3rem rgba(185, 177, 106, .22), 0 1px 6px rgba(0, 0, 0, .5); transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s; }
+.tl__scrub input::-moz-range-thumb { width: .95rem; height: .95rem; border: 0; border-radius: 50%; background: #f3eee4; box-shadow: 0 0 0 .3rem rgba(185, 177, 106, .22), 0 1px 6px rgba(0, 0, 0, .5); transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s; }
+.tl__scrub input:is(:hover, :active)::-webkit-slider-thumb { transform: scale(1.2); box-shadow: 0 0 0 .45rem rgba(185, 177, 106, .3), 0 1px 6px rgba(0, 0, 0, .5); }
+.tl__scrub input:is(:hover, :active)::-moz-range-thumb { transform: scale(1.2); box-shadow: 0 0 0 .45rem rgba(185, 177, 106, .3), 0 1px 6px rgba(0, 0, 0, .5); }
+.tl__scrub input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #030906, 0 0 0 4px #f3eee4; }
+.tl__scrub input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px #030906, 0 0 0 4px #f3eee4; }
+.tl__ticks { position: absolute; left: .475rem; right: .475rem; bottom: 0; height: 1.5rem; pointer-events: none; }
+.tl__tick { position: absolute; top: 0; transform: translateX(-50%); padding: .55rem .2rem 0; background: none; border: 0; color: rgba(243, 238, 228, .45); cursor: pointer; pointer-events: auto; white-space: nowrap;
+  font: 500 .6rem/1 var(--font); letter-spacing: .2em; text-transform: uppercase; transition: color .45s; }
+.tl__tick::before { content: ''; position: absolute; left: 50%; top: -.35rem; width: 1px; height: .5rem; background: currentColor; }
+.tl__tick:first-child { transform: none; padding-left: 0; } .tl__tick:first-child::before { left: 0; }
+.tl__tick i { font-style: normal; } .tl__short { display: none; }
+.tl__tick:is(.on, :hover, :focus-visible) { color: #f3eee4; outline: none; }
+.tl__tick.on::before { background: #b9b16a; }
+@media (max-width: 700px) {
+  .tl { grid-template-rows: auto auto auto; align-content: center; }
+  .tl__hud { grid-template-columns: auto minmax(0, 1fr); } .tl__ctl { grid-column: 1 / -1; } .tl__stage, .tl__hud, .tl__scrub { width: 100%; }
+  .tl__long { display: none; } .tl__short { display: inline; } .tl__tick { letter-spacing: .06em; font-size: .58rem; padding-inline: 0; }
+}
+/* a photograph on the page opens the run at its own year */
+.jy-yr__l .tl-open { cursor: zoom-in; }
+/* on a narrow screen the five photographs are one row to swipe through, each settling in place, the next in sight */
+@media (max-width: 900px) {
+  .jy-yr__l { display: flex; gap: .9rem; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin-inline: calc(var(--gut) * -1); padding: 0 var(--gut) .2rem; scroll-padding-inline: var(--gut); align-items: start; }
+  .jy-yr__l::-webkit-scrollbar { display: none; }
+  .jy-yr__l li, .jy-yr__l li:last-child { flex: 0 0 min(74vw, 22rem); width: auto; grid-column: auto; justify-self: auto; scroll-snap-align: start; }
+}
 @media (prefers-reduced-motion: reduce) { .tl[open] { animation: none; } }
 
 /* ---- leaving a scene. A long jump dissolves into the colour of where it lands (main.js), so no book, walk or wall is

@@ -639,7 +639,7 @@ $$('[data-prov]', provs).forEach((x) => x.classList.toggle('on', x.dataset.prov 
 });
 for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years'], ['[data-timelapse]', 'timelapse']]) {
 const el = $(sel);
-if (el) import('./reel.js?v=4bea3bc0').then((m) => m[fn](el));
+if (el) import('./reel.js?v=30772de6').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
 if (form) import('./form.js?v=c2f091d7').then((m) => m.initForm(form));
