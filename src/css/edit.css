@@ -208,10 +208,10 @@ body:has(.art) { background: var(--cream); }
 @media (max-width: 700px) { .art__b > h2 { padding-left: 2.4rem; } .art__b > h2 ~ :is(p, ul), .art__b blockquote, .art__src { margin-left: 0; } .art__b blockquote { margin-right: 0; } }
 
 /* ---- the journey: founding, two lanes of growth, one wall over six years, and how the house is run ---- */
-.jy-h .ph__t .kick { margin: 0; color: var(--lime); }
+
 .jy-h h1 { max-width: 12ch; }
 /* on a wide screen the two sentences set as two even lines, so the opening fits the screen */
-@media (min-width: 801px) { .jy-h h1 { font-size: clamp(3.6rem, 6.4vw, 7.4rem); line-height: 1.02; max-width: 12em; text-wrap: balance; } .jy-h h1 em { padding-right: .04em; } .jy-h .ph__t { gap: 1.7rem; } }
+@media (min-width: 801px) { .jy-h h1 { font-size: clamp(3.6rem, 6.9vw, 7.9rem); line-height: .92; max-width: 12em; text-wrap: balance; } .jy-h h1 em { padding-right: .04em; } }
 .jy-pro__g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 6vw, 7rem); align-items: start; }
 .jy-pro__g h2 { font-size: clamp(3rem, 6.2vw, 6.6rem); line-height: .94; color: var(--ink); }
 .jy-pro__t p { margin: 0 0 1.2em; max-width: 34em; font-size: 1.1rem; line-height: 1.8; }
