@@ -1122,8 +1122,8 @@ export async function initSystem(sec) {
     };
     bind(2, leafTex[0]);
     bind(3, leafTex[1]);
-    // shadows keep time with the light, not with the screen
-    if (t - shadeAt > (Math.abs(p - drawnAt) > 0.0002 ? 0.0145 : 0.031)) {
+    // shadows are drawn again only when the light moves with the scroll: the swaying leaves never set them crawling
+    if (shadeAt < -1e8 || (Math.abs(p - drawnAt) > 0.0002 && t - shadeAt > 0.0145)) {
       shadeAt = t;
       drawnAt = p;
       lightM = L;

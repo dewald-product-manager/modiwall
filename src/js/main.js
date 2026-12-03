@@ -111,10 +111,12 @@ $$('.lume').forEach((l) => l.addEventListener('transitionend', (e) => {
   if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('done');
 }));
 
-/* ---- hero wall: starts after the first paint ---- */
+/* ---- hero wall: its code and its planting are fetched at once, alongside the page; it starts after the first paint ---- */
 const hero = $('[data-hero]');
 if (hero) {
-  const start = () => import('./wall.js').then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
+  const wall = import('./wall.js');
+  wall.then((m) => m.loadPlate('in-midday')).catch(() => {});
+  const start = () => wall.then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
   if (document.readyState === 'complete') start();
   else requestAnimationFrame(() => setTimeout(start, 0));
 }

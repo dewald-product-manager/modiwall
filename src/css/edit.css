@@ -566,8 +566,8 @@ body:has(.art) { background: var(--cream); }
 
 /* ---- light through leaves: low sun from a window, broken by the shadows of a delicious monster and a heart-leaf
    philodendron, traced from the site's own cut-outs. On paper it is a pale beam with the leaves' shade inside it; on dark
-   grounds it is the beam itself. Every edge fades to nothing, so no section meets the next on a line. It moves as
-   leaves do, very slowly ---- */
+   grounds it is the beam itself. Every edge fades to nothing, so no section meets the next on a line. It holds still:
+   no shade crawls across the page ---- */
 :is(.sec, .cta, .lit) { --sun-m: url(../img/fx/beam-a.webp); --sun-l: url(../img/fx/beam-a.webp); --sun-at: right top; --sun-o: 100% 0; --sun-c: transparent; --sun-w: rgba(255, 253, 247, .6); position: relative; isolation: isolate; }
 :is(.sec, .cta, .lit):nth-of-type(even) { --sun-m: url(../img/fx/beam-b.webp); --sun-l: url(../img/fx/beam-b.webp); --sun-at: left top; --sun-o: 0 0; }
 /* no shadow without the plant that casts it: the grounds carry only window light; leaf shade comes with the potted plants */
@@ -578,12 +578,10 @@ section.potted::before { content: none; }
   --sun-fade: linear-gradient(transparent, rgba(0, 0, 0, .3) 4rem, #000 14rem);
   -webkit-mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat, var(--sun-fade) 0 0 / 100% 100% no-repeat; -webkit-mask-composite: source-in;
   mask: var(--sun-m) var(--sun-at) / max(64rem, 82%) auto no-repeat, var(--sun-fade) 0 0 / 100% 100% no-repeat; mask-composite: intersect;
-  transform-origin: var(--sun-o); animation: sun-sway 19s ease-in-out infinite alternate; }
+  }
 :is(.sec, .cta, .lit)::after { background: var(--sun-c); }
 :is(.sec, .cta, .lit)::before { background: var(--sun-w); -webkit-mask-image: var(--sun-l), var(--sun-fade); mask-image: var(--sun-l), var(--sun-fade); }
 :is(.dusk, .lit, .prov, .jy, .record, .cta, .im)::before { content: none; }
-@keyframes sun-sway { 0% { transform: none; } 50% { transform: rotate(.5deg) translate3d(.4rem, .2rem, 0); } 100% { transform: rotate(-.35deg) translate3d(-.3rem, .35rem, 0); } }
-@media (prefers-reduced-motion: reduce) { :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { animation: none; } }
 @media (max-width: 800px) { :is(.sec, .cta, .lit)::before, :is(.sec, .cta, .lit)::after { -webkit-mask-size: 170% auto, 100% 100%; mask-size: 170% auto, 100% 100%; } }
 .cta { padding-bottom: var(--sec); }
 

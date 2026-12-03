@@ -1,5 +1,5 @@
 
-import { frameWall } from './wall.js?v=332f138d';
+import { frameWall } from './wall.js?v=082bde9b';
 import { picture } from './gl.js?v=2ded2b0b';
 const STEP = 0.5; // metres per panel
 const TANK = { h: 0.3, d: 0.3, over: 0.03 }; // height, depth out from the wall, and how far it runs past the wall each side

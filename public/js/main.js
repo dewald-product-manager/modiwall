@@ -96,21 +96,23 @@ if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('
 }));
 const hero = $('[data-hero]');
 if (hero) {
-const start = () => import('./wall.js?v=332f138d').then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
+const wall = import('./wall.js?v=082bde9b');
+wall.then((m) => m.loadPlate('in-midday')).catch(() => {});
+const start = () => wall.then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
 if (document.readyState === 'complete') start();
 else requestAnimationFrame(() => setTimeout(start, 0));
 }
 const vis = $('[data-vis]');
-if (vis) import('./visualise.js?v=5140472a').then((m) => m.initVisualiser(vis));
+if (vis) import('./visualise.js?v=cc45b584').then((m) => m.initVisualiser(vis));
 const system = $('[data-system]');
 if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=89edc33a')).then((m) => m.initSystem(system));
+quiet(system, 1.1).then(() => import('./system.js?v=33087bf5')).then((m) => m.initSystem(system));
 }, { rootMargin: '260% 0px' });
 near.observe(system);
-if (system.getBoundingClientRect().top < innerHeight * 2.2) import('./system.js?v=89edc33a').then((m) => m.prime().catch(() => {}));
+if (system.getBoundingClientRect().top < innerHeight * 2.2) import('./system.js?v=33087bf5').then((m) => m.prime().catch(() => {}));
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
@@ -594,16 +596,16 @@ img.addEventListener('pointerup', up);
 img.addEventListener('pointercancel', up);
 box.addEventListener('close', () => home(false));
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=439592c8', 'initBook'], ['[data-names]', './tale.js?v=adbd8a3a', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=439592c8', 'initBook'], ['[data-names]', './tale.js?v=57834e8a', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=439592c8' ? import('./book.js?v=439592c8') : import('./tale.js?v=adbd8a3a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=439592c8' ? import('./book.js?v=439592c8') : import('./tale.js?v=57834e8a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));
 const plants = $('[data-plants]');
-if (plants) import('./plants.js?v=358af9d5').then((x) => x.initPlants(plants));
+if (plants) import('./plants.js?v=acd6c0fe').then((x) => x.initPlants(plants));
 const cut = $('[data-cut]');
 if (cut) {
 const near = new IntersectionObserver(([e]) => {

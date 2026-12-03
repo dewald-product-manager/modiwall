@@ -1054,7 +1054,7 @@ gl.bindTexture(gl.TEXTURE_2D, tex);
 };
 bind(2, leafTex[0]);
 bind(3, leafTex[1]);
-if (t - shadeAt > (Math.abs(p - drawnAt) > 0.0002 ? 0.0145 : 0.031)) {
+if (shadeAt < -1e8 || (Math.abs(p - drawnAt) > 0.0002 && t - shadeAt > 0.0145)) {
 shadeAt = t;
 drawnAt = p;
 lightM = L;
