@@ -1419,11 +1419,10 @@ html { -webkit-tap-highlight-color: transparent; }
   .years__d { bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
 }
 /* the journey's hero on a phone: the grown plant in view, the seedlings stepping down to its left */
-/* the journey's opening: the seedlings grow from left to right, so the picture is drawn wider and held to its right edge:
-   the row climbs across the frame to the full young plant, which stands whole in the light */
-.jy-h .ph__img { inset: 0 0 0 20%; }
+/* the journey's opening: the picture keeps its place beside the words, held to its right edge so the largest young
+   plant stands whole in the light at the end of the row */
 .jy-h .ph__img img { object-position: 100% 62%; }
-@media (max-width: 800px) { .jy-h .ph__img { inset: 0; } .jy-h .ph__img img { object-position: 79% 50%; } }
+@media (max-width: 800px) { .jy-h .ph__img img { object-position: 76% 50%; } }
 /* ---- phones: the plants' and the journal's scenes open full, the bar clear over them with the menu alone ---- */
 @media (max-width: 1020px) {
   :root:not(.menu-open) .top.is-clear { background: transparent; box-shadow: none; color: #fff; }
