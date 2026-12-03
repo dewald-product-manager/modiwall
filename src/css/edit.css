@@ -224,16 +224,29 @@ body:has(.art) { background: var(--cream); }
 .jy .head h2 { color: #f3eee4; } .jy .head > .lede { color: #dfe6e1; }
 .jy__lanes, .jy__s { display: grid; grid-template-columns: minmax(11rem, .9fr) minmax(0, 1.4fr) minmax(0, 1.4fr); column-gap: clamp(1.6rem, 4vw, 4.6rem); }
 .jy__lanes { padding-bottom: 1rem; font: 500 .68rem/1 var(--font); letter-spacing: .28em; text-transform: uppercase; color: var(--lime); }
-.jy__l { list-style: none; margin: 0; padding: 0; counter-reset: stage; position: relative; }
-/* the line the story grows along: it fills as the reader goes down */
-.jy__l::before, .jy__l::after { content: ''; position: absolute; top: 0; bottom: 0; left: .45rem; width: 1px; background: rgba(243, 238, 228, .16); }
-.jy__l::after { background: var(--lime); transform-origin: 50% 0; transform: scaleY(1); }
-@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .jy__l::after { animation: jy-grow linear both; animation-timeline: view(); animation-range: entry 30% exit 60%; } } }
-@keyframes jy-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+/* the line the story grows along: a faint rail that fills with green down to where the reader is, a soft bud of light
+   at its tip (main.js sets --jy-p; without scripts the line is simply full) */
+.jy__l { --jy-p: 1; list-style: none; margin: 0; padding: 0; counter-reset: stage; position: relative;
+  background: linear-gradient(rgba(243, 238, 228, .13), rgba(243, 238, 228, .13)) calc(.45rem - 1px) 0 / 2px 100% no-repeat; }
+.jy__l::before { content: ''; position: absolute; z-index: 1; top: 0; left: calc(.45rem - 1px); width: 2px; height: calc(var(--jy-p) * 100%); border-radius: 0 0 1px 1px;
+  background: linear-gradient(rgba(161, 232, 21, .25), var(--lime) 18rem); pointer-events: none; }
+.jy__l::after { content: ''; position: absolute; z-index: 1; left: .45rem; top: calc(var(--jy-p) * 100%); width: .5rem; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: #e9f7b8; box-shadow: 0 0 .5rem .15rem rgba(161, 232, 21, .75), 0 0 2.4rem .6rem rgba(161, 232, 21, .22); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.jy__l.is-live::after { opacity: 1; }
+.jy__l.is-done::after { opacity: 0; }
 .jy__s { counter-increment: stage; position: relative; padding: clamp(2.2rem, 4vw, 3.6rem) 0; border-top: 1px solid var(--hair); }
 .jy__y { position: relative; display: grid; gap: .6rem; align-content: start; padding-left: clamp(2.2rem, 3vw, 3rem); }
 /* the stage marker grows from a seed to a full leaf, one step at a time */
-.jy__y::before { content: ''; position: absolute; z-index: 1; left: .45rem; top: 1.7rem; width: calc(.4rem + var(--g, 0) * .16rem); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 .35rem #0a2a20; }
+.jy__y::before { content: ''; position: absolute; z-index: 2; left: .45rem; top: 1.7rem; width: calc(.4rem + var(--g, 0) * .16rem); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 .35rem #0a2a20;
+  transition: background-color .6s, box-shadow .6s, scale .6s cubic-bezier(.22, 1, .36, 1); }
+/* a stage not yet reached is an open ring; reached, it fills; the one being read glows, and its year is brightest */
+.jy__l.is-live .jy__s:not(.is-past) .jy__y::before { background: #0a2a20; box-shadow: 0 0 0 .35rem #0a2a20, inset 0 0 0 1.5px rgba(161, 232, 21, .55); }
+.jy__l.is-live .jy__s.is-on .jy__y::before { scale: 1.25; box-shadow: 0 0 0 .35rem #0a2a20, 0 0 0 .55rem rgba(161, 232, 21, .18), 0 0 1.6rem .3rem rgba(161, 232, 21, .35); }
+.jy__l.is-live .jy__y :is(span, i) { transition: opacity .6s, color .6s; }
+.jy__l.is-live .jy__s:not(.is-on) .jy__y span { opacity: .5; }
+.jy__l.is-live .jy__s:not(.is-on) .jy__y i { opacity: .6; }
+/* on a wide screen each year rides down the line beside its own story while it is read, then hands over to the next */
+@media (min-width: 901px) { .jy__l.is-live .jy__y { position: sticky; top: calc(46vh - 1.7rem); align-self: start; } }
 .jy__s:nth-child(1) { --g: 0; } .jy__s:nth-child(2) { --g: 1; } .jy__s:nth-child(3) { --g: 2; } .jy__s:nth-child(4) { --g: 3; } .jy__s:nth-child(5) { --g: 4; } .jy__s:nth-child(6) { --g: 5; } .jy__s:nth-child(7) { --g: 6; }
 .jy__y span { font: 500 clamp(2.8rem, 4.6vw, 4.8rem)/.9 var(--serif); font-variant-numeric: lining-nums; letter-spacing: -.01em; color: #f3eee4; }
 .jy__y i { font-family: var(--serif); font-size: 1.3rem; color: var(--lime); }

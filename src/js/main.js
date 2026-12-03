@@ -121,6 +121,37 @@ if (hero) {
   else requestAnimationFrame(() => setTimeout(start, 0));
 }
 
+/* ---- the journey's line: it fills to where the reader is (46% down the screen), each stage it passes fills its ring,
+   and the one being read glows. Works the same in every browser; nothing is drawn while it is off screen ---- */
+const jyl = $('.jy__l');
+if (jyl) {
+  const steps = [...jyl.children];
+  let raf = 0, on = false, lastP = -1, lastK = -2;
+  const draw = () => {
+    raf = 0;
+    const r = jyl.getBoundingClientRect();
+    const at = innerHeight * 0.46;
+    const p = Math.max(0, Math.min(1, (at - r.top) / r.height));
+    if (Math.abs(p - lastP) > 0.0004) { jyl.style.setProperty('--jy-p', p.toFixed(4)); lastP = p; }
+    jyl.classList.toggle('is-done', p <= 0 || p >= 1);
+    let k = -1;
+    steps.forEach((s, i) => {
+      const y = s.querySelector('.jy__y');
+      const past = (y || s).getBoundingClientRect().top + 22 <= at || p >= 1; // its ring, 1.7rem down its year
+      s.classList.toggle('is-past', past);
+      if (past) k = i;
+    });
+    if (k !== lastK) { steps.forEach((s, i) => s.classList.toggle('is-on', i === k)); lastK = k; }
+  };
+  const ask = () => { if (on && !raf) raf = requestAnimationFrame(draw); };
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; ask(); }, { rootMargin: '20% 0px' }).observe(jyl);
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask, { passive: true });
+  jyl.classList.add('is-live');
+  on = true;
+  draw();
+}
+
 /* ---- visualiser ---- */
 const vis = $('[data-vis]');
 if (vis) import('./visualise.js').then((m) => m.initVisualiser(vis));
