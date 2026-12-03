@@ -26,7 +26,7 @@ const LEAF_VS = `${COMMON}
 layout(location=0) in vec2 aG; layout(location=1) in vec4 aR; layout(location=2) in vec4 aB; layout(location=3) in vec4 aZ; layout(location=4) in vec2 aS;
 uniform vec2 uShade; uniform float uN; uniform int uRips; uniform sampler2D uHull, uShape;
 out vec2 vUv; out vec2 vPx; flat out float vId; out float vYoung; out float vFace; out float vZ; out float vT; flat out float vA; flat out float vSeed; out float vSun; out vec2 vRest; out float vOpen; out float vUnder;
-out float vH; flat out vec3 vRot; out vec2 vNod;
+out float vH; flat out vec3 vRot; out vec2 vNod; out vec2 vG;
 void main(){
 vec2 q = (aR.xy - uOrigin) / uCell;
 float g = texture(uCells, q / uGrid).r;
@@ -100,6 +100,7 @@ vPx = px; vId = aZ.z; vYoung = 1. - smoothstep(.35, 1., k); vFace = ca; vZ = zt;
 vec2 ua = q + vec2(-.35, -1.1), ub = q + vec2(-.9, -.35);
 float over = min(texture(uCells, ua / uGrid).r * step(0., ua.y), texture(uCells, ub / uGrid).r * step(0., ub.x));
 vOpen = 1. - over * over;
+vG = q / uGrid;                                               // where it stands in the planting, 0..1 across and down
 vec2 ud = q + vec2(0., .62); vUnder = 1. - (ud.y < uGrid.y ? texture(uCells, ud / uGrid).r : 0.);
 #endif
 vec2 cl = px / uRes * 2. - 1.;
@@ -108,7 +109,7 @@ gl_Position = k <= .001 || vA <= .001 ? vec4(2., 2., 2., 1.) : vec4(cl.x, -cl.y,
 const LEAF_FS = `${COMMON}
 uniform float uMask; uniform sampler2D uH; uniform float uDbg; // DEBUG
 in vec2 vUv; in vec2 vPx; flat in float vId; in float vYoung; in float vFace; in float vZ; in float vT; flat in float vA; flat in float vSeed; in float vSun; in vec2 vRest; in float vOpen; in float vUnder; out vec4 o;
-in float vH; flat in vec3 vRot; in vec2 vNod;
+in float vH; flat in vec3 vRot; in vec2 vNod; in vec2 vG;
 const vec3 SUN = vec3(-.55, -.78, .6);                         // towards the sun the plants were traced in: high, from the left
 float hAt(vec2 q, float lod){ return textureLod(uH, vec2(q.x / uRes.x, 1. - q.y / uRes.y), lod).r * ${HR}. - ${HB}.; }
 float at(vec2 uv){ ivec2 n = textureSize(uId, 0); ivec2 p = ivec2(floor(uv * vec2(n))); p = ((p % n) + n) % n; vec4 c = texelFetch(uId, p, 0); return floor(c.r * 255. + .5) + floor(c.g * 255. + .5) * 256. == vId ? .25 : 0.; }
@@ -132,7 +133,7 @@ sh = tuck * tuck * .7;
 float lit = 1. - sh * .9;
 float rel = clamp((max(dot(N, S), 0.) + .12) / (max(dot(N0, S), 0.) + .12), .6, 1.5);  // turned towards the sun or away from it
 col *= 1. - x.r + x.r * mix(1., vSun, uKey) * lit * rel;      // only the direct part of the light moves
-col *= 1. + (max(dot(N, S), 0.) - .54) * .5 * x.r * lit;       // and a little more of the leaf's own form
+col *= 1. + (max(dot(N, S), 0.) - .54) * .72 * x.r * lit;      // and more of the leaf's own form: its ribs, cups and folds
 col *= (1. - ao * mix(.78, .5, x.r)) * (1. - sh * .28 * (1. - x.r));
 float shade = clamp(sh * x.r * .9 + ao * .75, 0., 1.);
 float ly = dot(col, vec3(.2126, .7152, .0722));
@@ -144,6 +145,8 @@ vec3 spec = vec3(.94, .97, .9) * (pow(nh, 90. * gloss) * .14 * gloss + pow(nh, 1
 col += spec * sun * smoothstep(.0, .25, ly + .05);
 col += vec3(.7, .8, .78) * fres * .05 * (1. - ao) * (1. - sh * .6);   // the sky along a leaf's turned edge
 col += col * vec3(.38, .6, .05) * clamp(-dot(N, S) + .15, 0., 1.) * lit * (1. - ao) * .5;
+float toS = smoothstep(-.15, .65, dot(N, S)) * (1. - ao * .5);
+col *= mix(vec3(.9, .96, .9), vec3(1.07, 1.05, .95), toS);
 float s2 = fract(vSeed * 7.31);                               // no two leaves quite the same green
 col *= vec3(1. + (s2 - .5) * .07, 1. + (vSeed - .5) * .05, 1. - (s2 - .5) * .06);
 vec2 w = vPx / uM;
@@ -151,6 +154,7 @@ vec2 pd = vPx - uPtr.xy; col *= 1. + exp(-dot(pd, pd) / (uM * uM * 2.2)) * uPtr.
 col = mix(col, pow(col, vec3(.72)) * vec3(1.16, 1.12, .62), vYoung * .62);
 col *= mix(.62, 1., clamp(vFace, 0., 1.));
 col *= .9 + .2 * smoothstep(.35, 1., vT);                      // the tip, out in the light, a little brighter
+col *= (1.1 - .22 * smoothstep(0., 1., vG.x * .45 + vG.y * .55)) * (1. - .1 * smoothstep(.78, 1., vG.y));
 float wetf = uWater.y * exp(-pow((vPx.y - uWater.x) / (uM * .5), 2.)), trail = uWater.y * smoothstep(uWater.x + uM * .2, uWater.x - uM * .4, vPx.y) * smoothstep(uWater.x - uM * 3.2, uWater.x - uM * .4, vPx.y);
 float glint = pow(clamp(1. - abs(n.x * .7 + n.y * .5 - .34 + .12 * sin(vPx.x * .09 + vPx.y * .21 - uT * 6.)) * 2.4, 0., 1.), 5.);
 col = col * (1. - .16 * max(wetf, trail)) + vec3(.75, .86, .9) * glint * (wetf * .55 + trail * .26) * smoothstep(.1, .5, vZ + .25);
@@ -160,6 +164,7 @@ col *= vec3(uAmb) * mix(vec3(.55, .78, 1.15), vec3(1.), uAmb) + vec3(1.5, 1.2, .
 float lb = dot(col, vec3(.2126, .7152, .0722));
 col *= (lb > .72 ? (.72 + (lb - .72) / (1. + (lb - .72) * 2.2)) / lb : 1.);
 col = mix(col, vec3(dot(col, vec3(.333))), smoothstep(.95, 1.3, max(col.r, max(col.g, col.b))) * .4);
+vec3 cc = clamp(col, 0., 1.); col = mix(col, cc * cc * (3. - 2. * cc), .16);   // a gentle curve: deeper shade, clearer light
 vec3 L = texture(uLight, vRest).rgb; L *= L * 2.;
 L = mix(L, max(L, vec3(.46 + .36 * vZ) * (1. - ao * .5)), vOpen * .7);
 L *= 1. - vUnder * .42 * (1. - vZ * .75) * smoothstep(.0, .8, vT * .6 + .4);   // it turns under at its foot
@@ -179,8 +184,13 @@ vec2 wp = uCentre + (px - uCentre) / uZoom;
 vec2 q = (wp - uOrigin) / uCell;
 vec2 f = smoothstep(vec2(-.02), vec2(.16), q) * smoothstep(vec2(-.02), vec2(.16), uGrid - q);
 float g = texture(uCells, q / uGrid).r * f.x * f.y;
-vec2 s0 = uShadowOn > .5 ? textureLod(uShadow, vQ, 0.).rg : vec2(0.), s2 = uShadowOn > .5 ? textureLod(uShadow, vQ, 2.2).rg : vec2(0.);
-float sh = uShadowOn > .5 ? clamp(s0.r * .62 + s2.r * .5, 0., 1.) * .8 + max(s0.g * .32, s2.g * .3) * (1. - s0.r * .5) : 0.;
+float sh = 0.;
+for (int i = 1; i <= 6; i++) {
+vec2 qq = q - vec2(.5, .7) * float(i) * .16;
+float inside = step(0., qq.x) * step(0., qq.y) * step(qq.x, uGrid.x) * step(qq.y, uGrid.y);
+sh += texture(uCells, qq / uGrid).r * inside * (1. - float(i) * .1);
+}
+sh = clamp(sh / 4.2, 0., 1.) * (1. - g) * .9;
 sh = clamp(sh + (hash(gl_FragCoord.xy) - .5) / 160., 0., 1.);
 float rag = noise(wp / uM * 11.) * .6 + noise(wp / uM * 27.) * .4;
 vec3 c = mix(vec3(.010, .020, .012), vec3(.028, .052, .026), rag) * uAmb;

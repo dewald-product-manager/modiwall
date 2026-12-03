@@ -96,14 +96,14 @@ if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('
 }));
 const hero = $('[data-hero]');
 if (hero) {
-const wall = import('./wall.js?v=082bde9b');
+const wall = import('./wall.js?v=a2ea931e');
 wall.then((m) => m.loadPlate('in-midday')).catch(() => {});
 const start = () => wall.then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
 if (document.readyState === 'complete') start();
 else requestAnimationFrame(() => setTimeout(start, 0));
 }
 const vis = $('[data-vis]');
-if (vis) import('./visualise.js?v=cc45b584').then((m) => m.initVisualiser(vis));
+if (vis) import('./visualise.js?v=e78bdf77').then((m) => m.initVisualiser(vis));
 const system = $('[data-system]');
 if (system) {
 const near = new IntersectionObserver(([e]) => {
@@ -596,16 +596,16 @@ img.addEventListener('pointerup', up);
 img.addEventListener('pointercancel', up);
 box.addEventListener('close', () => home(false));
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=439592c8', 'initBook'], ['[data-names]', './tale.js?v=57834e8a', 'clearing']]) {
+for (const [sel, file, fn] of [['[data-book]', './book.js?v=439592c8', 'initBook'], ['[data-names]', './tale.js?v=61eade04', 'clearing']]) {
 const el = $(sel);
 if (!el) continue;
 if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=439592c8' ? import('./book.js?v=439592c8') : import('./tale.js?v=57834e8a')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+else (file === './book.js?v=439592c8' ? import('./book.js?v=439592c8') : import('./tale.js?v=61eade04')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));
 const plants = $('[data-plants]');
-if (plants) import('./plants.js?v=acd6c0fe').then((x) => x.initPlants(plants));
+if (plants) import('./plants.js?v=b73b61dc').then((x) => x.initPlants(plants));
 const cut = $('[data-cut]');
 if (cut) {
 const near = new IntersectionObserver(([e]) => {
