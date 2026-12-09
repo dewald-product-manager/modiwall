@@ -679,6 +679,9 @@ const form = $('[data-form]');
 if (form) import('./form.js').then((m) => m.initForm(form));
 
 /* ---- phones: a quiet way to act, once the hero has passed ---- */
+// call and WhatsApp step aside while the footer, which lists every way to reach us, is on screen
+const fab = $('.reach-fab'), foot = $('footer');
+if (fab && foot) new IntersectionObserver(([e]) => fab.classList.toggle('away', e.isIntersecting)).observe(foot);
 const dock = $('[data-dock]');
 if (dock && ($('[data-form]') || vis)) {
   dock.remove(); // these pages already end in an action

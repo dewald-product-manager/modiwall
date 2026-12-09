@@ -598,6 +598,8 @@ if (el) import('./reel.js?v=30772de6').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
 if (form) import('./form.js?v=9b381cd5').then((m) => m.initForm(form));
+const fab = $('.reach-fab'), foot = $('footer');
+if (fab && foot) new IntersectionObserver(([e]) => fab.classList.toggle('away', e.isIntersecting)).observe(foot);
 const dock = $('[data-dock]');
 if (dock && ($('[data-form]') || vis)) {
 dock.remove(); // these pages already end in an action
