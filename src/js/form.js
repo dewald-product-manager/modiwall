@@ -1,8 +1,7 @@
-/* The commission: five short steps, our own walls beside them, a drawing to scale, and nothing typed is ever lost.
-   Without scripts the same form shows all steps at once. */
+/* The quote: one page of five questions, the size first, with the wall drawn to scale beside it as it is answered,
+   and nothing typed is ever lost. Without scripts the same form shows, without the drawing. */
 import { html } from './html.js';
 import { createElevation } from './elevation.js';
-import { initVine } from './vine.js';
 
 const RULES = {
   name: (v) => (v.trim().length < 2 ? 'Enter your name.' : ''),
@@ -17,13 +16,9 @@ export function initForm(form) {
   const $ = (s) => page.querySelector(s);
   const el = (n) => form.elements[n];
   const msg = form.querySelector('[data-msg]');
-  const steps = [...form.querySelectorAll('[data-step]')];
-  const back = form.querySelector('[data-back]');
-  const next = form.querySelector('[data-next]');
   const send = form.querySelector('[type=submit]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const started = Date.now();
-  let at = 0;
   let sized = false; // only send a size the visitor actually gave
 
   /* the wall can be pulled to size by its corner */
@@ -53,21 +48,6 @@ export function initForm(form) {
     grip.addEventListener('pointerup', off);
     grip.addEventListener('pointercancel', off);
   }
-  /* beside each question, one of our own walls */
-  const shots = [...page.querySelectorAll('[data-shot]')];
-  // the pictures behind the later answers are fetched only once the form is begun, so the first one arrives at once
-  const warm = () => shots[0]?.parentElement.classList.add('is-warm');
-  page.addEventListener('pointerdown', warm, { once: true, passive: true });
-  page.addEventListener('focusin', warm, { once: true });
-  setTimeout(warm, 6000);
-  const shot = (k) => (k !== 'start' && warm(), shots).forEach((n) => {
-    const now = n.dataset.shot === k;
-    if (n.classList.contains('on') === now) return;
-    n.classList.toggle('was', !now && n.classList.contains('on'));
-    n.classList.toggle('on', now);
-    const img = n.querySelector('img');
-    if (now) img.loading = 'eager';
-  });
   /* ---- the drawing and the sentence ---- */
   const picked = (n) => form.querySelector(`[name=${n}]:checked`)?.value ?? '';
   let saying = 0;
@@ -94,7 +74,6 @@ export function initForm(form) {
     $('[data-w]').textContent = `${num(w)} m`;
     $('[data-h]').textContent = `${num(h)} m`;
     room.size(w, h);
-    shot(at === 4 ? 'reply' : at > 0 && picked('where') ? picked('where') : picked('wall') || 'start');
     const v = Number(el('area').value) || w * h;
     $('[data-area]').textContent = `${num(v)} m²`;
     const kind = { living: 'A living wall', artificial: 'An artificial wall', unsure: 'A wall' }[picked('wall')] ?? 'A wall';
@@ -155,48 +134,8 @@ export function initForm(form) {
     el(name).addEventListener('input', () => el(name).hasAttribute('aria-invalid') && setError(name, RULES[name](el(name).value)));
   }
 
-  /* ---- steps ---- */
-  const show = (n, focus = true) => {
-    const dir = n >= at ? 1 : -1;
-    at = Math.max(0, Math.min(steps.length - 1, n));
-    steps.forEach((s, i) => {
-      s.hidden = i !== at;
-      s.style.setProperty('--dir', dir);
-    });
-    back.hidden = at === 0;
-    next.hidden = at === steps.length - 1;
-    send.hidden = at !== steps.length - 1;
-    page.dataset.at = at;
-    draw();
-    page.style.setProperty('--done', (at / (steps.length - 1)).toFixed(3));
-    $('[data-count]').textContent = `Step ${at + 1} of ${steps.length}`;
-    page.dispatchEvent(new CustomEvent('mw:step', { detail: { at } }));
-    if (focus) steps[at].querySelector('[data-focus]')?.focus({ preventScroll: true });
-    if (focus && form.getBoundingClientRect().top < 0) form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  };
-  page.classList.add('is-steps');
-  initVine(page);
-  page.addEventListener('mw:go', (e) => show(e.detail));
-  next.addEventListener('click', () => show(at + 1));
-  back.addEventListener('click', () => show(at - 1));
-  // choosing a picture moves on by itself, for a pointer; keyboard users stay in control
-  let byPointer = false;
-  form.addEventListener('pointerdown', (e) => { byPointer = !!e.target.closest('.pick'); });
-  form.addEventListener('keydown', (e) => {
-    byPointer = false;
-    if (e.key !== 'Enter' || e.target.matches('textarea, button, a')) return;
-    if (at < steps.length - 1) {
-      e.preventDefault();
-      show(at + 1);
-    }
-  });
-  form.addEventListener('change', (e) => {
-    if (byPointer && e.target.closest('.pick') && at < 2) {
-      const here = at;
-      setTimeout(() => at === here && show(at + 1), 620);
-    }
-  });
-  show(0, false);
+  /* ---- one page: the drawing stays beside every question ---- */
+  page.classList.add('is-one');
 
   /* ---- send ---- */
   form.noValidate = true;
@@ -209,8 +148,8 @@ export function initForm(form) {
     form.querySelector('[data-e="consent"]').textContent = ok ? '' : 'Tick this box so we may reply to you.';
     if (!ok) bad.push('consent');
     if (bad.length) {
-      show(steps.findIndex((s) => s.contains(el(bad[0]))), false);
-      el(bad[0]).focus();
+      el(bad[0]).scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      el(bad[0]).focus({ preventScroll: true });
       return;
     }
     const data = new FormData(form);
@@ -227,13 +166,10 @@ export function initForm(form) {
       const done = document.createElement('div');
       done.className = 'sent';
       done.tabIndex = -1;
-      done.innerHTML = html('<h2>Planted.</h2><p class="lede"></p><a class="btn" href="vertical-garden.html">Walk through our walls</a>');
-      done.querySelector('p').textContent = `Thank you, ${data.get('name')}. Your commission request has been sent, and we will reply to ${data.get('email')}.`;
+      done.innerHTML = html('<h2>Planted.</h2><p class="lede"></p><a class="btn" href="vertical-garden.html">See our walls</a>');
+      done.querySelector('p').textContent = `Thank you, ${data.get('name')}. Your quote request has been sent, and we will reply to ${data.get('email')}.`;
       form.replaceWith(done);
       page.classList.add('is-sent');
-      page.dataset.at = steps.length;
-      page.dispatchEvent(new CustomEvent('mw:step', { detail: { at: steps.length - 1, sent: true } }));
-      page.style.setProperty('--done', 1);
       done.focus();
       done.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
     } catch (err) {
@@ -242,7 +178,7 @@ export function initForm(form) {
       msg.textContent = `${err.message && err.message.length < 140 && !/fetch|JSON|abort|timed|Unexpected/i.test(err.message) ? err.message : 'Your request was not sent. What you typed is still here, so you can try again.'} `;
       const lines = [...data].filter(([k, v]) => v && !['website', 'elapsed', 'consent'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n');
       const a = document.createElement('a');
-      a.href = `mailto:info@modiwall.com?subject=${encodeURIComponent('Commission request')}&body=${encodeURIComponent(lines)}`;
+      a.href = `mailto:info@modiwall.com?subject=${encodeURIComponent('Quote request')}&body=${encodeURIComponent(lines)}`;
       a.textContent = 'Or send it by email instead.';
       msg.append(a);
     } finally {

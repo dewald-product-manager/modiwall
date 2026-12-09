@@ -21,6 +21,20 @@ only = set(sys.argv[1:])  # optional: names to rebuild
 manifest = {}
 
 
+# Every photograph is set lighter than its master (asked for in December 2026: the pictures read too dark).
+# A gamma below 1 opens the shadows and middle tones and leaves white where it was; black products are opened
+# further, so their channels and edges can be seen. "lift" in images.json overrides it for one picture (1 = as shot).
+LIFT = 0.82
+LIFT_PRODUCT = 0.74
+
+
+def lift(im, g):
+    if g == 1:
+        return im
+    lut = [round(255 * (i / 255) ** g) for i in range(256)]
+    return im.point(lut * 3)
+
+
 def trim(im):
     diff = ImageChops.difference(im, Image.new("RGB", im.size, "white"))
     box = diff.convert("L").point(lambda v: 255 if v > 18 else 0).getbbox()
@@ -34,6 +48,7 @@ for key, v in spec.items():
         im = im.crop(v["crop"])
     if v.get("white"):  # lift a studio grey background to pure white
         im = im.point(lambda p: min(255, round(p * 255 / 247)))
+    im = lift(im, v.get("lift", LIFT_PRODUCT if v.get("white") else LIFT if kind == "photo" else 1))
     if kind == "logo":
         im = trim(im)
     widths = [w for w in WIDTHS[kind] if w <= im.width] or [im.width]
@@ -57,7 +72,7 @@ for key, v in spec.items():
             os.path.join(OUT, f"{key}-{fallback}.jpg"), quality=80, optimize=True, progressive=True)
     avg = im.resize((1, 1), Image.BOX).getpixel((0, 0))
     manifest[key] = {
-        **{a: b for a, b in v.items() if a not in ("src", "crop", "white")},
+        **{a: b for a, b in v.items() if a not in ("src", "crop", "white", "lift")},
         "w": im.width, "h": im.height, "widths": widths, "fallback": fallback,
         "avg": "#%02x%02x%02x" % avg,
     }

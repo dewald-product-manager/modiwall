@@ -129,8 +129,7 @@ const helpers = {
   // optical heights, so every client carries the same weight on the page
   clients: () => [['netcare', 'Netcare', 4.9, 600, 479], ['hollard', 'Hollard', 2.9, 600, 159], ['sun-city', 'Sun City', 3.9, 600, 237], ['virgin-active', 'Virgin Active', 4.2, 600, 286], ['old-mutual', 'Old Mutual', 2.35, 600, 132], ['bidvest', 'Bidvest TopTurf', 4.1, 600, 313], ['nedbank-golf', 'Nedbank Golf Challenge', 5.6, 600, 600], ['torrecid', 'Torrecid', 2.9, 600, 176]]
     .map(([f, name, h, w, hh]) => `<li class="cl cl--${f}"><img src="/img/clients/${f}.svg" width="${w}" height="${hh}" alt="${name}" loading="lazy" decoding="async"></li>`).join(''),
-  // every wall: hung in the corridor by corridor.js, and laid out on the page below it
-  // every wall on the page; those marked 'page' are not also hung in the corridor
+  // every wall, as a card on the living walls page
   cards: (items) => items.map(([name, place, title, only]) => {
     const im = images[name];
     const at = (w) => `/img/${name}-${im.widths.find((x) => x >= w) ?? im.widths.at(-1)}.avif`;

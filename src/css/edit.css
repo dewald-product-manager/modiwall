@@ -1475,3 +1475,86 @@ img { color: transparent; font-size: 0; }
   .ch__l { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .rm__cap, .tile__cap2 { padding-bottom: .9rem; }
 }
+
+/* ---- the journal on a phone: no book, the stories from the top ---- */
+.jx__m { display: none; }
+@media (max-width: 800px) {
+  .book { display: none; }
+  .jx { padding-top: calc(var(--top) + 2.4rem); }
+  .jx__m { display: grid; gap: 1rem; margin-bottom: 2.6rem; }
+  .jx__m h1 { margin: 0; font-size: clamp(3.4rem, 16vw, 5.4rem); line-height: .95; letter-spacing: -.02em; }
+  .jx__m .lede { margin: 0; max-width: 24em; }
+  body:has(main > .book) .top:not(.is-stuck) { color: var(--forest); --lg-m: var(--forest); }
+}
+
+/* ---- every wall: the filters on the dark ground ---- */
+.dusk .filters { margin-bottom: clamp(2rem, 4vw, 3.4rem); }
+.dusk .filters button { background: rgba(255, 255, 255, .08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26); font-weight: 450; }
+.dusk .filters button:hover { background: rgba(255, 255, 255, .16); }
+.dusk .filters button[aria-pressed=true] { background: #fff; color: #14120e; box-shadow: none; }
+.ph--every .ph__img img { object-position: 50% 40%; }
+
+/* ---- home: one rendered room, still, the full width of the screen; a light veil only where the words stand ---- */
+.ph--home .ph__img { inset: 0; }
+.ph--home .ph__img img { object-position: 60% 50%; }
+.ph--home .ph__img::after { background: linear-gradient(90deg, rgba(4, 27, 20, .78) 0, rgba(4, 27, 20, .46) 30%, rgba(4, 27, 20, 0) 56%), linear-gradient(0deg, rgba(4, 27, 20, .5), transparent 30%); }
+.ph__note { position: absolute; right: var(--edge, var(--gut)); top: calc(var(--top) + 1rem); margin: 0; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .72); }
+@media (max-width: 800px) {
+  .ph--home .ph__img img { object-position: 50% 50%; }
+  .ph--home .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .9) 10%, rgba(4, 27, 20, .45) 50%, rgba(4, 27, 20, .2) 75%, rgba(4, 27, 20, .45)); }
+  .ph__note { top: calc(var(--top) + .6rem); bottom: auto; }
+}
+
+/* ---- the system, photographed: three pieces, what we make, and one wall going in ---- */
+#pieces .pieces img { object-fit: contain; background: #fff; padding: 4%; }
+.made__g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2.2rem); }
+.made__f { margin: 0; display: grid; gap: .8rem; align-content: start; }
+.made__f picture { display: block; overflow: clip; background: #fff; }
+.made__f img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; padding: 5%; background: #fff; }
+.made__f--big { grid-column: span 2; }
+.made__f--tall { grid-row: span 2; }
+.made__f--tall img { aspect-ratio: auto; height: 100%; min-height: 100%; }
+.made__f--tall picture { height: 100%; }
+.made__f figcaption, .build figcaption span { font-family: var(--serif); font-style: italic; font-size: 1.05rem; line-height: 1.4; }
+.build__g { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 1.8vw, 2rem); counter-reset: b; }
+.build__g figure { margin: 0; display: grid; gap: .9rem; }
+.build__g picture { display: block; overflow: clip; }
+.build__g img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+.build figcaption { display: grid; gap: .2rem; }
+.build figcaption b { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; }
+@media (max-width: 900px) {
+  .made__g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .made__f--big { grid-column: 1 / -1; }
+  .made__f--tall { grid-row: auto; }
+  .made__f--tall img { aspect-ratio: 3 / 4; height: auto; min-height: 0; }
+  .build__g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .made__g, .build__g { grid-template-columns: 1fr; } }
+
+/* ---- lighter pictures: the veils over every opening thinned to what the words need, the mixes shown at full light ---- */
+.ph__img::after { background: linear-gradient(90deg, var(--night) 0, rgba(6, 37, 28, .58) 24%, rgba(6, 37, 28, 0) 52%), linear-gradient(0deg, rgba(4, 27, 20, .62), transparent 30%), linear-gradient(180deg, rgba(4, 27, 20, .36), transparent 18%); }
+.ph--sys .ph__img::after { background: linear-gradient(90deg, var(--night) 0, rgba(6, 37, 28, .56) 16%, rgba(6, 37, 28, 0) 44%), linear-gradient(0deg, rgba(4, 27, 20, .66), transparent 30%), linear-gradient(180deg, rgba(4, 27, 20, .32), transparent 16%); }
+.mix__p img { filter: saturate(.92) brightness(.96); }
+@media (max-width: 800px) {
+  .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .9) 12%, rgba(6, 37, 28, .36) 55%, rgba(4, 27, 20, .5)); }
+  .ph--sys .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .94) 16%, rgba(4, 27, 20, .66) 40%, rgba(5, 32, 24, .28) 62%, rgba(4, 27, 20, .5)); }
+}
+
+/* ---- the quote on one page: every question shown, numbered in order, the drawing to scale always beside them ---- */
+.js .com.is-one .com__step, .js .com.is-one [type=submit] { display: grid; }
+.js .com.is-one [type=submit] { display: inline-flex; }
+.com.is-one form > div:first-child { counter-reset: q; display: grid; gap: clamp(3rem, 6vh, 4.6rem); }
+.com.is-one .com__step { counter-increment: q; }
+.com.is-one .com__q::before { content: 'Question ' counter(q) ' of 5'; }
+.com.is-one .com__step:first-child .com__q::before { content: 'Question 1 of 5 · The measurements'; }
+.com.is-one .com__note { opacity: 0; }
+.com.is-one .com__nav { position: sticky; bottom: 0; z-index: 2; padding-block: 1.2rem; background: linear-gradient(transparent, var(--paper, #f9f6ef) 30%); }
+.com.is-one .el__w b, .com.is-one .el__h b { text-shadow: 0 1px 12px rgba(0, 0, 0, .4); }
+@media (max-width: 1000px) {
+  .com.is-one .com__side { position: sticky; top: 4.6rem; z-index: 3; height: 36svh; }
+  .com.is-one .com__nav { position: static; background: none; }
+  .com.is-one .el__h b { left: auto; right: .7rem; translate: 0 -50%; }
+  .com.is-one .el__w b { bottom: auto; top: .5rem; }
+  .com.is-one .com__main { padding-top: 2.4rem; }
+  .com.is-one { padding-top: 4.6rem; }
+}

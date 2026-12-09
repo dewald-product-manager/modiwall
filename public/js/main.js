@@ -94,14 +94,6 @@ $$('[data-slot], [data-watch]').forEach((el) => io.observe(el));
 $$('.lume').forEach((l) => l.addEventListener('transitionend', (e) => {
 if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('done');
 }));
-const hero = $('[data-hero]');
-if (hero) {
-const wall = import('./wall.js?v=a2ea931e');
-wall.then((m) => m.loadPlate('in-midday')).catch(() => {});
-const start = () => wall.then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
-if (document.readyState === 'complete') start();
-else requestAnimationFrame(() => setTimeout(start, 0));
-}
 const jyl = $('.jy__l');
 if (jyl) {
 const steps = [...jyl.children];
@@ -137,10 +129,10 @@ if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=33087bf5')).then((m) => m.initSystem(system));
+quiet(system, 1.1).then(() => import('./system.js?v=7d62a8da')).then((m) => m.initSystem(system));
 }, { rootMargin: '260% 0px' });
 near.observe(system);
-if (system.getBoundingClientRect().top < innerHeight * 2.2) import('./system.js?v=33087bf5').then((m) => m.prime().catch(() => {}));
+if (system.getBoundingClientRect().top < innerHeight * 2.2) import('./system.js?v=7d62a8da').then((m) => m.prime().catch(() => {}));
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
@@ -345,43 +337,6 @@ setTimeout(() => { veil.remove(); busy = false; }, 1200);
 }, 560);
 });
 }
-const hallSec = $('.hall[data-hall-page]');
-if (hallSec && !reduced) {
-let skipped = false;
-let lastY = scrollY;
-let going = false;
-$$('.hall__exit, .hall__out', hallSec).forEach((a) => a.addEventListener('click', () => { skipped = true; }));
-if (hallSec.getBoundingClientRect().bottom < 0) skipped = true;          // the page was opened below the walk
-addEventListener('scroll', () => {
-const y = scrollY;
-const up = y < lastY;
-lastY = y;
-if (!up || !skipped || going) return;
-const r = hallSec.getBoundingClientRect();
-if (r.top > -innerHeight || r.bottom < innerHeight * 0.2 || r.bottom > innerHeight * 1.02) return;
-going = true;
-hush(true);
-const veil = document.createElement('div');
-veil.className = 'hop';
-veil.setAttribute('aria-hidden', 'true');
-veil.style.background = '#030906';
-document.body.append(veil);
-void veil.offsetWidth;
-veil.classList.add('on');
-const to = () => { scrollTo({ top: hallSec.offsetTop, behavior: 'instant' }); lastY = scrollY; };
-setTimeout(() => {
-to();
-skipped = false;
-setTimeout(() => requestAnimationFrame(() => {
-to();
-veil.classList.add('off');
-veil.classList.remove('on');
-setTimeout(() => hush(false), 500);
-setTimeout(() => { veil.remove(); going = false; }, 1200);
-}), 380);
-}, 560);
-}, { passive: true });
-}
 if (!reduced && 'IntersectionObserver' in window) {
 const PLATES = '.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .sp__i, .rcd__i, .art__img, .cards__p, .prov li > picture, section[aria-labelledby="all-h"] a > picture';
 const io = new IntersectionObserver((es) => {
@@ -442,40 +397,20 @@ body.animate({ height: ['0px', `${body.offsetHeight}px`] }, ease);
 });
 });
 const filters = $('[data-filters]');
-const hall = $('[data-hall-page]');
-if (hall) import('./corridor.js?v=1a5db643').then(async (m) => {
-const frames = $$('[data-frame]');
+if (filters) {
 const rows = $$('.cards li');
 const status = $('[data-filter-status]');
-const walk = await m.initCorridor(hall, frames, (a) => a.click());
 const pick = (b) => {
 $$('button', filters).forEach((x) => x.setAttribute('aria-pressed', x === b));
 rows.forEach((li) => { li.hidden = b.value !== 'all' && li.dataset.place !== b.value; });
-walk.filter(b.value);
 status.textContent = `${rows.filter((li) => !li.hidden).length} walls shown`;
 };
 filters.addEventListener('click', (e) => e.target.closest('button') && pick(e.target.closest('button')));
-if (/^#(health|work|hospitality|home)$/.test(location.hash)) pick($(`[value=${location.hash.slice(1)}]`, filters));
-const sound = $('[data-sound]');
-let play;
-sound.addEventListener('click', () => {
-play ??= m.ambience();
-const on = sound.getAttribute('aria-pressed') !== 'true';
-sound.setAttribute('aria-pressed', on);
-play(on);
-});
-const mute = () => {
-if (sound.getAttribute('aria-pressed') !== 'true') return;
-sound.setAttribute('aria-pressed', 'false');
-play?.(false);
-};
-$$('.hall__exit, .hall__out', hall).forEach((a) => a.addEventListener('click', mute));
-addEventListener('scroll', () => {
-const r = hall.getBoundingClientRect();
-if (r.bottom < innerHeight * 0.6 || r.top > innerHeight * 0.4) mute();
-}, { passive: true });
-document.addEventListener('visibilitychange', () => document.hidden && mute());
-});
+if (/^#(health|work|hospitality|home)$/.test(location.hash)) {
+pick($(`[value=${location.hash.slice(1)}]`, filters));
+requestAnimationFrame(() => filters.closest('section').scrollIntoView());
+}
+}
 const shots = $$('a[data-lightbox]');
 if (shots.length) {
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -624,25 +559,15 @@ img.addEventListener('pointerup', up);
 img.addEventListener('pointercancel', up);
 box.addEventListener('close', () => home(false));
 }
-for (const [sel, file, fn] of [['[data-book]', './book.js?v=439592c8', 'initBook'], ['[data-names]', './tale.js?v=61eade04', 'clearing']]) {
-const el = $(sel);
-if (!el) continue;
-if (reduced) el.classList.add('is-flat');
-else (file === './book.js?v=439592c8' ? import('./book.js?v=439592c8') : import('./tale.js?v=61eade04')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+const book = $('[data-book]');
+if (book && !matchMedia('(max-width: 800px)').matches) {
+if (reduced) book.classList.add('is-flat');
+else import('./book.js?v=439592c8').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));
 const plants = $('[data-plants]');
 if (plants) import('./plants.js?v=b73b61dc').then((x) => x.initPlants(plants));
-const cut = $('[data-cut]');
-if (cut) {
-const near = new IntersectionObserver(([e]) => {
-if (!e.isIntersecting) return;
-near.disconnect();
-quiet(cut, 1).then(() => import('./cut.js?v=942f1a85')).then((x) => x.initCut(cut)).catch(() => cut.classList.add('is-flat'));
-}, { rootMargin: '200% 0px' });
-near.observe(cut);
-}
 const pals = $('[data-pals]');
 if (pals) {
 const show = (b) => {
@@ -670,11 +595,9 @@ const el = $(sel);
 if (el) import('./reel.js?v=30772de6').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
-if (form) import('./form.js?v=c2f091d7').then((m) => m.initForm(form));
+if (form) import('./form.js?v=9b381cd5').then((m) => m.initForm(form));
 const dock = $('[data-dock]');
-if (dock && hero) {
-new IntersectionObserver(([e]) => dock.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero.closest('[data-pin]'));
-} else if (dock && ($('[data-form]') || vis)) {
+if (dock && ($('[data-form]') || vis)) {
 dock.remove(); // these pages already end in an action
 } else if (dock) {
 addEventListener('scroll', () => dock.classList.toggle('on', scrollY > 320), { passive: true });

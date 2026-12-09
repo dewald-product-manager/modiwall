@@ -4,15 +4,19 @@
 "description": "Modiwall living walls are planted for Netcare, Sun City, Virgin Active, Hollard, Old Mutual and more, with two South African Landscapers Institute gold awards.",
 "crumb": "Clients and awards"
 } -->
-<section class="names" data-names aria-labelledby="lit-h">
-  <div class="names__pin" data-stage>
-    <canvas class="names__c" data-wall aria-hidden="true"></canvas>
-    <div class="names__vig" aria-hidden="true"></div>
-    <div class="names__t"><h1 id="lit-h">In good company</h1><p class="lede">Hospitals, insurers, resorts and head offices. Part the leaves.</p></div>
-    <ul class="names__l" aria-label="Clients">
-{{js:names()}}
-    </ul>
-    <ol class="names__m" aria-label="Go to a client">{{js:nameMarks()}}</ol>
+<section class="ph ph--clients">
+  <div class="ph__img">{{eager sun-city | 200vh}}</div>
+  <div class="ph__t">
+    <p class="kick kick--rule ph__kick">Clients and awards</p>
+    <h1>In good <em>company</em></h1>
+    <p class="lede">Hospitals, insurers, resorts and head offices, beside private homes and estates. Each began with one wall, designed for one place.</p>
+  </div>
+</section>
+
+<section class="lit" data-lit aria-labelledby="cl-h">
+  <div class="wrap">
+    <div class="lit__h"><p class="kick" aria-hidden="true">Clients</p><h2 id="cl-h">They live with a <em>Modiwall</em></h2></div>
+    <div class="lit__w" data-lit-wall><ul class="logos" aria-label="Clients">{{js:clients()}}</ul></div>
   </div>
 </section>
 

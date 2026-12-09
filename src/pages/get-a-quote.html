@@ -1,13 +1,22 @@
 <!-- {
-"title": "Commission a Living Wall | Quotes and Design | Modiwall",
+"title": "Get a Quote for a Living Wall | Modiwall",
 "description": "Tell us the size of your wall, how much light it gets and where it is. Modiwall will quote for a living or artificial green wall anywhere in South Africa.",
-"crumb": "Commission a wall"
+"crumb": "Get a quote"
 } -->
-<section class="com" data-commission data-at="0">
+<section class="com" data-commission data-at="2">
   <div class="com__main">
-    <div class="com__top"><p class="kick">Commission a wall</p><h1 class="vh">Commission a wall</h1><p class="lede">Five short questions. Skip any you cannot answer.</p></div>
+    <div class="com__top"><p class="kick">Get a quote</p><h1 class="vh">Get a quote</h1><p class="lede">One page, five questions. Start with the size of the wall: the drawing beside it shows it to scale. Skip anything you cannot answer.</p></div>
     <form class="form" data-form action="/api/quote.php" method="post" accept-charset="utf-8">
       <div>
+        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">How big is the wall?</legend>
+          <p class="com__hint">Measurements matter most. Drag the corner of the wall in the drawing, use the sliders, or start from one of these. The figure beside it is 1.7 m tall.</p>
+          <div class="sizes">
+            <div class="presets"><button type="button" data-size="1.5,2"><i class="pz pz1"></i>A niche</button><button type="button" data-size="3,2.5"><i class="pz pz2"></i>A feature wall</button><button type="button" data-size="6,2.5"><i class="pz pz3"></i>A long wall</button><button type="button" data-size="4,5"><i class="pz pz4"></i>Double height</button></div>
+            <div class="slide"><label for="w">Width</label><output for="w" data-w>3 m</output><input id="w" name="w" type="range" min="1" max="12" step="0.5" value="3"></div>
+            <div class="slide"><label for="h">Height</label><output for="h" data-h>2.5 m</output><input id="h" name="h" type="range" min="1" max="5" step="0.5" value="2.5"></div>
+            <div class="f"><label for="area">Or the area, in square metres</label><input id="area" name="area" type="number" inputmode="decimal" min="0.25" max="2000" step="0.25" value="7.5"></div>
+          </div>
+        </fieldset>
         <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">What would you like to live with?</legend>
           <div class="picks">
             <label class="pick"><input type="radio" name="wall" value="living">{{img courtyard-bands | (min-width:1000px) 21vw, 46vw}}<span class="pick__t"><b>A living wall</b><span>Grown, watered and tended.</span></span></label>
@@ -20,15 +29,6 @@
             <label class="pick"><input type="radio" name="where" value="indoors">{{img stairs | (min-width:1000px) 25vw, 54vw}}<span class="pick__t"><b>Indoors</b><span>A room, a stair, an atrium.</span></span></label>
             <label class="pick"><input type="radio" name="where" value="outdoors">{{img pool | (min-width:1000px) 28vw, 61vw}}<span class="pick__t"><b>Outdoors</b><span>A patio, a pool, an entrance.</span></span></label>
             <label class="pick"><input type="radio" name="where" value="both">{{img slats | (min-width:1000px) 13vw, 30vw}}<span class="pick__t"><b>Between the two</b><span>Courtyards and covered terraces.</span></span></label>
-          </div>
-        </fieldset>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">How big is the wall?</legend>
-          <p class="com__hint">Drag the corner of the wall in the drawing, or start from one of these.</p>
-          <div class="sizes">
-            <div class="presets"><button type="button" data-size="1.5,2"><i class="pz pz1"></i>A niche</button><button type="button" data-size="3,2.5"><i class="pz pz2"></i>A feature wall</button><button type="button" data-size="6,2.5"><i class="pz pz3"></i>A long wall</button><button type="button" data-size="4,5"><i class="pz pz4"></i>Double height</button></div>
-            <div class="slide"><label for="w">Width</label><output for="w" data-w>3 m</output><input id="w" name="w" type="range" min="1" max="12" step="0.5" value="3"></div>
-            <div class="slide"><label for="h">Height</label><output for="h" data-h>2.5 m</output><input id="h" name="h" type="range" min="1" max="5" step="0.5" value="2.5"></div>
-            <div class="f"><label for="area">Or the area, in square metres</label><input id="area" name="area" type="number" inputmode="decimal" min="0.25" max="2000" step="0.25" value="7.5"></div>
           </div>
         </fieldset>
         <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Whose wall is it, and where?</legend>
@@ -54,25 +54,12 @@
         <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
       </div>
       <div class="com__nav">
-        <button class="plain" type="button" data-back hidden>Back</button>
-        <button class="btn" type="button" data-next>Continue</button>
-        <button class="btn" type="submit">Send commission request</button>
-        <p class="com__count" data-count aria-live="polite"></p>
+        <button class="btn" type="submit">Send quote request</button>
         <p class="form__msg" role="alert" data-msg></p>
       </div>
     </form>
   </div>
   <aside class="com__side">
-    <div class="com__shots" aria-hidden="true">
-      <div class="shot on" data-shot="start">{{img zanzibar | (min-width:1000px) max(58vw, 80vh), 100vw}}</div>
-      <div class="shot" data-shot="living">{{img courtyard-bands | (min-width:1000px) max(58vw, 130vh), max(100vw, 66vh)}}</div>
-      <div class="shot" data-shot="artificial">{{img art-rings | (min-width:1000px) max(58vw, 76vh), 100vw}}</div>
-      <div class="shot" data-shot="unsure">{{img skylight | (min-width:1000px) max(58vw, 76vh), 100vw}}</div>
-      <div class="shot" data-shot="indoors">{{img sofa | (min-width:1000px) max(58vw, 78vh), 100vw}}</div>
-      <div class="shot" data-shot="outdoors">{{img pool | (min-width:1000px) max(58vw, 172vh), max(100vw, 87vh)}}</div>
-      <div class="shot" data-shot="both">{{img white-court | (min-width:1000px) max(58vw, 137vh), max(100vw, 70vh)}}</div>
-      <div class="shot" data-shot="reply">{{img lanterns | (min-width:1000px) max(58vw, 76vh), 100vw}}</div>
-    </div>
     <div class="el" data-el aria-hidden="true">
       <img class="el__src" data-el-photo src="/img/zanzibar-detail-2048.avif" alt="" loading="lazy" decoding="async">
       <div class="el__floor" data-el-floor></div>
@@ -83,5 +70,4 @@
     </div>
     <div class="com__note" aria-hidden="true"><p class="com__say" data-sentence><span>A wall, and the room it belongs to.</span></p><p class="com__area" data-area>7.5 m²</p></div>
   </aside>
-  <div class="vine" data-vine><ol aria-label="Go to a question"><li><button type="button" data-vine-at><i></i><b>I</b><span>What</span></button></li><li><button type="button" data-vine-at><i></i><b>II</b><span>Where</span></button></li><li><button type="button" data-vine-at><i></i><b>III</b><span>Size</span></button></li><li><button type="button" data-vine-at><i></i><b>IV</b><span>Whose</span></button></li><li><button type="button" data-vine-at><i></i><b>V</b><span>Reply</span></button></li></ol></div>
 </section>

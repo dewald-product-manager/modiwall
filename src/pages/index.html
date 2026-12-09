@@ -13,26 +13,16 @@
 ]
 } -->
 <div class="loader" aria-hidden="true">{{> loader}}</div>
-<div class="hero-pin" data-pin>
-<section class="hero" data-hero aria-label="Grown for one address">
-  <div class="hero__copy" data-copy>
-    <h1 class="hero__h">
-      <span class="hero__big"><span class="hero__line"><span>Grown for</span></span> <span class="hero__line"><span>one address.</span></span></span>
-      <span class="hero__small">A living wall, designed, made and planted for a single place. Yours.</span>
-    </h1>
-    <p class="hero__k">A leader in South Africa. <em>Get yours now.</em></p>
-    <div class="hero__acts">
-      <a class="btn" href="/get-a-quote.html">Commission a wall</a>
-      <a class="link" href="/visualise.html">See it on your wall</a>
-    </div>
+<section class="ph ph--home" aria-label="Grown for one address">
+  <div class="ph__img">{{eager imagine-loft | 100vw}}</div>
+  <div class="ph__t">
+    <p class="kick kick--rule ph__kick">Living walls · South Africa, since 2012</p>
+    <h1>Grown for <em>one address</em>.</h1>
+    <p class="lede">A living wall, designed, made and planted for a single place. Yours.</p>
+    <div class="open__acts"><a class="btn" href="/get-a-quote.html">Get a quote</a><a class="link" href="/visualise.html">See it on your wall</a></div>
   </div>
-  <div class="hero__stage" data-stage></div>
-  <canvas class="hero__canvas" data-wall aria-hidden="true"></canvas>
-  <div class="hero__photo">{{img pendants | (min-width:800px) 53vw, 100vw}}</div>
-  <div class="hero__veil" aria-hidden="true"></div>
-  <p class="hero__say" aria-hidden="true"><span>No two</span> <span>grow alike.</span></p>
+  <p class="ph__note">Rendered illustration</p>
 </section>
-</div>
 
 <section class="mat" data-mat aria-label="What a living wall is">
   <div class="mat__pin">
@@ -70,42 +60,12 @@
     <div class="rooms2__end" data-room-end><div><p>Which wall in your house is still bare?</p><a class="btn" href="/visualise.html">See it on your wall</a><a class="link" href="/vertical-garden.html#home">More walls in private homes</a></div></div>
     <div class="rooms2__veil" aria-hidden="true"></div>
     <div class="rooms2__names" aria-hidden="true"><p data-room-name><b>The bathroom</b><span>A garden you can only reach barefoot.</span></p><p data-room-name><b>The double volume</b><span>Two storeys, one planting.</span></p><p data-room-name><b>The pool</b><span>Where a boundary used to be.</span></p><p data-room-name><b>The living room</b><span>Seen from the sofa, through steel and glass.</span></p><p data-room-name><b>The garden</b><span>Silver and grass, beside falling water.</span></p><p data-room-name><b>The staircase</b><span>Green at every landing.</span></p><p data-room-name><b>The stairwell</b><span>Grown past the ceiling.</span></p><p data-room-name><b>The lounge</b><span>It holds its own beside the art.</span></p><p data-room-name><b>The courtyard</b><span>Under a roof of glass.</span></p><p data-room-name><b>The music room</b><span>A window, framed in leaves.</span></p><p data-room-name><b>The view from the table</b><span>Dinner, looking out.</span></p><p data-room-name><b>The dining room</b><span>The quietest guest.</span></p></div>
-    <a class="mat__next rooms2__next" href="#imagine" aria-label="Past the rooms, on to the next section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+    <a class="mat__next rooms2__next" href="#night" aria-label="Past the rooms, on to the next section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
     <div class="rooms2__nav"><i aria-hidden="true"><i data-room-line></i></i><ol aria-label="Go to a room"><li><button type="button" data-room-go>Bathroom</button></li><li><button type="button" data-room-go>Double volume</button></li><li><button type="button" data-room-go>Pool</button></li><li><button type="button" data-room-go>Living room</button></li><li><button type="button" data-room-go>Garden</button></li><li><button type="button" data-room-go>Staircase</button></li><li><button type="button" data-room-go>Stairwell</button></li><li><button type="button" data-room-go>Lounge</button></li><li><button type="button" data-room-go>Courtyard</button></li><li><button type="button" data-room-go>Music room</button></li><li><button type="button" data-room-go>View from the table</button></li><li><button type="button" data-room-go>Dining room</button></li></ol></div>
   </div>
 </section>
 
-<section class="sec im" id="imagine" aria-labelledby="im-h">
-  <div class="wrap">
-    <p class="kick kick--rule" aria-hidden="true">Imagine with us — for architects, interior designers and creatives</p>
-    <div class="im__head">
-      <h2 id="im-h">This could be <em>yours</em>.</h2>
-      <div class="im__say">
-        <p class="lede">Eight rooms, eight ways of living. Each holds a Modiwall as it would stand there: on its own charcoal tank, planted for the light it would live in.</p>
-        <p class="im__note"><span>Illustrations</span>These rooms are renders, made to show the interior styles our walls belong in. The walls in them are drawn plant by plant from our own plantings, on our own grid.</p>
-      </div>
-    </div>
-    <figure class="im__lead">
-      <a href="/img/imagine-loft-2880.avif" data-lightbox data-cursor="View">{{img imagine-loft | (min-width:900px) 92vw, 100vw}}</a>
-      <figcaption><b>01</b><span>Industrial loft</span><i>Velvet: delicious monster, Boston fern, peace lily and peperomia</i></figcaption>
-    </figure>
-    <div class="im__g">
-      <figure class="im__f im__f--w"><a href="/img/imagine-brick-2880.avif" data-lightbox data-cursor="View">{{img imagine-brick | (min-width:900px) 56vw, 100vw}}</a><figcaption><b>02</b><span>Exposed brick</span><i>Canopy: every green there is</i></figcaption></figure>
-      <figure class="im__f im__f--t"><a href="/img/imagine-spa-2880.avif" data-lightbox data-cursor="View">{{img imagine-spa | (min-width:900px) 34vw, 100vw}}</a><figcaption><b>03</b><span>Patterned tile</span><i>Velvet, deep and glossy</i></figcaption></figure>
-      <figure class="im__f im__f--h"><a href="/img/imagine-kitchen-2880.avif" data-lightbox data-cursor="View">{{img imagine-kitchen | (min-width:900px) 45vw, 100vw}}</a><figcaption><b>04</b><span>Pale kitchen</span><i>Velvet: deep green and burgundy against the grey</i></figcaption></figure>
-      <figure class="im__f im__f--h"><a href="/img/imagine-sunlit-2880.avif" data-lightbox data-cursor="View">{{img imagine-sunlit | (min-width:900px) 45vw, 100vw}}</a><figcaption><b>05</b><span>Plaster and morning sun</span><i>Gold leaf, in the light it loves</i></figcaption></figure>
-      <figure class="im__f im__f--pan"><a href="/img/imagine-atrium-2880.avif" data-lightbox data-cursor="View">{{img imagine-atrium | (min-width:900px) 92vw, 100vw}}</a><figcaption><b>06</b><span>Hotel atrium</span><i>Seven metres: Gold leaf, Canopy and Velvet in bands</i></figcaption></figure>
-      <figure class="im__f im__f--h"><a href="/img/imagine-office-2880.avif" data-lightbox data-cursor="View">{{img imagine-office | (min-width:900px) 45vw, 100vw}}</a><figcaption><b>07</b><span>Workplace lounge</span><i>Canopy, the length of the room</i></figcaption></figure>
-      <figure class="im__f im__f--h"><a href="/img/imagine-concrete-2880.avif" data-lightbox data-cursor="View">{{img imagine-concrete | (min-width:900px) 45vw, 100vw}}</a><figcaption><b>08</b><span>Board-formed concrete</span><i>Velvet, deep against grey</i></figcaption></figure>
-    </div>
-    <div class="im__end">
-      <p>Which of these is closest to your room?</p>
-      <a class="btn" href="/visualise.html">See it on your wall</a><a class="link" href="/get-a-quote.html">Commission a wall</a>
-    </div>
-  </div>
-</section>
-
-<section class="night night--hold" data-night aria-labelledby="night-h">
+<section class="night night--hold" id="night" data-night aria-labelledby="night-h">
   <div class="night__pin">
     <canvas class="night__canvas" data-room aria-hidden="true"></canvas>
     <div class="night__t">

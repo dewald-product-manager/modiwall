@@ -371,5 +371,61 @@
  "imagine-concrete": {
   "src": "imagine-concrete.avif",
   "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa, on a tank in the floor's dark polished concrete"
+ },
+ "prod-panel": {
+  "src": "prod-panel.avif",
+  "alt": "The Modiwall panel, with its vertical water channels",
+  "white": true
+ },
+ "prod-grid": {
+  "src": "prod-grid.avif",
+  "alt": "The Modiwall grid that holds each vessel in place",
+  "white": true
+ },
+ "prod-vessel": {
+  "src": "prod-vessel.avif",
+  "alt": "A Modiwall vessel, with the two hooks that hold it to the grid",
+  "white": true
+ },
+ "prod-panel-vessels": {
+  "src": "prod-panel-vessels.avif",
+  "alt": "A Modiwall panel with its twenty vessels in four rows of five",
+  "white": true
+ },
+ "prod-panel-side": {
+  "src": "prod-panel-side.avif",
+  "alt": "A Modiwall panel and its vessels, seen from the side",
+  "white": true
+ },
+ "prod-wall": {
+  "src": "prod-wall.avif",
+  "alt": "Six Modiwall panels joined into a wall of one and a half square metres",
+  "white": true
+ },
+ "prod-planted": {
+  "src": "prod-planted.avif",
+  "alt": "A Modiwall vessel, planted and ready to hang",
+  "white": true
+ },
+ "prod-vessels": {
+  "src": "prod-vessels.avif",
+  "alt": "Three Modiwall vessels",
+  "white": true
+ },
+ "build-panels": {
+  "src": "build-panels.avif",
+  "alt": "Bare Modiwall panels fixed above the reservoir of a courtyard wall, before planting"
+ },
+ "build-column": {
+  "src": "build-column.avif",
+  "alt": "A courtyard column clad in Modiwall panels during installation"
+ },
+ "build-planted": {
+  "src": "build-planted.avif",
+  "alt": "The same courtyard wall on the day it was planted, with its fountain running"
+ },
+ "build-grown": {
+  "src": "build-grown.avif",
+  "alt": "The courtyard wall and fountain six months after planting"
  }
 }

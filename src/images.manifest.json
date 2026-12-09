@@ -11,7 +11,7 @@
    2662
   ],
   "fallback": 960,
-  "avg": "#888773"
+  "avg": "#93927e"
  },
  "monstera": {
   "alt": "Living wall of pothos and delicious monster in a home",
@@ -24,7 +24,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#697763"
+  "avg": "#778570"
  },
  "dining": {
   "alt": "Living wall behind a dining table in a South African home",
@@ -38,7 +38,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#77746c"
+  "avg": "#84827a"
  },
  "pendants": {
   "alt": "Double-height living wall column behind pendant lights",
@@ -51,7 +51,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#91988d"
+  "avg": "#9da399"
  },
  "reception-water": {
   "alt": "Double-height reception with living wall columns either side of a water feature",
@@ -64,7 +64,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#7c7371"
+  "avg": "#8a817e"
  },
  "courtyard-bands": {
   "alt": "Courtyard living wall planted in bands of fern, lime and burgundy foliage",
@@ -78,7 +78,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#808576"
+  "avg": "#8d9384"
  },
  "courtyard-frame": {
   "alt": "Framed outdoor vertical garden above a stone bench",
@@ -92,7 +92,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#858b72"
+  "avg": "#92987f"
  },
  "home-table": {
   "alt": "Trailing living wall beside a timber dining table",
@@ -106,7 +106,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#747565"
+  "avg": "#828372"
  },
  "inverroche": {
   "alt": "Green wall on the Inverroche stand in a retail concourse",
@@ -120,7 +120,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6c6e67"
+  "avg": "#7a7d75"
  },
  "pool": {
   "alt": "Living walls between stone pillars along a swimming pool",
@@ -134,7 +134,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#4e736d"
+  "avg": "#5b817a"
  },
  "bathroom": {
   "alt": "Living wall behind glass in a marble bathroom",
@@ -148,7 +148,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#696c6c"
+  "avg": "#777b7a"
  },
  "skylight": {
   "alt": "Vertical garden in a skylit courtyard",
@@ -161,7 +161,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#687476"
+  "avg": "#788384"
  },
  "office": {
   "alt": "Office living wall with spider plant, lime pothos and philodendron",
@@ -175,7 +175,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#4e5740"
+  "avg": "#5a644c"
  },
  "sun-city": {
   "alt": "Planted steel tree beneath the skylight of the Sun City Entertainment Centre",
@@ -189,7 +189,7 @@
    2746
   ],
   "fallback": 960,
-  "avg": "#61606a"
+  "avg": "#706f77"
  },
  "laboratory": {
   "alt": "Long living wall above the benches in a working laboratory",
@@ -203,7 +203,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#8d8d83"
+  "avg": "#98998f"
  },
  "lounge-art": {
   "alt": "Living wall in a lounge with framed portraits and a red rug",
@@ -217,7 +217,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#87776a"
+  "avg": "#948477"
  },
  "retirement-entrance": {
   "alt": "Living wall on a stone plinth at a retirement village entrance",
@@ -231,7 +231,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#737158"
+  "avg": "#807f65"
  },
  "retirement-lounge": {
   "alt": "Living wall behind a sofa in a retirement village reception",
@@ -245,7 +245,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#756958"
+  "avg": "#817663"
  },
  "slats": {
   "alt": "Lime pothos living wall against a timber slat screen",
@@ -258,7 +258,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#6c6854"
+  "avg": "#797662"
  },
  "sofa": {
   "alt": "Living wall seen through steel-framed glass behind a curved sofa",
@@ -271,7 +271,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#646259"
+  "avg": "#737268"
  },
  "spa-pool": {
   "alt": "Living wall lit from above at the end of a dark indoor pool",
@@ -285,7 +285,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#262a24"
+  "avg": "#30362e"
  },
  "pinehaven": {
   "alt": "Living green wall in the atrium of Netcare Pinehaven Hospital",
@@ -299,7 +299,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6f726d"
+  "avg": "#7b7e7a"
  },
  "pinehaven-tall": {
   "alt": "Waiting area below the living wall at Netcare Pinehaven Hospital",
@@ -312,7 +312,7 @@
    1920
   ],
   "fallback": 960,
-  "avg": "#787d78"
+  "avg": "#838a84"
  },
  "pinehaven-lounge": {
   "alt": "Seating in front of the living wall at Netcare Pinehaven Hospital",
@@ -326,7 +326,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#84847b"
+  "avg": "#8e9086"
  },
  "stairs": {
   "alt": "Living wall beside a steel staircase in a double-volume home",
@@ -340,7 +340,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#787973"
+  "avg": "#83847d"
  },
  "stairs-tall": {
   "alt": "Double-volume living wall beside a glass balustrade",
@@ -353,7 +353,7 @@
    1920
   ],
   "fallback": 960,
-  "avg": "#64695b"
+  "avg": "#727768"
  },
  "stone-stripes": {
   "alt": "Vertical garden strips alternating with stacked stone cladding",
@@ -367,7 +367,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#747c58"
+  "avg": "#818966"
  },
  "pretoria-east": {
   "alt": "Living wall in a hospital waiting room in Pretoria East",
@@ -380,7 +380,7 @@
    1984
   ],
   "fallback": 960,
-  "avg": "#74745f"
+  "avg": "#80826d"
  },
  "reception-desk": {
   "alt": "Living wall behind an office reception desk",
@@ -394,7 +394,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6a735a"
+  "avg": "#778168"
  },
  "piano": {
   "alt": "Living wall framing a window beside an upright piano",
@@ -408,7 +408,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#737068"
+  "avg": "#7e7b73"
  },
  "billboard": {
   "alt": "Technician on ropes planting a living billboard",
@@ -420,7 +420,7 @@
    1232
   ],
   "fallback": 960,
-  "avg": "#28556a"
+  "avg": "#346476"
  },
  "maintenance": {
   "alt": "Modiwall technicians maintaining a tall living wall from a lift",
@@ -433,7 +433,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#8b8885"
+  "avg": "#989592"
  },
  "art-rings": {
   "alt": "Tall artificial green wall behind ring pendant lights in a reception",
@@ -446,7 +446,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#7c8668"
+  "avg": "#899473"
  },
  "art-lounge": {
   "alt": "Artificial green wall in a family lounge",
@@ -460,7 +460,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#7b7c6d"
+  "avg": "#898a7a"
  },
  "art-washroom": {
   "alt": "Artificial green wall around mirrors in a washroom with blue tiles",
@@ -474,7 +474,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6c7165"
+  "avg": "#787e71"
  },
  "art-mixed": {
   "alt": "Mixed-foliage artificial green wall with variegated leaves",
@@ -487,7 +487,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#7b866e"
+  "avg": "#87937a"
  },
  "art-mezzanine": {
   "alt": "Artificial green wall above a lounge with blue armchairs",
@@ -500,7 +500,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#696d62"
+  "avg": "#777c71"
  },
  "art-entrance": {
   "alt": "Artificial green wall with burgundy accents at an entrance",
@@ -513,7 +513,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#7a7a5c"
+  "avg": "#87896b"
  },
  "art-desk": {
   "alt": "Artificial green wall behind a yellow reception desk",
@@ -527,7 +527,7 @@
    2860
   ],
   "fallback": 960,
-  "avg": "#617c40"
+  "avg": "#6d8b4d"
  },
  "art-meeting": {
   "alt": "Artificial tropical green wall behind two chairs in an office",
@@ -540,7 +540,7 @@
    2036
   ],
   "fallback": 960,
-  "avg": "#656b4f"
+  "avg": "#72795c"
  },
  "art-shower": {
   "alt": "Artificial green walls either side of a glass water wall",
@@ -554,7 +554,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6c7465"
+  "avg": "#7b8472"
  },
  "art-terrace": {
   "alt": "Artificial green panels along a restaurant terrace",
@@ -567,7 +567,7 @@
    1620
   ],
   "fallback": 960,
-  "avg": "#67675e"
+  "avg": "#74746b"
  },
  "piece-panel": {
   "alt": "The Modiwall panel, with its vertical water channels and the rails that join it to the next",
@@ -581,7 +581,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#273522"
+  "avg": "#33432e"
  },
  "piece-grid": {
   "alt": "The Modiwall grid that holds the vessels",
@@ -595,7 +595,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#2c3c27"
+  "avg": "#394b34"
  },
  "piece-vessel": {
   "alt": "Three Modiwall vessels, one turned to show its two hooks",
@@ -609,7 +609,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#2c3d28"
+  "avg": "#394b34"
  },
  "press-pinehaven": {
   "alt": "African Design Magazine article on the green wall at Netcare Pinehaven",
@@ -623,7 +623,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#b1b4b1"
+  "avg": "#b7bab7"
  },
  "press-suncity": {
   "alt": "African Design Magazine article on the Sun City green wall tree",
@@ -636,7 +636,7 @@
    2038
   ],
   "fallback": 960,
-  "avg": "#9f9f94"
+  "avg": "#a9a99d"
  },
  "zanzibar": {
   "alt": "Double-height living wall of fern, philodendron and begonia beside tall windows at Zanzibar",
@@ -649,7 +649,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#6a7164"
+  "avg": "#757d6f"
  },
  "zanzibar-detail": {
   "alt": "Fern, pothos, begonia and spider plant growing together on one wall",
@@ -663,7 +663,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#3f4b37"
+  "avg": "#4b5943"
  },
  "urns": {
   "alt": "Vertical garden of grasses and silver succulents beside three water urns and a stone wall",
@@ -677,7 +677,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#767168"
+  "avg": "#837f75"
  },
  "water-blade": {
   "alt": "Water falling from a steel spout in front of a planted wall",
@@ -691,7 +691,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#62584e"
+  "avg": "#71675c"
  },
  "succulents": {
   "alt": "Coral succulents in rows of black vessels on an outdoor wall",
@@ -705,7 +705,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#685c52"
+  "avg": "#756b62"
  },
  "terrace": {
   "alt": "Outdoor living wall of grasses, bulbine and succulents above a timber deck",
@@ -719,7 +719,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#626b5a"
+  "avg": "#6f7867"
  },
  "white-court": {
   "alt": "Two living walls in a white-brick courtyard with a fireplace",
@@ -733,7 +733,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#797c73"
+  "avg": "#85887e"
  },
  "glass-doors": {
   "alt": "Living walls in a courtyard, seen from a dining table through folding glass doors",
@@ -747,7 +747,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6c6f65"
+  "avg": "#787b71"
  },
  "fountain": {
   "alt": "Stone bowl fountain in front of a living wall",
@@ -760,7 +760,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#6f6c58"
+  "avg": "#7c7a65"
  },
  "water-court": {
   "alt": "Fountain and planted column along a narrow courtyard pool",
@@ -773,7 +773,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#747164"
+  "avg": "#827f71"
  },
  "lanterns": {
   "alt": "Living wall on a covered terrace beneath three iron lanterns",
@@ -786,7 +786,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#6a6b5e"
+  "avg": "#77796b"
  },
  "bronze": {
   "alt": "Bronze sculpture in front of a living wall at an entrance",
@@ -800,7 +800,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#79766a"
+  "avg": "#878477"
  },
  "foyer": {
   "alt": "Lime philodendron wall on a stone plinth, passing through a glass door",
@@ -814,7 +814,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#72755a"
+  "avg": "#7f8267"
  },
  "reflection": {
   "alt": "Planted column rising from a courtyard pool",
@@ -827,7 +827,7 @@
    1987
   ],
   "fallback": 960,
-  "avg": "#6d6f62"
+  "avg": "#7b7c6f"
  },
  "atrium-water": {
   "alt": "Two living walls either side of a water feature in a glazed reception",
@@ -841,7 +841,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#78716e"
+  "avg": "#867f7c"
  },
  "looking-up": {
   "alt": "Looking up along a living wall and a water feature to the ceiling of an atrium",
@@ -855,7 +855,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#757968"
+  "avg": "#828674"
  },
  "water-base": {
   "hq": true,
@@ -870,7 +870,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#666b5d"
+  "avg": "#75796a"
  },
  "pinehaven-chairs": {
   "alt": "Armchairs below the living wall at Netcare Pinehaven Hospital",
@@ -883,7 +883,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#767a70"
+  "avg": "#81857b"
  },
  "garden-shower": {
   "alt": "Living wall of bromeliad, peperomia and fern in an open-air shower",
@@ -897,7 +897,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#5c675d"
+  "avg": "#6a756b"
  },
  "bromeliad": {
   "alt": "Red bromeliads above peperomia and wandering jew on a living wall",
@@ -910,7 +910,7 @@
    1920
   ],
   "fallback": 960,
-  "avg": "#535a43"
+  "avg": "#606850"
  },
  "peperomia": {
   "alt": "Peperomia leaves with deep silver and burgundy ridges",
@@ -924,7 +924,7 @@
    2347
   ],
   "fallback": 960,
-  "avg": "#6c6163"
+  "avg": "#796e6f"
  },
  "foliage": {
   "alt": "Variegated philodendron and alocasia on a living wall",
@@ -938,7 +938,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#4c532b"
+  "avg": "#585f34"
  },
  "fern": {
   "alt": "Asparagus fern against blue-green fern fronds",
@@ -951,7 +951,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#41724b"
+  "avg": "#508059"
  },
  "monstera-fern": {
   "alt": "Living wall of delicious monster below hanging sword fern",
@@ -965,7 +965,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#585f53"
+  "avg": "#656d61"
  },
  "patterned-floor": {
   "alt": "Double-height living wall on a patterned tile floor beside iron lanterns",
@@ -978,7 +978,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#7e837f"
+  "avg": "#8a908c"
  },
  "desk-teal": {
   "alt": "Living wall on a teal wall behind a reception desk and a wing chair",
@@ -992,7 +992,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#677163"
+  "avg": "#747f71"
  },
  "courtyard-sky": {
   "alt": "Living wall under a glass roof beside courtyard steps",
@@ -1006,7 +1006,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#697374"
+  "avg": "#788182"
  },
  "year-2019-05": {
   "hq": true,
@@ -1021,7 +1021,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#656c58"
+  "avg": "#717864"
  },
  "year-2019-08": {
   "hq": true,
@@ -1036,7 +1036,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#576b44"
+  "avg": "#647950"
  },
  "year-2022-01": {
   "hq": true,
@@ -1051,7 +1051,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6e794f"
+  "avg": "#7b8659"
  },
  "year-2023-04": {
   "hq": true,
@@ -1066,7 +1066,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#68794f"
+  "avg": "#75865b"
  },
  "year-2025-02": {
   "hq": true,
@@ -1081,7 +1081,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6a8057"
+  "avg": "#778c63"
  },
  "journey-seed": {
   "alt": "Water falling from a hand on to young plants, from the first shoot to the fifth",
@@ -1095,7 +1095,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#9da96b"
+  "avg": "#a7b279"
  },
  "imagine-loft": {
   "alt": "Illustration: an industrial loft with a Modiwall in the Velvet planting between steel columns",
@@ -1109,7 +1109,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#6a736c"
+  "avg": "#79827a"
  },
  "imagine-kitchen": {
   "hq": true,
@@ -1124,7 +1124,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#86908c"
+  "avg": "#959e9a"
  },
  "imagine-brick": {
   "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting framing the sofa, from the floor to the ceiling, beside two pastel pop-art canvases of a delicious monster leaf and a fern frond",
@@ -1138,7 +1138,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#7e7d62"
+  "avg": "#8c8b71"
  },
  "imagine-sunlit": {
   "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting behind a yellow sofa, on a smooth concrete tank, with a French bulldog on a saffron bed by the window",
@@ -1152,7 +1152,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#898c6d"
+  "avg": "#969a7c"
  },
  "imagine-office": {
   "alt": "Illustration: a workplace lounge whose back wall is a Modiwall in the Canopy planting, lit from the window, on a dark green tank behind the orange lounge chairs",
@@ -1166,7 +1166,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#828d7f"
+  "avg": "#909c8c"
  },
  "imagine-bath": {
   "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath, its tank clad in pale oak strips, in a bed of charcoal stones, a potted delicious monster in the corner",
@@ -1180,7 +1180,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#afaea2"
+  "avg": "#b8b8ac"
  },
  "imagine-spa": {
   "alt": "Illustration: a patterned-tile bathroom with a Modiwall in the Velvet planting set into a recess in the wall behind the bath, on its charcoal tank, floor to ceiling",
@@ -1194,7 +1194,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#80877e"
+  "avg": "#8e948c"
  },
  "hall-door": {
   "xl": true,
@@ -1211,7 +1211,7 @@
    3840
   ],
   "fallback": 960,
-  "avg": "#545b4c"
+  "avg": "#606959"
  },
  "imagine-atrium": {
   "alt": "Illustration: a hotel atrium of glass and timber with a seven-metre Modiwall planted in bands of Gold leaf, Canopy and Velvet, its tank clad in the atrium's own warm timber",
@@ -1225,7 +1225,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#989c91"
+  "avg": "#a5a89d"
  },
  "imagine-calm": {
   "alt": "Illustration: a pale bay-windowed bathroom with a Modiwall in the Gold leaf planting in the middle of the back wall, from the cornice down behind a freestanding bath, a woven pendant in front of it",
@@ -1239,7 +1239,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#b5b1a7"
+  "avg": "#bfbcb3"
  },
  "imagine-concrete": {
   "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa, on a tank in the floor's dark polished concrete",
@@ -1253,6 +1253,173 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#727f73"
+  "avg": "#808c80"
+ },
+ "prod-panel": {
+  "alt": "The Modiwall panel, with its vertical water channels",
+  "w": 3600,
+  "h": 2328,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#949495"
+ },
+ "prod-grid": {
+  "alt": "The Modiwall grid that holds each vessel in place",
+  "w": 3600,
+  "h": 2192,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#8c8c8d"
+ },
+ "prod-vessel": {
+  "alt": "A Modiwall vessel, with the two hooks that hold it to the grid",
+  "w": 3000,
+  "h": 2952,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#999898"
+ },
+ "prod-panel-vessels": {
+  "alt": "A Modiwall panel with its twenty vessels in four rows of five",
+  "w": 3600,
+  "h": 3283,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#7b7b7b"
+ },
+ "prod-panel-side": {
+  "alt": "A Modiwall panel and its vessels, seen from the side",
+  "w": 3600,
+  "h": 2385,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#a9a9aa"
+ },
+ "prod-wall": {
+  "alt": "Six Modiwall panels joined into a wall of one and a half square metres",
+  "w": 2036,
+  "h": 3600,
+  "widths": [
+   480,
+   960,
+   1440,
+   2036
+  ],
+  "fallback": 960,
+  "avg": "#858584"
+ },
+ "prod-planted": {
+  "alt": "A Modiwall vessel, planted and ready to hang",
+  "w": 3600,
+  "h": 2921,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#d1d5c4"
+ },
+ "prod-vessels": {
+  "alt": "Three Modiwall vessels",
+  "w": 3600,
+  "h": 2445,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#8d8d8e"
+ },
+ "build-panels": {
+  "alt": "Bare Modiwall panels fixed above the reservoir of a courtyard wall, before planting",
+  "w": 2700,
+  "h": 3600,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2700
+  ],
+  "fallback": 960,
+  "avg": "#90918d"
+ },
+ "build-column": {
+  "alt": "A courtyard column clad in Modiwall panels during installation",
+  "w": 2700,
+  "h": 3600,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2700
+  ],
+  "fallback": 960,
+  "avg": "#7d7d79"
+ },
+ "build-planted": {
+  "alt": "The same courtyard wall on the day it was planted, with its fountain running",
+  "w": 2700,
+  "h": 3600,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2700
+  ],
+  "fallback": 960,
+  "avg": "#7f7d68"
+ },
+ "build-grown": {
+  "alt": "The courtyard wall and fountain six months after planting",
+  "w": 3600,
+  "h": 2700,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#807a66"
  }
 }

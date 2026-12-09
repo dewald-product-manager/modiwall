@@ -1096,11 +1096,12 @@ export async function initSystem(sec) {
     const last = span(p, 0.84, 0.94);
     const d0 = d1 * (1 + last * 0.07);
     const ty = ty0 - last * 0.75;
-    const dist = d0 * (tall ? Math.max(1.2, 1.04 / asp) : Math.max(1, 1.5 / asp));
+    // drawn further back than it was, so the whole part and its upper corner stay clear of the frame
+    const dist = 1.6 * d0 * (tall ? Math.max(1.2, 1.04 / asp) : Math.max(1, 1.5 / asp));
     const ya = yaw * (tall ? 0.55 : 1) + turn.x;   // on a tall screen the part turns less, so it stays whole in the frame
     const pi = Math.max(-0.5, Math.min(0.9, pitch + turn.y));
     const eye = [Math.sin(ya) * Math.cos(pi) * dist, ty + Math.sin(pi) * dist, Math.cos(ya) * Math.cos(pi) * dist + 0.4];
-    VP = mul(persp(0.49, asp, 1, 120, tall ? 0 : 0.36, tall ? -0.3 : -0.02), look(eye, [0, ty, 0.4]));
+    VP = mul(persp(0.49, asp, 1, 120, tall ? 0 : 0.3, tall ? -0.3 : -0.06), look(eye, [0, ty, 0.4]));
     const wide = 4.6 + span(p, 0.79, 0.9) * 6.4;
     const L = mul(ortho(wide, 1, 60), look(SUN.map((v) => v * 26), [0.6, -0.3, 0]));
 

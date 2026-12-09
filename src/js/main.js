@@ -111,16 +111,6 @@ $$('.lume').forEach((l) => l.addEventListener('transitionend', (e) => {
   if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('done');
 }));
 
-/* ---- hero wall: its code and its planting are fetched at once, alongside the page; it starts after the first paint ---- */
-const hero = $('[data-hero]');
-if (hero) {
-  const wall = import('./wall.js');
-  wall.then((m) => m.loadPlate('in-midday')).catch(() => {});
-  const start = () => wall.then((m) => m.heroWall(hero)).catch(() => hero.classList.add('no-webgl'));
-  if (document.readyState === 'complete') start();
-  else requestAnimationFrame(() => setTimeout(start, 0));
-}
-
 /* ---- the journey's line: it fills to where the reader is (46% down the screen), each stage it passes fills its ring,
    and the one being read glows. Works the same in every browser; nothing is drawn while it is off screen ---- */
 const jyl = $('.jy__l');
@@ -397,46 +387,6 @@ $$('[data-lit]').forEach((sec) => {
   });
 }
 
-/* ---- the walk, skipped by its arrow: scrolling back up into it returns to its door and the planted wall, under the
-   same soft veil as any long jump, rather than walking backwards through the whole hall ---- */
-const hallSec = $('.hall[data-hall-page]');
-if (hallSec && !reduced) {
-  let skipped = false;
-  let lastY = scrollY;
-  let going = false;
-  $$('.hall__exit, .hall__out', hallSec).forEach((a) => a.addEventListener('click', () => { skipped = true; }));
-  if (hallSec.getBoundingClientRect().bottom < 0) skipped = true;          // the page was opened below the walk
-  addEventListener('scroll', () => {
-    const y = scrollY;
-    const up = y < lastY;
-    lastY = y;
-    if (!up || !skipped || going) return;
-    const r = hallSec.getBoundingClientRect();
-    if (r.top > -innerHeight || r.bottom < innerHeight * 0.2 || r.bottom > innerHeight * 1.02) return;
-    going = true;
-    // the page is held still while the veil is down, or the wheel's own momentum would carry it back
-    hush(true);
-    const veil = document.createElement('div');
-    veil.className = 'hop';
-    veil.setAttribute('aria-hidden', 'true');
-    veil.style.background = '#030906';
-    document.body.append(veil);
-    void veil.offsetWidth;
-    veil.classList.add('on');
-    const to = () => { scrollTo({ top: hallSec.offsetTop, behavior: 'instant' }); lastY = scrollY; };
-    setTimeout(() => {
-      to();
-      skipped = false;
-      setTimeout(() => requestAnimationFrame(() => {
-        to();
-        veil.classList.add('off');
-        veil.classList.remove('on');
-        setTimeout(() => hush(false), 500);
-        setTimeout(() => { veil.remove(); going = false; }, 1200);
-      }), 380);
-    }, 560);
-  }, { passive: true });
-}
 
 /* ---- every photograph is uncovered the same way, on its own time once it is in view (see .plate in edit.css). Those
    that come into view together open one after another, a breath apart; pictures the page draws later are found too ---- */
@@ -505,43 +455,22 @@ $$('details.faq').forEach((d) => {
   });
 });
 
-/* ---- the walk through the walls, its filters and its sound ---- */
+/* ---- every wall, by the kind of place it stands in ---- */
 const filters = $('[data-filters]');
-const hall = $('[data-hall-page]');
-if (hall) import('./corridor.js').then(async (m) => {
-  const frames = $$('[data-frame]');
+if (filters) {
   const rows = $$('.cards li');
   const status = $('[data-filter-status]');
-  const walk = await m.initCorridor(hall, frames, (a) => a.click());
   const pick = (b) => {
     $$('button', filters).forEach((x) => x.setAttribute('aria-pressed', x === b));
     rows.forEach((li) => { li.hidden = b.value !== 'all' && li.dataset.place !== b.value; });
-    walk.filter(b.value);
     status.textContent = `${rows.filter((li) => !li.hidden).length} walls shown`;
   };
   filters.addEventListener('click', (e) => e.target.closest('button') && pick(e.target.closest('button')));
-  if (/^#(health|work|hospitality|home)$/.test(location.hash)) pick($(`[value=${location.hash.slice(1)}]`, filters));
-  const sound = $('[data-sound]');
-  let play;
-  sound.addEventListener('click', () => {
-    play ??= m.ambience();
-    const on = sound.getAttribute('aria-pressed') !== 'true';
-    sound.setAttribute('aria-pressed', on);
-    play(on);
-  });
-  // the garden falls quiet as soon as you leave it: by the way out, past the end of the walk, or to another tab
-  const mute = () => {
-    if (sound.getAttribute('aria-pressed') !== 'true') return;
-    sound.setAttribute('aria-pressed', 'false');
-    play?.(false);
-  };
-  $$('.hall__exit, .hall__out', hall).forEach((a) => a.addEventListener('click', mute));
-  addEventListener('scroll', () => {
-    const r = hall.getBoundingClientRect();
-    if (r.bottom < innerHeight * 0.6 || r.top > innerHeight * 0.4) mute();
-  }, { passive: true });
-  document.addEventListener('visibilitychange', () => document.hidden && mute());
-});
+  if (/^#(health|work|hospitality|home)$/.test(location.hash)) {
+    pick($(`[value=${location.hash.slice(1)}]`, filters));
+    requestAnimationFrame(() => filters.closest('section').scrollIntoView());
+  }
+}
 
 /* ---- lightbox ---- */
 const shots = $$('a[data-lightbox]');
@@ -699,28 +628,18 @@ if (shots.length) {
   box.addEventListener('close', () => home(false));
 }
 
-/* ---- the journal as a book; names among the leaves ---- */
-for (const [sel, file, fn] of [['[data-book]', './book.js', 'initBook'], ['[data-names]', './tale.js', 'clearing']]) {
-  const el = $(sel);
-  if (!el) continue;
-  if (reduced) el.classList.add('is-flat');
-  else (file === './book.js' ? import('./book.js') : import('./tale.js')).then((m) => m[fn](el)).catch(() => el.classList.add('is-flat'));
+/* ---- the journal as a book; on a phone the journal opens on its stories, without it ---- */
+const book = $('[data-book]');
+if (book && !matchMedia('(max-width: 800px)').matches) {
+  if (reduced) book.classList.add('is-flat');
+  else import('./book.js').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
 
-/* ---- a visit, the plants, and the wall cut through ---- */
+/* ---- a visit, and the plants ---- */
 const visit = $('[data-visit]');
 if (visit) import('./visit.js').then((x) => x.initVisit(visit));
 const plants = $('[data-plants]');
 if (plants) import('./plants.js').then((x) => x.initPlants(plants));
-const cut = $('[data-cut]');
-if (cut) {
-  const near = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    near.disconnect();
-    quiet(cut, 1).then(() => import('./cut.js')).then((x) => x.initCut(cut)).catch(() => cut.classList.add('is-flat'));
-  }, { rootMargin: '200% 0px' });
-  near.observe(cut);
-}
 
 /* ---- the artificial palette: one range at a time ---- */
 const pals = $('[data-pals]');
@@ -760,9 +679,7 @@ if (form) import('./form.js').then((m) => m.initForm(form));
 
 /* ---- phones: a quiet way to act, once the hero has passed ---- */
 const dock = $('[data-dock]');
-if (dock && hero) {
-  new IntersectionObserver(([e]) => dock.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero.closest('[data-pin]'));
-} else if (dock && ($('[data-form]') || vis)) {
+if (dock && ($('[data-form]') || vis)) {
   dock.remove(); // these pages already end in an action
 } else if (dock) {
   addEventListener('scroll', () => dock.classList.toggle('on', scrollY > 320), { passive: true });
