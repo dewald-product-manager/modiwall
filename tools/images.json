@@ -167,18 +167,6 @@
   "src": "art-terrace.avif",
   "alt": "Artificial green panels along a restaurant terrace"
  },
- "piece-panel": {
-  "src": "piece-panel.avif",
-  "alt": "The Modiwall panel, with its vertical water channels and the rails that join it to the next"
- },
- "piece-grid": {
-  "src": "piece-grid.avif",
-  "alt": "The Modiwall grid that holds the vessels"
- },
- "piece-vessel": {
-  "src": "piece-vessel.avif",
-  "alt": "Three Modiwall vessels, one turned to show its two hooks"
- },
  "press-pinehaven": {
   "src": "press-pinehaven.avif",
   "alt": "African Design Magazine article on the green wall at Netcare Pinehaven"
@@ -320,57 +308,6 @@
   "src": "year-2025-02.avif",
   "hq": true,
   "alt": "The Hollard wall in February 2025"
- },
- "journey-seed": {
-  "src": "journey-seed.avif",
-  "alt": "Water falling from a hand on to young plants, from the first shoot to the fifth"
- },
- "imagine-loft": {
-  "src": "imagine-loft.avif",
-  "alt": "Illustration: an industrial loft with a Modiwall in the Velvet planting between steel columns"
- },
- "imagine-kitchen": {
-  "src": "imagine-kitchen.avif",
-  "hq": true,
-  "alt": "Illustration: a pale, minimal kitchen whose side wall is a Modiwall in the Velvet planting, deep green and burgundy, floor to ceiling on a tank in the cabinets' grey, below a wall of small sage tiles"
- },
- "imagine-brick": {
-  "src": "imagine-brick.avif",
-  "alt": "Illustration: an exposed brick living room with a Modiwall in the Canopy planting framing the sofa, from the floor to the ceiling, beside two pastel pop-art canvases of a delicious monster leaf and a fern frond"
- },
- "imagine-sunlit": {
-  "src": "imagine-sunlit.avif",
-  "alt": "Illustration: a sunlit plaster living room with a Modiwall in the Gold leaf planting behind a yellow sofa, on a smooth concrete tank, with a French bulldog on a saffron bed by the window"
- },
- "imagine-office": {
-  "src": "imagine-office.avif",
-  "alt": "Illustration: a workplace lounge whose back wall is a Modiwall in the Canopy planting, lit from the window, on a dark green tank behind the orange lounge chairs"
- },
- "imagine-bath": {
-  "src": "imagine-bath.avif",
-  "alt": "Illustration: a Nordic bathroom with a Modiwall in the Canopy planting behind the bath, its tank clad in pale oak strips, in a bed of charcoal stones, a potted delicious monster in the corner"
- },
- "imagine-spa": {
-  "src": "imagine-spa.avif",
-  "alt": "Illustration: a patterned-tile bathroom with a Modiwall in the Velvet planting set into a recess in the wall behind the bath, on its charcoal tank, floor to ceiling"
- },
- "hall-door": {
-  "xl": true,
-  "hq": true,
-  "src": "hall-door.avif",
-  "alt": "Illustration: a Modiwall around a doorway in a sunlit room; through it, the walk through our walls"
- },
- "imagine-atrium": {
-  "src": "imagine-atrium.avif",
-  "alt": "Illustration: a hotel atrium of glass and timber with a seven-metre Modiwall planted in bands of Gold leaf, Canopy and Velvet, its tank clad in the atrium's own warm timber"
- },
- "imagine-calm": {
-  "src": "imagine-calm.avif",
-  "alt": "Illustration: a pale bay-windowed bathroom with a Modiwall in the Gold leaf planting in the middle of the back wall, from the cornice down behind a freestanding bath, a woven pendant in front of it"
- },
- "imagine-concrete": {
-  "src": "imagine-concrete.avif",
-  "alt": "Illustration: a lounge of board-formed concrete with a Modiwall in the Velvet planting behind a pale sofa, on a tank in the floor's dark polished concrete"
  },
  "prod-panel": {
   "src": "prod-panel.avif",

@@ -353,13 +353,6 @@ body:has(.art) { background: var(--cream); }
 .ch__k { display: flex; align-items: center; gap: 1.1rem; margin: 0; color: var(--soft); }
 .ch__k b { font: italic 400 1.9rem/1 var(--serif); letter-spacing: 0; text-transform: none; color: var(--lime); }
 .ch--b .ch__k b, .ch--d .ch__k b { color: var(--olive); }
-/* made by us: the whole panel as it stands on the system page, on its own green, in the same low sun */
-.ch--b .ch__img { background: linear-gradient(#0c2016, #0f251a 30%, #19321f 70%, #1b3426); }
-.ch--b .ch__par picture { position: absolute; inset: 0; display: grid; place-items: center; overflow: clip; }
-.ch--b .ch__par img { width: 122%; max-width: none; height: auto; aspect-ratio: 2880 / 2033; object-fit: cover;
-  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
-.ch--b .ch__img::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255, 236, 200, .16); mix-blend-mode: screen;
-  -webkit-mask: url(../img/fx/beam-a.webp) 80% 12% / 220% auto no-repeat; mask: url(../img/fx/beam-a.webp) 80% 12% / 220% auto no-repeat; }
 .ch__k::after { content: ''; width: clamp(2.4rem, 5vw, 5rem); height: 1px; background: currentColor; opacity: .5; }
 .ch__t h3 { font-weight: 500; font-size: clamp(3.4rem, 6.4vw, 7.4rem); line-height: .92; letter-spacing: -.014em; }
 .ch__t > .ch__l { font-family: var(--serif); font-style: italic; font-size: clamp(1.35rem, 1.75vw, 1.75rem); line-height: 1.32; max-width: 24em; }
@@ -1575,3 +1568,5 @@ img { color: transparent; font-size: 0; }
 .jy-own b { font: 500 .72rem/1 var(--font); letter-spacing: .24em; text-transform: uppercase; color: var(--olive); }
 .jy-own span { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--ink); }
 @media (max-width: 800px) { .jy-own { max-width: none; } }
+/* planting mixes: real walls, cropped to the swatch */
+.mix__p picture { display: block; width: 100%; height: 100%; }
