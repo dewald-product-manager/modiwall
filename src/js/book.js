@@ -241,11 +241,15 @@ export async function initBook(sec) {
   const mark = (x, cx, cy, w, fills) => {
     x.save();
     const k = w / 776;
-    x.translate(cx - w / 2, cy - (567 * k) / 2);
+    x.translate(cx - w / 2, cy - (578 * k) / 2);
     x.scale(k, k);
-    ['p', 'q', 'l'].forEach((n) => {
-      x.fillStyle = n === 'p' ? fills[1] : fills[0];
-      x.fill(new Path2D(document.querySelector(`.foot__mark defs path[id$="-${n}"]`).getAttribute('d')));
+    // the w and its plant in the second colour, the m in the first
+    const d = (sel) => document.querySelector(`.foot__mark ${sel}`)?.getAttribute('d');
+    [['defs path[id$="-p"]', 1], ['.lg-spr path', 1], ['defs path[id$="-q"]', 0]].forEach(([sel, f]) => {
+      const path = d(sel);
+      if (!path) return;
+      x.fillStyle = fills[f];
+      x.fill(new Path2D(path), 'evenodd');
     });
     x.restore();
   };

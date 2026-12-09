@@ -561,9 +561,9 @@ img.addEventListener('pointercancel', up);
 box.addEventListener('close', () => home(false));
 }
 const book = $('[data-book]');
-if (book && !matchMedia('(max-width: 800px)').matches) {
+if (book) {
 if (reduced) book.classList.add('is-flat');
-else import('./book.js?v=439592c8').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
+else import('./book.js?v=b08f4114').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));

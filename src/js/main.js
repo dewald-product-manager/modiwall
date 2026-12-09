@@ -628,9 +628,9 @@ if (shots.length) {
   box.addEventListener('close', () => home(false));
 }
 
-/* ---- the journal as a book; on a phone the journal opens on its stories, without it ---- */
+/* ---- the journal as a book ---- */
 const book = $('[data-book]');
-if (book && !matchMedia('(max-width: 800px)').matches) {
+if (book) {
   if (reduced) book.classList.add('is-flat');
   else import('./book.js').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }

@@ -1458,17 +1458,6 @@ img { color: transparent; font-size: 0; }
   .rm__cap, .tile__cap2 { padding-bottom: .9rem; }
 }
 
-/* ---- the journal on a phone: no book, the stories from the top ---- */
-.jx__m { display: none; }
-@media (max-width: 800px) {
-  .book { display: none; }
-  .jx { padding-top: calc(var(--top) + 2.4rem); }
-  .jx__m { display: grid; gap: 1rem; margin-bottom: 2.6rem; }
-  .jx__m h1 { margin: 0; font-size: clamp(3.4rem, 16vw, 5.4rem); line-height: .95; letter-spacing: -.02em; }
-  .jx__m .lede { margin: 0; max-width: 24em; }
-  body:has(main > .book) .top:not(.is-stuck) { color: var(--forest); --lg-m: var(--forest); }
-}
-
 /* ---- every wall: the filters on the dark ground ---- */
 .dusk .filters { margin-bottom: clamp(2rem, 4vw, 3.4rem); }
 .dusk .filters button { background: rgba(255, 255, 255, .08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26); font-weight: 450; }
@@ -1555,14 +1544,27 @@ img { color: transparent; font-size: 0; }
 .mix__p picture { display: block; width: 100%; height: 100%; }
 
 /* ---- contact us: easy to find, in the footer and on the quote page ---- */
-.foot__reach { align-self: start; padding: clamp(1.4rem, 2.2vw, 2rem); border: 1px solid rgba(178, 234, 36, .38); border-radius: 4px; background: linear-gradient(160deg, rgba(178, 234, 36, .09), rgba(178, 234, 36, .02)); }
-.foot__reach .foot__h { color: #b2ea24; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
-.foot__reach .foot__tel { font: 400 clamp(1.6rem, 2.2vw, 2rem)/1.15 var(--serif); color: #fff; padding-bottom: .5rem; }
-.foot__reach .foot__go { display: inline-block; margin-top: 1rem; padding: .7rem 1.2rem; border-radius: 2px; background: #b2ea24; color: #0b231a; font-weight: 560; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
+.foot__reach { align-self: start; display: grid; padding: clamp(1.5rem, 2.4vw, 2.1rem); border-radius: 6px; background: linear-gradient(170deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015)); box-shadow: inset 0 2px 0 #b2ea24, inset 0 0 0 1px rgba(255, 255, 255, .07), 0 1.6rem 3rem -1.6rem rgba(0, 0, 0, .5); }
+.foot__reach .foot__h { margin: 0 0 1rem; color: #b2ea24; letter-spacing: .16em; text-transform: uppercase; font-size: .74rem; font-weight: 600; }
+.foot__reach a:not(.foot__go) { display: grid; gap: .2rem; padding: .85rem 0; border-top: 1px solid rgba(255, 255, 255, .08); color: #f3efe6; overflow-wrap: anywhere; }
+.foot__reach a small { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(243, 239, 230, .5); transition: color .4s ease; }
+.foot__reach a:hover small { color: #b2ea24; }
+.foot__reach .foot__tel { font: 400 clamp(1.55rem, 2.1vw, 1.95rem)/1.1 var(--serif); letter-spacing: .01em; }
+.foot__reach .foot__tel small { font-family: var(--font); }
+.foot__reach .foot__go { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; padding: .95rem 1.2rem; border-radius: 3px; background: #b2ea24; color: #0b231a; font-weight: 600; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; transition: background .4s ease; }
+.foot__reach .foot__go svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
 .foot__reach .foot__go:hover { background: #fff; color: #0b231a; }
+.foot__reach .foot__go:hover svg { transform: translateX(.25rem); }
 .reach-band .head h2 { color: #fff; }
 .reach-band .reach { border-color: rgba(255, 255, 255, .16); }
 .reach-band .reach a { color: #fff; border-color: rgba(255, 255, 255, .16); }
 .reach-band .reach span { color: #b2ea24; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
 .reach-band .reach a:hover { background: #b2ea24; color: #0b231a; }
 .reach-band .reach a:hover span { color: #0b231a; }
+/* ---- openings: words always readable over a photograph ---- */
+.ph__t :is(h1, .lede, .ph__kick) { text-shadow: 0 1px 2px rgba(3, 20, 15, .55), 0 2px 28px rgba(3, 20, 15, .6); }
+.jy-h .ph__img::after { background: linear-gradient(90deg, var(--night) 0, rgba(6, 37, 28, .86) 30%, rgba(6, 37, 28, .55) 58%, rgba(6, 37, 28, .12) 82%), linear-gradient(0deg, rgba(4, 27, 20, .6), transparent 32%); }
+@media (max-width: 800px) { .jy-h .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .94) 14%, rgba(6, 37, 28, .62) 55%, rgba(4, 27, 20, .55)); } }
+/* care: the technician on the lift stays in the frame */
+.ch--d .ch__par { inset: -4% 0; }
+.ch--d .ch__par img { object-position: 50% 6%; }

@@ -125,7 +125,8 @@
  },
  "maintenance": {
   "src": "maintenance.avif",
-  "alt": "Modiwall technicians maintaining a tall living wall from a lift"
+  "alt": "Modiwall technicians maintaining a tall living wall from a lift",
+  "lift": 1.0
  },
  "art-rings": {
   "src": "art-rings.avif",
