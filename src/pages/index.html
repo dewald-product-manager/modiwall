@@ -26,7 +26,7 @@
 
 <section class="mat" data-mat aria-label="What a living wall is">
   <div class="mat__pin">
-    <canvas class="mat__c" data-room aria-hidden="true"></canvas>
+    <div class="mat__img" aria-hidden="true">{{img bathroom | 100vw}}</div>
     <div class="mat__say">
       <p data-line><span>You chose the stone.</span></p>
       <p data-line><span>The timber.</span></p>
@@ -60,28 +60,8 @@
     <div class="rooms2__end" data-room-end><div><p>Which wall in your house is still bare?</p><a class="btn" href="/visualise.html">See it on your wall</a><a class="link" href="/vertical-garden.html#home">More walls in private homes</a></div></div>
     <div class="rooms2__veil" aria-hidden="true"></div>
     <div class="rooms2__names" aria-hidden="true"><p data-room-name><b>The bathroom</b><span>A garden you can only reach barefoot.</span></p><p data-room-name><b>The double volume</b><span>Two storeys, one planting.</span></p><p data-room-name><b>The pool</b><span>Where a boundary used to be.</span></p><p data-room-name><b>The living room</b><span>Seen from the sofa, through steel and glass.</span></p><p data-room-name><b>The garden</b><span>Silver and grass, beside falling water.</span></p><p data-room-name><b>The staircase</b><span>Green at every landing.</span></p><p data-room-name><b>The stairwell</b><span>Grown past the ceiling.</span></p><p data-room-name><b>The lounge</b><span>It holds its own beside the art.</span></p><p data-room-name><b>The courtyard</b><span>Under a roof of glass.</span></p><p data-room-name><b>The music room</b><span>A window, framed in leaves.</span></p><p data-room-name><b>The view from the table</b><span>Dinner, looking out.</span></p><p data-room-name><b>The dining room</b><span>The quietest guest.</span></p></div>
-    <a class="mat__next rooms2__next" href="#night" aria-label="Past the rooms, on to the next section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+    <a class="mat__next rooms2__next" href="#sys-at" aria-label="Past the rooms, on to the next section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
     <div class="rooms2__nav"><i aria-hidden="true"><i data-room-line></i></i><ol aria-label="Go to a room"><li><button type="button" data-room-go>Bathroom</button></li><li><button type="button" data-room-go>Double volume</button></li><li><button type="button" data-room-go>Pool</button></li><li><button type="button" data-room-go>Living room</button></li><li><button type="button" data-room-go>Garden</button></li><li><button type="button" data-room-go>Staircase</button></li><li><button type="button" data-room-go>Stairwell</button></li><li><button type="button" data-room-go>Lounge</button></li><li><button type="button" data-room-go>Courtyard</button></li><li><button type="button" data-room-go>Music room</button></li><li><button type="button" data-room-go>View from the table</button></li><li><button type="button" data-room-go>Dining room</button></li></ol></div>
-  </div>
-</section>
-
-<section class="night night--hold" id="night" data-night aria-labelledby="night-h">
-  <div class="night__pin">
-    <canvas class="night__canvas" data-room aria-hidden="true"></canvas>
-    <div class="night__t">
-      <h2 id="night-h">Come home to it.</h2>
-      <p class="lede">Dusk, one switch, and the wall is the room.</p>
-      <div class="dim" data-dim>
-        <button class="switch" type="button" data-switch aria-pressed="false"><i aria-hidden="true"></i><span class="a">Turn on the light</span><span class="b">Turn off the light</span></button>
-        <div class="dim__set" role="group" aria-label="Lights">
-          <label><span>The wall</span><input type="range" min="0" max="100" value="84" data-dim-at="2" aria-label="The wall"></label>
-          <label><span>Pendants</span><input type="range" min="0" max="100" value="62" data-dim-at="1" aria-label="Pendants"></label>
-          <label><span>Floor lamp</span><input type="range" min="0" max="100" value="75" data-dim-at="3" aria-label="Floor lamp"></label>
-          <label><span>Dusk</span><input type="range" min="0" max="100" value="50" data-dim-at="0" aria-label="Dusk"></label>
-        </div>
-      </div>
-    </div>
-    <a class="mat__next night__next" href="#sys-at" aria-label="On to the next section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
   </div>
 </section>
 

@@ -213,17 +213,6 @@ if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches
   peek.addEventListener('pointerleave', () => card.classList.remove('on'));
 }
 
-/* ---- after dark: one lamp ---- */
-const night = $('[data-night]');
-if (night) {
-  const near = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    near.disconnect();
-    quiet(night, 1).then(() => import('./room.js')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
-  }, { rootMargin: '220% 0px' });
-  near.observe(night);
-}
-
 /* ---- the mark draws itself whenever it arrives ---- */
 $$('[data-mark]').forEach((m) => new IntersectionObserver(([e]) => {
   m.classList.toggle('in', e.isIntersecting);

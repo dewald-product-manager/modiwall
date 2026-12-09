@@ -184,15 +184,6 @@ raf = requestAnimationFrame(run);
 }, { passive: true });
 peek.addEventListener('pointerleave', () => card.classList.remove('on'));
 }
-const night = $('[data-night]');
-if (night) {
-const near = new IntersectionObserver(([e]) => {
-if (!e.isIntersecting) return;
-near.disconnect();
-quiet(night, 1).then(() => import('./room.js?v=d478cdc6')).then((m) => m.nightRoom(night)).catch(() => night.classList.add('no-webgl'));
-}, { rootMargin: '220% 0px' });
-near.observe(night);
-}
 $$('[data-mark]').forEach((m) => new IntersectionObserver(([e]) => {
 m.classList.toggle('in', e.isIntersecting);
 m.classList.toggle('lg-go', e.isIntersecting && !reduced);
@@ -206,7 +197,7 @@ let begun = false;
 const begin = () => {
 if (begun) return;
 begun = true;
-import('./materials.js?v=d905c9fb').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
+import('./materials.js?v=87aec42f').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
 };
 if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
 const near = new IntersectionObserver(([e]) => {

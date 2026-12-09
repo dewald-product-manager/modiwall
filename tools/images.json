@@ -427,5 +427,10 @@
  "build-grown": {
   "src": "build-grown.avif",
   "alt": "The courtyard wall and fountain six months after planting"
+ },
+ "owner": {
+  "src": "owner.avif",
+  "alt": "Charl, owner of Modiwall, seated on a stone step before a living wall",
+  "lift": 0.94
  }
 }

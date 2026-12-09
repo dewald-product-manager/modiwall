@@ -649,7 +649,7 @@
    2048
   ],
   "fallback": 960,
-  "avg": "#757d6f"
+  "avg": "#757e6e"
  },
  "zanzibar-detail": {
   "alt": "Fern, pothos, begonia and spider plant growing together on one wall",
@@ -1421,5 +1421,17 @@
   ],
   "fallback": 960,
   "avg": "#807a66"
+ },
+ "owner": {
+  "alt": "Charl, owner of Modiwall, seated on a stone step before a living wall",
+  "w": 1199,
+  "h": 1312,
+  "widths": [
+   480,
+   960,
+   1199
+  ],
+  "fallback": 960,
+  "avg": "#666339"
  }
 }
