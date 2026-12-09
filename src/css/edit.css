@@ -1543,18 +1543,29 @@ img { color: transparent; font-size: 0; }
 /* planting mixes: real walls, cropped to the swatch */
 .mix__p picture { display: block; width: 100%; height: 100%; }
 
-/* ---- contact us: easy to find, in the footer and on the quote page ---- */
-.foot__reach { align-self: start; display: grid; padding: clamp(1.5rem, 2.4vw, 2.1rem); border-radius: 6px; background: linear-gradient(170deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015)); box-shadow: inset 0 2px 0 #b2ea24, inset 0 0 0 1px rgba(255, 255, 255, .07), 0 1.6rem 3rem -1.6rem rgba(0, 0, 0, .5); }
-.foot__reach .foot__h { margin: 0 0 1rem; color: #b2ea24; letter-spacing: .16em; text-transform: uppercase; font-size: .74rem; font-weight: 600; }
-.foot__reach a:not(.foot__go) { display: grid; gap: .2rem; padding: .85rem 0; border-top: 1px solid rgba(255, 255, 255, .08); color: #f3efe6; overflow-wrap: anywhere; }
-.foot__reach a small { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(243, 239, 230, .5); transition: color .4s ease; }
-.foot__reach a:hover small { color: #b2ea24; }
-.foot__reach .foot__tel { font: 400 clamp(1.55rem, 2.1vw, 1.95rem)/1.1 var(--serif); letter-spacing: .01em; }
-.foot__reach .foot__tel small { font-family: var(--font); }
-.foot__reach .foot__go { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; padding: .95rem 1.2rem; border-radius: 3px; background: #b2ea24; color: #0b231a; font-weight: 600; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; transition: background .4s ease; }
-.foot__reach .foot__go svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
-.foot__reach .foot__go:hover { background: #fff; color: #0b231a; }
-.foot__reach .foot__go:hover svg { transform: translateX(.25rem); }
+/* ---- contact us: a cream card that lifts off the dark footer, opened by a real wall; every way to reach us is one row
+   with its mark, and the quote is the one dark button ---- */
+.foot__reach { align-self: start; overflow: clip; border-radius: 4px; background: #f3efe6; color: #0f2a20; box-shadow: 0 2.4rem 4rem -2rem rgba(0, 0, 0, .7); }
+.foot__ph { position: relative; height: clamp(7rem, 9vw, 9rem); }
+.foot__ph picture, .foot__ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.foot__ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 27, 20, .05) 40%, rgba(4, 27, 20, .35)); }
+.foot__rb { display: grid; padding: clamp(1.4rem, 2.2vw, 1.9rem); }
+.foot__reach .foot__h { margin: 0; font: 400 clamp(2rem, 2.6vw, 2.5rem)/1 var(--serif); font-size: clamp(2rem, 2.6vw, 2.5rem) !important; letter-spacing: -.01em !important; text-transform: none; color: #0f2a20; }
+.foot__reach .foot__h em { font-style: italic; color: #4d7a1c; }
+.foot__lede { margin: .6rem 0 1.1rem; font: italic 1.05rem/1.4 var(--serif); color: rgba(15, 42, 32, .75); }
+.foot__reach a:not(.foot__go) { display: grid; position: relative; grid-template-columns: 2.4rem 1fr; align-items: center; gap: .8rem; padding: .8rem 1.4rem .8rem 0; border-top: 1px solid rgba(15, 42, 32, .12); color: #0f2a20; text-decoration: none; overflow-wrap: break-word; font-size: 1rem; }
+.foot__reach a:not(.foot__go) > span:not(.foot__ic) { display: grid; gap: .15rem; }
+.foot__reach .foot__tel > span:not(.foot__ic) { font: 400 1.45rem/1.1 var(--serif); }
+.foot__ic { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid rgba(15, 42, 32, .22); transition: background .4s ease, border-color .4s ease; }
+.foot__ic svg { width: 1rem; height: 1rem; fill: none; stroke: #0f2a20; stroke-width: 1.5; stroke-linejoin: round; }
+.foot__reach small, .foot__tel small { font: 500 .7rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: rgba(15, 42, 32, .62) !important; }
+.foot__ar { position: absolute; right: 0; top: calc(50% - .5rem); width: 1rem; height: 1rem; fill: none; stroke: #0f2a20; stroke-width: 1.6; opacity: 0; transform: translateX(-.4rem); transition: opacity .4s ease, transform .4s cubic-bezier(.22, 1, .36, 1); }
+.foot__reach a:not(.foot__go):hover .foot__ic { background: #b2ea24; border-color: #b2ea24; }
+.foot__reach a:not(.foot__go):hover .foot__ar { opacity: 1; transform: none; }
+.foot__reach .foot__go { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 3px; background: #0f2a20; color: #f3efe6; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; transition: background .4s ease, color .4s ease; }
+.foot__reach .foot__go svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: #b2ea24; stroke-width: 1.8; transition: transform .4s cubic-bezier(.22, 1, .36, 1), stroke .4s ease; }
+.foot__reach .foot__go:hover { background: #b2ea24; color: #0f2a20; }
+.foot__reach .foot__go:hover svg { stroke: #0f2a20; transform: translateX(.25rem); }
 .reach-band .head h2 { color: #fff; }
 .reach-band .reach { border-color: rgba(255, 255, 255, .16); }
 .reach-band .reach a { color: #fff; border-color: rgba(255, 255, 255, .16); }
@@ -1581,8 +1592,6 @@ img { color: transparent; font-size: 0; }
 .top .top__nav .top__cta.btn::before { content: none; }
 .top .top__nav .top__cta.btn:hover, .top .top__nav .top__cta.btn:focus-visible { background: #b8f04a; color: var(--deep); box-shadow: none; }
 .top .top__nav .top__cta.btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
-.foot__reach .foot__go { background: var(--lime); color: var(--deep); }
-.foot__reach .foot__go:hover { background: #b8f04a; color: var(--deep); }
 
 /* ===== Readability: the small uppercase labels (10-12px with wide tracking) are set to at least 12.8px, tracked a little
    tighter so the letters hold together as words, and the faint ones (opacity .5-.75) are lifted to read at a glance */
@@ -1593,7 +1602,6 @@ img { color: transparent; font-size: 0; }
 :is(.btn, .btn--lime, .btn--forest, .btn--line, .foot__go, .dock a) { font-size: max(.8rem, 12.8px) !important; letter-spacing: .16em !important; }
 .top .top__nav .top__cta.btn { font-size: .76rem !important; letter-spacing: .16em !important; }
 /* faint labels lifted: footer captions and links, article meta, plant details */
-.foot__reach small, .foot__tel small { color: rgba(243, 239, 230, .7) !important; }
 .foot__soc-h { color: rgba(243, 238, 228, .76) !important; }
 .fs-t b { color: rgba(243, 238, 228, .88) !important; }
 .art__by, .art__k span, .sp span { opacity: .88 !important; }
