@@ -166,8 +166,11 @@ if (system) {
     quiet(system, 1.1).then(() => import('./system.js')).then((m) => m.initSystem(system));
   }, { rootMargin: '260% 0px' });
   near.observe(system);
-  // where the scene is the first thing after the opening picture, its parts start on their way at once
-  if (system.getBoundingClientRect().top < innerHeight * 2.2) import('./system.js').then((m) => m.prime().catch(() => {}));
+  // where the scene follows the opening picture, its parts start on their way once the page itself has loaded
+  if (system.getBoundingClientRect().top < innerHeight * 2.2) {
+    const go = () => import('./system.js').then((m) => m.prime().catch(() => {}));
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  }
 }
 
 /* ---- the rooms, the record, who it is for ---- */

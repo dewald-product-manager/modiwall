@@ -142,7 +142,10 @@ near.disconnect();
 quiet(system, 1.1).then(() => import('./system.js?v=7d62a8da')).then((m) => m.initSystem(system));
 }, { rootMargin: '260% 0px' });
 near.observe(system);
-if (system.getBoundingClientRect().top < innerHeight * 2.2) import('./system.js?v=7d62a8da').then((m) => m.prime().catch(() => {}));
+if (system.getBoundingClientRect().top < innerHeight * 2.2) {
+const go = () => import('./system.js?v=7d62a8da').then((m) => m.prime().catch(() => {}));
+if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+}
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
