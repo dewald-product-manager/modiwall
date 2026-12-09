@@ -1574,3 +1574,41 @@ img { color: transparent; font-size: 0; }
 :root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) { background: #0b0c0b; box-shadow: 0 1px 0 rgba(255, 255, 255, .06); color: #fff; --lg-m: #fff; }
 :root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__logo { --lg-m: #fff; }
 :root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__cta { color: #fff; border-color: rgba(255, 255, 255, .55); }
+
+/* "Get a quote" in the header and the footer: filled with the light brand green, deep forest type, in every header state */
+.top .top__nav .top__cta.btn, :root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__cta.btn {
+  background: var(--lime); color: var(--deep); border-color: transparent; box-shadow: none; }
+.top .top__nav .top__cta.btn::before { content: none; }
+.top .top__nav .top__cta.btn:hover, .top .top__nav .top__cta.btn:focus-visible { background: #b8f04a; color: var(--deep); box-shadow: none; }
+.top .top__nav .top__cta.btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.foot__reach .foot__go { background: var(--lime); color: var(--deep); }
+.foot__reach .foot__go:hover { background: #b8f04a; color: var(--deep); }
+
+/* ===== Readability: the small uppercase labels (10-12px with wide tracking) are set to at least 12.8px, tracked a little
+   tighter so the letters hold together as words, and the faint ones (opacity .5-.75) are lifted to read at a glance */
+:is(.kick, .cta__k, .cta__by a, .foot__h, .foot__soc-h, .fs-t b, .foot__reach small, .foot__tel small, .story__t small, .art__k a, .art__k span,
+    .art__by, .art__by time, .ph__facts dt, .ch__t dt, .case__t dt, .rcd__m, .rcd__t cite, .visit__k, .build__g b, .spec span, .jy-own b,
+    .jy-n span, .ad__by span, .sp span, .artx__l b, .slide label, .f label, .reach span, .presets button, a.link) {
+  font-size: max(.8rem, 12.8px) !important; letter-spacing: .14em !important; }
+:is(.btn, .btn--lime, .btn--forest, .btn--line, .foot__go, .dock a) { font-size: max(.8rem, 12.8px) !important; letter-spacing: .16em !important; }
+.top .top__nav .top__cta.btn { font-size: .76rem !important; letter-spacing: .16em !important; }
+/* faint labels lifted: footer captions and links, article meta, plant details */
+.foot__reach small, .foot__tel small { color: rgba(243, 239, 230, .7) !important; }
+.foot__soc-h { color: rgba(243, 238, 228, .76) !important; }
+.fs-t b { color: rgba(243, 238, 228, .88) !important; }
+.art__by, .art__k span, .sp span { opacity: .88 !important; }
+.rcd__t cite { opacity: .92 !important; }
+.f label { color: #2f5a4a !important; }
+.story__t small { color: #3d5249 !important; }
+
+/* Readability on the opening photos: the shade is deepest where the words sit, and the words carry a faint shadow so
+   bright leaves behind them never wash them out */
+.ph--home .ph__img::after { background: linear-gradient(90deg, rgba(4, 27, 20, .9) 0, rgba(4, 27, 20, .74) 30%, rgba(4, 27, 20, .34) 52%, rgba(4, 27, 20, 0) 70%), linear-gradient(0deg, rgba(4, 27, 20, .55), transparent 30%); }
+.ph .ph__t :is(h1, p, .kick, dt, dd, a.link) { text-shadow: 0 1px 2px rgba(2, 14, 10, .55), 0 0 18px rgba(2, 14, 10, .45); }
+@media (max-width: 800px) {
+  .ph--home .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .92) 12%, rgba(4, 27, 20, .7) 50%, rgba(4, 27, 20, .62) 78%, rgba(4, 27, 20, .78)); }
+  .ph--sys .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .95) 16%, rgba(4, 27, 20, .74) 40%, rgba(5, 32, 24, .6) 62%, rgba(4, 27, 20, .74)); }
+  .ph__img::after { background: linear-gradient(0deg, rgba(4, 27, 20, .92) 12%, rgba(6, 37, 28, .62) 55%, rgba(4, 27, 20, .72)); }
+}
+/* plant names in Latin: a touch larger and darker, so the light italic holds up on the cream */
+.sp i { font-size: 1.2rem !important; opacity: 1 !important; color: #2f4a3f; }
