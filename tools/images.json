@@ -312,42 +312,50 @@
  "prod-panel": {
   "src": "prod-panel.avif",
   "alt": "The Modiwall panel, with its vertical water channels",
-  "white": true
+  "white": true,
+  "lift": 0.9
  },
  "prod-grid": {
   "src": "prod-grid.avif",
   "alt": "The Modiwall grid that holds each vessel in place",
-  "white": true
+  "white": true,
+  "lift": 0.9
  },
  "prod-vessel": {
   "src": "prod-vessel.avif",
   "alt": "A Modiwall vessel, with the two hooks that hold it to the grid",
-  "white": true
+  "white": true,
+  "lift": 0.9
  },
  "prod-panel-vessels": {
   "src": "prod-panel-vessels.avif",
   "alt": "A Modiwall panel with its twenty vessels in four rows of five",
-  "white": true
+  "white": true,
+  "lift": 0.9
  },
  "prod-panel-side": {
   "src": "prod-panel-side.avif",
   "alt": "A Modiwall panel and its vessels, seen from the side",
-  "white": true
+  "white": true,
+  "lift": 0.9
  },
  "prod-wall": {
   "src": "prod-wall.avif",
   "alt": "Six Modiwall panels joined into a wall of one and a half square metres",
-  "white": true
+  "white": true,
+  "lift": 0.9
  },
  "prod-planted": {
   "src": "prod-planted.avif",
   "alt": "A Modiwall vessel, planted and ready to hang",
-  "white": true
+  "white": true,
+  "lift": 0.9
  },
  "prod-vessels": {
   "src": "prod-vessels.avif",
   "alt": "Three Modiwall vessels",
-  "white": true
+  "white": true,
+  "lift": 0.9
  },
  "build-panels": {
   "src": "build-panels.avif",

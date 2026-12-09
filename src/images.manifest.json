@@ -1044,7 +1044,7 @@
  "prod-panel": {
   "alt": "The Modiwall panel, with its vertical water channels",
   "w": 3600,
-  "h": 2328,
+  "h": 2700,
   "widths": [
    480,
    960,
@@ -1053,12 +1053,12 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#949495"
+  "avg": "#a5a8a1"
  },
  "prod-grid": {
   "alt": "The Modiwall grid that holds each vessel in place",
   "w": 3600,
-  "h": 2192,
+  "h": 2700,
   "widths": [
    480,
    960,
@@ -1067,12 +1067,12 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#8c8c8d"
+  "avg": "#a6aaa3"
  },
  "prod-vessel": {
   "alt": "A Modiwall vessel, with the two hooks that hold it to the grid",
-  "w": 3000,
-  "h": 2952,
+  "w": 3600,
+  "h": 2700,
   "widths": [
    480,
    960,
@@ -1081,12 +1081,12 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#999898"
+  "avg": "#b2b5ad"
  },
  "prod-panel-vessels": {
   "alt": "A Modiwall panel with its twenty vessels in four rows of five",
   "w": 3600,
-  "h": 3283,
+  "h": 2700,
   "widths": [
    480,
    960,
@@ -1095,12 +1095,12 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#7b7b7b"
+  "avg": "#9fa29b"
  },
  "prod-panel-side": {
   "alt": "A Modiwall panel and its vessels, seen from the side",
   "w": 3600,
-  "h": 2385,
+  "h": 2700,
   "widths": [
    480,
    960,
@@ -1109,25 +1109,25 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#a9a9aa"
+  "avg": "#b3b6ae"
  },
  "prod-wall": {
   "alt": "Six Modiwall panels joined into a wall of one and a half square metres",
-  "w": 2036,
+  "w": 2160,
   "h": 3600,
   "widths": [
    480,
    960,
    1440,
-   2036
+   2048
   ],
   "fallback": 960,
-  "avg": "#858584"
+  "avg": "#93958d"
  },
  "prod-planted": {
   "alt": "A Modiwall vessel, planted and ready to hang",
   "w": 3600,
-  "h": 2921,
+  "h": 2700,
   "widths": [
    480,
    960,
@@ -1136,12 +1136,12 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#d1d5c4"
+  "avg": "#c9d0b9"
  },
  "prod-vessels": {
   "alt": "Three Modiwall vessels",
   "w": 3600,
-  "h": 2445,
+  "h": 2700,
   "widths": [
    480,
    960,
@@ -1150,7 +1150,7 @@
    2880
   ],
   "fallback": 960,
-  "avg": "#8d8d8e"
+  "avg": "#a0a39d"
  },
  "build-panels": {
   "alt": "Bare Modiwall panels fixed above the reservoir of a courtyard wall, before planting",

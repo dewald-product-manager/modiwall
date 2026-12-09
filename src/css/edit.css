@@ -1499,11 +1499,11 @@ img { color: transparent; font-size: 0; }
 }
 
 /* ---- the system, photographed: three pieces, what we make, and one wall going in ---- */
-#pieces .pieces img { object-fit: contain; background: #fff; padding: 4%; }
+#pieces .pieces img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e1e5da; }
 .made__g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2.2rem); }
 .made__f { margin: 0; display: grid; gap: .8rem; align-content: start; }
-.made__f picture { display: block; overflow: clip; background: #fff; }
-.made__f img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; padding: 5%; background: #fff; }
+.made__f picture { display: block; overflow: clip; background: #e1e5da; }
+.made__f img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .made__f--big { grid-column: span 2; }
 .made__f--tall { grid-row: span 2; }
 .made__f--tall img { aspect-ratio: auto; height: 100%; min-height: 100%; }
