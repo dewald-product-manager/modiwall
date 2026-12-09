@@ -53,7 +53,10 @@ function picture(name, sizes = '100vw', cls = '', eager = false) {
   // a phone's third pixel costs more than it shows: dense phone screens are given a little over two
   const phone = sizes.split(',').at(-1).trim();
   const sz = `(max-width: 800px) and (min-resolution: 2.5dppx) calc(${phone} * .72), ${sizes}`;
-  return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" srcset="${set}" sizes="${sz}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
+  // a picture with a portrait sibling (name-tall) gives tall screens that one instead of a crop of the wide one
+  const t = images[`${name}-tall`];
+  const tall = t ? `<source type="image/avif" media="(max-aspect-ratio: 4/5)" srcset="${t.widths.map((w) => `/img/${name}-tall-${w}.avif ${w}w`).join(', ')}" sizes="(min-resolution: 2.5dppx) calc(67vh * .72), 67vh">` : '';
+  return `<picture${cls ? ` class="${cls}"` : ''}>${tall}<source type="image/avif" srcset="${set}" sizes="${sz}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
 }
 const full = (name) => { const im = images[name]; return `/img/${name}-${im.widths.at(-1)}.avif`; };
 

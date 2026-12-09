@@ -378,5 +378,61 @@
   "src": "owner.avif",
   "alt": "Charl, founder and MD of Modiwall, seated on a stone step before a living wall",
   "lift": 0.94
+ },
+ "hero-wall": {
+  "src": "hero-wall.avif",
+  "alt": "Modiwall living wall of philodendron and ferns, densely planted in rows of black vessels"
+ },
+ "hero-wall-tall": {
+  "src": "hero-wall-tall.avif",
+  "alt": "Modiwall living wall of philodendron and ferns, densely planted in rows of black vessels"
+ },
+ "close-young": {
+  "src": "close-young.avif",
+  "alt": "Young leaves on a Modiwall living wall, in soft focus"
+ },
+ "close-ferns": {
+  "src": "close-ferns.avif",
+  "alt": "Ferns and peperomia in their vessels on a living wall"
+ },
+ "close-vessel": {
+  "src": "close-vessel.avif",
+  "alt": "A Modiwall vessel among the leaves, its name moulded into the side"
+ },
+ "close-nest": {
+  "src": "close-nest.avif",
+  "alt": "Broad fern fronds rising from their vessels"
+ },
+ "close-brasil": {
+  "src": "close-brasil.avif",
+  "alt": "Brasil philodendron leaves, lime and green, on a living wall"
+ },
+ "dining-side": {
+  "src": "dining-side.avif",
+  "alt": "Living wall beside a dining table, white pebbles along its base"
+ },
+ "freestanding": {
+  "src": "freestanding.avif",
+  "alt": "Freestanding living wall on its own reservoir"
+ },
+ "studio-wall": {
+  "src": "studio-wall.avif",
+  "alt": "Living wall of philodendron and ferns, standing on its reservoir of white pebbles"
+ },
+ "hollard-planted": {
+  "src": "hollard-planted.avif",
+  "alt": "Charl, founder and MD of Modiwall, at a newly planted courtyard wall framed in slate"
+ },
+ "billboard-road": {
+  "src": "billboard-road.avif",
+  "alt": "Inverroche billboard with a living wall stepping up its left edge"
+ },
+ "site-below": {
+  "src": "site-below.avif",
+  "alt": "Vessels on a wall before planting, seen from below"
+ },
+ "site-vessels": {
+  "src": "site-vessels.avif",
+  "alt": "Rows of empty Modiwall vessels on their panels, before planting"
  }
 }

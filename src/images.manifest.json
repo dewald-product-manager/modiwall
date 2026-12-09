@@ -1219,5 +1219,196 @@
   ],
   "fallback": 960,
   "avg": "#666339"
+ },
+ "hero-wall": {
+  "alt": "Modiwall living wall of philodendron and ferns, densely planted in rows of black vessels",
+  "w": 3888,
+  "h": 2592,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#5e5e31"
+ },
+ "hero-wall-tall": {
+  "alt": "Modiwall living wall of philodendron and ferns, densely planted in rows of black vessels",
+  "w": 2592,
+  "h": 3888,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2592
+  ],
+  "fallback": 960,
+  "avg": "#6b6f2d"
+ },
+ "close-young": {
+  "alt": "Young leaves on a Modiwall living wall, in soft focus",
+  "w": 3888,
+  "h": 2592,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#717532"
+ },
+ "close-ferns": {
+  "alt": "Ferns and peperomia in their vessels on a living wall",
+  "w": 3888,
+  "h": 2592,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#888b3c"
+ },
+ "close-vessel": {
+  "alt": "A Modiwall vessel among the leaves, its name moulded into the side",
+  "w": 3888,
+  "h": 2592,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#778132"
+ },
+ "close-nest": {
+  "alt": "Broad fern fronds rising from their vessels",
+  "w": 2592,
+  "h": 3888,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2592
+  ],
+  "fallback": 960,
+  "avg": "#5b6720"
+ },
+ "close-brasil": {
+  "alt": "Brasil philodendron leaves, lime and green, on a living wall",
+  "w": 3888,
+  "h": 2592,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#999d42"
+ },
+ "dining-side": {
+  "alt": "Living wall beside a dining table, white pebbles along its base",
+  "w": 3468,
+  "h": 4624,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#686e64"
+ },
+ "freestanding": {
+  "alt": "Freestanding living wall on its own reservoir",
+  "w": 3648,
+  "h": 5472,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#bcbfaf"
+ },
+ "studio-wall": {
+  "alt": "Living wall of philodendron and ferns, standing on its reservoir of white pebbles",
+  "w": 683,
+  "h": 1024,
+  "widths": [
+   480,
+   683
+  ],
+  "fallback": 683,
+  "avg": "#a1a787"
+ },
+ "hollard-planted": {
+  "alt": "Charl, founder and MD of Modiwall, at a newly planted courtyard wall framed in slate",
+  "w": 5632,
+  "h": 4224,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#8a8d80"
+ },
+ "billboard-road": {
+  "alt": "Inverroche billboard with a living wall stepping up its left edge",
+  "w": 4000,
+  "h": 3000,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#9c9b9a"
+ },
+ "site-below": {
+  "alt": "Vessels on a wall before planting, seen from below",
+  "w": 2016,
+  "h": 1512,
+  "widths": [
+   480,
+   960,
+   1440,
+   2016
+  ],
+  "fallback": 960,
+  "avg": "#757672"
+ },
+ "site-vessels": {
+  "alt": "Rows of empty Modiwall vessels on their panels, before planting",
+  "w": 2016,
+  "h": 1512,
+  "widths": [
+   480,
+   960,
+   1440,
+   2016
+  ],
+  "fallback": 960,
+  "avg": "#7a7772"
  }
 }
