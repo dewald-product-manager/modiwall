@@ -1568,3 +1568,9 @@ img { color: transparent; font-size: 0; }
 /* care: the technician on the lift stays in the frame */
 .ch--d .ch__par { inset: -4% 0; }
 .ch--d .ch__par img { object-position: 50% 6%; }
+
+/* ---- the bar at rest is near-black on every page, so its links read over any photograph; once scrolled it turns to
+   the white bar as before (asked for in December 2026) ---- */
+:root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) { background: #0b0c0b; box-shadow: 0 1px 0 rgba(255, 255, 255, .06); color: #fff; --lg-m: #fff; }
+:root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__logo { --lg-m: #fff; }
+:root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__cta { color: #fff; border-color: rgba(255, 255, 255, .55); }
