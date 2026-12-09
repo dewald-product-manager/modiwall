@@ -144,7 +144,18 @@ if (jyl) {
 
 /* ---- visualiser ---- */
 const vis = $('[data-vis]');
-if (vis) import('./visualise.js').then((m) => m.initVisualiser(vis));
+if (vis) {
+  // the species below follow the planting chosen: a room's, or the open air's
+  const area = (a) => {
+    $$('.sp').forEach((c) => { c.hidden = c.dataset.area !== a; });
+    $$('[data-area-note]').forEach((n) => { n.hidden = n.dataset.areaNote !== a; });
+  };
+  vis.addEventListener('click', (e) => { const b = e.target.closest('[data-vis-place]'); if (b) area(b.dataset.visPlace); });
+  area('in');
+  import('./visualise.js').then((m) => m.initVisualiser(vis)).then(() => {
+    if (/^#exterior/.test(location.hash)) $('[data-vis-place="ex"]')?.click();
+  });
+}
 
 /* ---- scroll scenes ---- */
 const system = $('[data-system]');
@@ -455,7 +466,7 @@ if (filters) {
     status.textContent = `${rows.filter((li) => !li.hidden).length} walls shown`;
   };
   filters.addEventListener('click', (e) => e.target.closest('button') && pick(e.target.closest('button')));
-  if (/^#(health|work|hospitality|home)$/.test(location.hash)) {
+  if (/^#(health|work|hospitality|home|artificial)$/.test(location.hash)) {
     pick($(`[value=${location.hash.slice(1)}]`, filters));
     requestAnimationFrame(() => filters.closest('section').scrollIntoView());
   }
@@ -627,8 +638,6 @@ if (book && !matchMedia('(max-width: 800px)').matches) {
 /* ---- a visit, and the plants ---- */
 const visit = $('[data-visit]');
 if (visit) import('./visit.js').then((x) => x.initVisit(visit));
-const plants = $('[data-plants]');
-if (plants) import('./plants.js').then((x) => x.initPlants(plants));
 
 /* ---- the artificial palette: one range at a time ---- */
 const pals = $('[data-pals]');

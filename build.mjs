@@ -97,12 +97,12 @@ const pulled = (slug) => (read(`src/pages/journal-${slug}.html`).match(/<blockqu
 // the closing invitation (src/partials/cta.html): a page's "cta" header is [what we say, second action, its link, role];
 // journal stories take theirs from their chapter
 const CTA = {
-  page: ['Tell us where the wall will stand and how the light falls. We will tell you what could live there.', 'See it on your wall', '/visualise.html'],
-  rooms: ['Every room asks for a different wall. Tell us about yours, and we will design one for it.', 'See it on your wall', '/visualise.html'],
+  page: ['Tell us where the wall will stand and how the light falls. We will tell you what could live there.', 'See it on your wall', '/plants.html#try'],
+  rooms: ['Every room asks for a different wall. Tell us about yours, and we will design one for it.', 'See it on your wall', '/plants.html#try'],
   plants: ['We choose every plant for the light it will live in, and the province it will grow in.', 'See the plantings', '/plants.html'],
-  keeping: ['We made it, so we stay. Our own team returns weekly or monthly.', 'What a care visit covers', '/maintenance.html'],
-  before: ['Bring us in while the drawings are open, when every decision still costs least.', 'Speak to us first', '/contact-us.html'],
-  evidence: ['Tell us about the room, and we will say plainly what a wall can do there, and what it cannot.', 'Clients and awards', '/clients.html'],
+  keeping: ['We made it, so we stay. Our own team returns weekly or monthly.', 'What a care visit covers', '/how-it-works.html#care'],
+  before: ['Bring us in while the drawings are open, when every decision still costs least.', 'Speak to us first', '/get-a-quote.html#contact'],
+  evidence: ['Tell us about the room, and we will say plainly what a wall can do there, and what it cannot.', 'Clients and awards', '/journey.html#clients'],
 };
 const CTA_ROLE = { 'office-reception-living-wall': 'business', 'hotel-restaurant-living-wall': 'business', 'living-wall-architects-brief': 'architect', 'estate-living-wall-approval': 'estate' };
 const ctaOf = (data) => {
@@ -133,7 +133,7 @@ const helpers = {
   cards: (items) => items.map(([name, place, title, only]) => {
     const im = images[name];
     const at = (w) => `/img/${name}-${im.widths.find((x) => x >= w) ?? im.widths.at(-1)}.avif`;
-    const where = { home: 'Private home', health: 'Healthcare', work: 'Office', hospitality: 'Hospitality and retail' }[place];
+    const where = { home: 'Private home', health: 'Healthcare', work: 'Office', hospitality: 'Hospitality and retail', artificial: 'Artificial green wall' }[place];
     return `<li data-place="${place}"><a href="${full(name)}" data-lightbox${only ? '' : ' data-frame'} data-cursor="View" data-title="${esc(title)}" data-where="${where}" data-ratio="${(im.w / im.h).toFixed(3)}" data-hang="${at(800)}" data-hang-l="${at(1280)}"><span class="cards__p">${picture(name, '(min-width:1000px) 30vw, (min-width:560px) 46vw, 92vw')}</span><span class="tile__cap2"><b>${title}</b><span>${where}</span></span></a></li>`;
   }).join('\n'),
   faq: (list) => list.map(([q, a]) => `<details class="faq"><summary>${q}</summary><div class="faq__a"><div><p>${a}</p></div></div></details>`).join('\n'),

@@ -1,7 +1,7 @@
 <!-- {
 "cta": ["We choose every plant for the light it will live in, then come back to keep it.", "How we read the light", "/journal-indoor-living-wall-light.html"],
-"title": "Living Wall Plants: Interior and Exterior Species | Modiwall",
-"description": "The plants we use on living walls in South Africa: interior and exterior species, composed into three mixes for rooms and three for the open air.",
+"title": "Living Wall Plants, and See One on Your Own Wall | Modiwall",
+"description": "The plants we use on living walls in South Africa, composed into three mixes for rooms and three for the open air. Photograph your own wall and see a Modiwall grow on it.",
 "crumb": "Plants",
 "faq": [
  ["What are the best plants for an indoor living wall?", "Heart-leaf and golden philodendron, marble queen pothos, dwarf umbrella, compact dracaena, spider plant and Boston fern are the species we reach for most. They come from shaded forest floors, so they are content with the light most rooms have."],
@@ -10,18 +10,9 @@
  ["Which living wall plants survive frost?", "Blue fescue, stonecrop and liriope carry frost, and spekboom takes a moderate one once it is mature. Purple heart and plectranthus need a sheltered wall. We choose for your own site, and say plainly when a plant will not last there."]
 ]
 } -->
-<section class="pl" data-plants aria-labelledby="pl-h">
-  <div class="pl__pin">
-    <canvas class="pl__c" data-wall aria-hidden="true"></canvas>
-    <div class="pl__vig" aria-hidden="true"></div>
-    <div class="pl__day"><div class="day" role="group" aria-label="Light"><button type="button" data-hour="0" aria-pressed="false" aria-label="Morning light" title="Morning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M7.500 18a4.500 4.500 0 0 1 9 0M12 8.500V6M6.300 11.300 4.600 9.600M17.700 11.300l1.700-1.700"/></svg></button><button type="button" data-hour="1" aria-pressed="true" aria-label="Midday light" title="Midday"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 3.500V5M12 19v1.500M3.500 12H5M19 12h1.500M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/></svg></button><button type="button" data-hour="2" aria-pressed="false" aria-label="Evening light" title="Evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/></svg></button></div></div>
-    <div class="pl__t">
-      <h1 id="pl-h">Plants</h1>
-      <div class="seg" role="group" aria-label="Where the wall is"><button type="button" data-area-at="in" aria-pressed="true">Interior</button><button type="button" data-area-at="ex" aria-pressed="false">Exterior</button></div>
-      <div class="pl__say" aria-live="polite"><p data-theme-say="0" class="on"><b>Canopy</b><span>Every green there is, in full leaf.</span><em>Heart-leaf philodendron, dwarf umbrella, compact dracaena, Boston fern.</em></p><p data-theme-say="1"><b>Gold leaf</b><span>Gold, cream and new green.</span><em>Golden philodendron, marble queen, curly spider plant, variegated umbrella.</em></p><p data-theme-say="2"><b>Velvet</b><span>Deep, glossy, burgundy in the shade.</span><em>Boston fern, peace lily, delicious monster, peperomia.</em></p><p data-theme-say="4"><b>Karoo</b><span>Coral, lime and bulbine in flower.</span><em>Bulbine, campfire crassula, spekboom, stonecrop.</em></p><p data-theme-say="3"><b>Silver</b><span>Silver and blue, soft against stone.</span><em>Silver helichrysum, blue fescue, pig’s ear, spekboom.</em></p><p data-theme-say="5"><b>Violet</b><span>Purple and dark green, for shade.</span><em>Purple heart, asparagus fern, spurflower, lily turf.</em></p></div>
-    </div>
-    <div class="pl__m"><ul aria-label="Plant mixes"><li data-area="in"><button class="mix" type="button" data-theme="0" aria-pressed="true"><span class="mix__p">{{img zanzibar-detail | (min-width:900px) 14vw, 45vw}}</span><b>Canopy</b><span>Every green there is, in full leaf.</span></button></li><li data-area="in"><button class="mix" type="button" data-theme="1" aria-pressed="false"><span class="mix__p">{{img foliage | (min-width:900px) 14vw, 45vw}}</span><b>Gold leaf</b><span>Gold, cream and new green.</span></button></li><li data-area="in"><button class="mix" type="button" data-theme="2" aria-pressed="false"><span class="mix__p">{{img peperomia | (min-width:900px) 14vw, 45vw}}</span><b>Velvet</b><span>Deep, glossy, burgundy in the shade.</span></button></li><li data-area="ex" hidden><button class="mix" type="button" data-theme="4" aria-pressed="false"><span class="mix__p">{{img terrace | (min-width:900px) 14vw, 45vw}}</span><b>Karoo</b><span>Coral, lime and bulbine in flower.</span></button></li><li data-area="ex" hidden><button class="mix" type="button" data-theme="3" aria-pressed="false"><span class="mix__p">{{img urns | (min-width:900px) 14vw, 45vw}}</span><b>Silver</b><span>Silver and blue, soft against stone.</span></button></li><li data-area="ex" hidden><button class="mix" type="button" data-theme="5" aria-pressed="false"><span class="mix__p">{{img bromeliad | (min-width:900px) 14vw, 45vw}}</span><b>Violet</b><span>Purple and dark green, for shade.</span></button></li></ul><a class="link" href="/visualise.html">Try a planting on your wall</a></div>
-  </div>
+<section class="vis-top" id="try" aria-labelledby="pl-h">
+  <div class="wrap vis-top__h"><h1 id="pl-h">Plants</h1><p class="lede">Choose a planting for a room or for the open air, then photograph a wall you walk past every day and see it grow there. Your photo stays on your device.</p></div>
+  {{> visualiser}}
 </section>
 
 <section class="sec sps ed potted potted--heart" aria-labelledby="sp-h">

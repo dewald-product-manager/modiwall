@@ -286,27 +286,16 @@ body:has(.art) { background: var(--cream); }
 
 /* ---- the mark, drawn as it grows: the pen traces the m and the w, colour washes through, then the stems rise out of
    the w and the three leaves unfurl one after another, each from its own stem, the lowest first and the largest last ---- */
-.lg-spr { transform: none; }
-.lg-stem, .lg-leaf { transform-box: view-box; }
-.lg-stem { transform-origin: 584px 480px; }
-.lg-leaf--c { transform-origin: 588px 381px; }
-.lg-leaf--b { transform-origin: 588px 381px; }
-.lg-leaf--a { transform-origin: 588px 330px; }
-@keyframes lg-stem { from { transform: scale(.9, .6); } to { transform: none; } }
-@keyframes lg-leaf-l { from { transform: scale(.82) rotate(6deg); } to { transform: none; } }
-@keyframes lg-leaf-r { from { transform: scale(.82) rotate(-6deg); } to { transform: none; } }
+.lg-spr { transform-box: view-box; transform-origin: 584px 483px; }
+.lg-stem, .lg-leaf { transform: none; }
+/* the whole plant rises at once from where it meets the w: stem and leaves together, no seam */
+@keyframes lg-plant { from { opacity: 0; transform: scale(.55); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes lg-fade { from { opacity: 0; } to { opacity: 1; } }
-.lg-go .lg-spr { animation: none; }
-.lg-go .lg-stem { animation: lg-fade 1.4s cubic-bezier(.37, 0, .63, 1) both, lg-stem 2.2s cubic-bezier(.22, 1, .36, 1) both; }
-.lg-go .lg-leaf--c { animation: lg-fade 1.4s cubic-bezier(.37, 0, .63, 1) both, lg-leaf-l 2.2s cubic-bezier(.22, 1, .36, 1) both; }
-.lg-go .lg-leaf--b { animation: lg-fade 1.4s cubic-bezier(.37, 0, .63, 1) both, lg-leaf-r 2.2s cubic-bezier(.22, 1, .36, 1) both; }
-.lg-go .lg-leaf--a { animation: lg-fade 1.4s cubic-bezier(.37, 0, .63, 1) both, lg-leaf-l 2.2s cubic-bezier(.22, 1, .36, 1) both; }
+.lg-go .lg-spr { animation: lg-plant 1.8s 1.55s cubic-bezier(.22, 1, .36, 1) both; }
+.lg-go :is(.lg-stem, .lg-leaf) { animation: none; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .top__logo:hover .lg-spr { animation: none; }
-  .top__logo:hover .lg-stem { animation: lg-stem 1s .2s cubic-bezier(.33, 1, .68, 1) both; }
-  .top__logo:hover .lg-leaf--c { animation: lg-leaf-l 1.2s .45s cubic-bezier(.33, 1, .68, 1) both; }
-  .top__logo:hover .lg-leaf--b { animation: lg-leaf-r 1.2s .58s cubic-bezier(.33, 1, .68, 1) both; }
-  .top__logo:hover .lg-leaf--a { animation: lg-leaf-l 1.3s .71s cubic-bezier(.33, 1, .68, 1) both; }
+  .top__logo:hover .lg-spr { animation: lg-plant 1.2s .15s cubic-bezier(.22, 1, .36, 1) both; }
+  .top__logo:hover :is(.lg-stem, .lg-leaf) { animation: none; }
 }
 /* on arrival, the name in the header comes softly into focus, once */
 @media (prefers-reduced-motion: no-preference) {
@@ -554,7 +543,7 @@ body:has(.art) { background: var(--cream); }
 .lg-go .lg-in { animation: lg-fade 1.5s cubic-bezier(.37, 0, .63, 1) backwards, lg-rise 2.4s cubic-bezier(.22, 1, .36, 1) backwards; }
 .lg-go .lg-in--m { animation-delay: .15s; } .lg-go .lg-in--w { animation-delay: .35s; }
 @keyframes lg-rise { from { transform: translateY(3%); } to { transform: none; } }
-.lg-go .lg-stem { animation-delay: .95s; } .lg-go .lg-leaf--c { animation-delay: 1.2s; } .lg-go .lg-leaf--b { animation-delay: 1.32s; } .lg-go .lg-leaf--a { animation-delay: 1.44s; }
+
 .top__logo::before, .top__logo::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .lg-go .lg-in { animation: none; } }
 .first .loader { animation: lift 1.1s 2.75s cubic-bezier(.45, 0, .2, 1) forwards; }
@@ -1564,3 +1553,16 @@ img { color: transparent; font-size: 0; }
 @media (max-width: 800px) { .jy-own { max-width: none; } }
 /* planting mixes: real walls, cropped to the swatch */
 .mix__p picture { display: block; width: 100%; height: 100%; }
+
+/* ---- contact us: easy to find, in the footer and on the quote page ---- */
+.foot__reach { align-self: start; padding: clamp(1.4rem, 2.2vw, 2rem); border: 1px solid rgba(178, 234, 36, .38); border-radius: 4px; background: linear-gradient(160deg, rgba(178, 234, 36, .09), rgba(178, 234, 36, .02)); }
+.foot__reach .foot__h { color: #b2ea24; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+.foot__reach .foot__tel { font: 400 clamp(1.6rem, 2.2vw, 2rem)/1.15 var(--serif); color: #fff; padding-bottom: .5rem; }
+.foot__reach .foot__go { display: inline-block; margin-top: 1rem; padding: .7rem 1.2rem; border-radius: 2px; background: #b2ea24; color: #0b231a; font-weight: 560; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
+.foot__reach .foot__go:hover { background: #fff; color: #0b231a; }
+.reach-band .head h2 { color: #fff; }
+.reach-band .reach { border-color: rgba(255, 255, 255, .16); }
+.reach-band .reach a { color: #fff; border-color: rgba(255, 255, 255, .16); }
+.reach-band .reach span { color: #b2ea24; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+.reach-band .reach a:hover { background: #b2ea24; color: #0b231a; }
+.reach-band .reach a:hover span { color: #0b231a; }

@@ -123,7 +123,17 @@ on = true;
 draw();
 }
 const vis = $('[data-vis]');
-if (vis) import('./visualise.js?v=e78bdf77').then((m) => m.initVisualiser(vis));
+if (vis) {
+const area = (a) => {
+$$('.sp').forEach((c) => { c.hidden = c.dataset.area !== a; });
+$$('[data-area-note]').forEach((n) => { n.hidden = n.dataset.areaNote !== a; });
+};
+vis.addEventListener('click', (e) => { const b = e.target.closest('[data-vis-place]'); if (b) area(b.dataset.visPlace); });
+area('in');
+import('./visualise.js?v=e78bdf77').then((m) => m.initVisualiser(vis)).then(() => {
+if (/^#exterior/.test(location.hash)) $('[data-vis-place="ex"]')?.click();
+});
+}
 const system = $('[data-system]');
 if (system) {
 const near = new IntersectionObserver(([e]) => {
@@ -397,7 +407,7 @@ rows.forEach((li) => { li.hidden = b.value !== 'all' && li.dataset.place !== b.v
 status.textContent = `${rows.filter((li) => !li.hidden).length} walls shown`;
 };
 filters.addEventListener('click', (e) => e.target.closest('button') && pick(e.target.closest('button')));
-if (/^#(health|work|hospitality|home)$/.test(location.hash)) {
+if (/^#(health|work|hospitality|home|artificial)$/.test(location.hash)) {
 pick($(`[value=${location.hash.slice(1)}]`, filters));
 requestAnimationFrame(() => filters.closest('section').scrollIntoView());
 }
@@ -557,8 +567,6 @@ else import('./book.js?v=439592c8').then((m) => m.initBook(book)).catch(() => bo
 }
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));
-const plants = $('[data-plants]');
-if (plants) import('./plants.js?v=b73b61dc').then((x) => x.initPlants(plants));
 const pals = $('[data-pals]');
 if (pals) {
 const show = (b) => {
