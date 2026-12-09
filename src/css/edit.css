@@ -851,10 +851,10 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
   section.sec.potted--fern { background-image: url(../img/potted/fern-stand.webp); }
   section.sec.potted--sche { background-image: url(../img/potted/sche-stand.webp); }
   /* the species: a heart-leaf at the foot of the column beside the list, trailing over its stone */
-  section.sec.sps.potted { background-position: left 0 bottom -1px; background-size: auto 38rem; }
+  section.sec.sps.potted { background-position: left 0 bottom -1px; background-size: auto 30rem; }
   /* the column's words travel with the list only as far as the plant: they come to rest just above its leaves (which
      begin about two thirds of the picture's height above the section's foot) and never pass over it */
-  section.sec.sps.potted .sps__a { margin-bottom: max(0rem, calc(38rem * .66 + 3rem - var(--sec))); }
+  section.sec.sps.potted .sps__a { margin-bottom: max(0rem, calc(30rem + 2rem - var(--sec))); }
   /* asked about plants: a delicious monster at the left, the heading and the questions set clear to its right */
   section.sec.band.potted--monstera { background-position: left 0 bottom -1px; background-size: auto min(100%, 44rem); }
   section.sec.band.potted--monstera { background-size: auto min(100%, 40rem); }
@@ -863,7 +863,7 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
   section.sec.band.potted--monstera .split__head h2 { grid-column: 1 / -1; }
   /* three pieces, and the four ways a wall dies: the plant stands in the corner beneath the last words, room made for it */
   section.sec.band.potted--sche { padding-bottom: calc(var(--sec) + 16rem); background-position: left 0 bottom -1px; background-size: auto 32rem; }
-  section.sec.fail.potted--fern { padding-bottom: calc(var(--sec) + 15rem); background-position: right 1rem bottom -1px; background-size: auto 32rem; }
+  section.sec.fail.potted--fern { padding-bottom: calc(var(--sec) + 18rem); background-position: right 1rem bottom -1px; background-size: auto 26rem; }
   /* the founding: a round-leaf peperomia beneath the four numbers */
   section.sec.potted--pep { background-image: url(../img/potted/pep-stand.webp); }
   section.sec.jy-pro.potted--pep { padding-bottom: calc(var(--sec) + 13rem); background-position: right 1rem bottom -1px; background-size: auto 28rem; }
@@ -1612,3 +1612,8 @@ img { color: transparent; font-size: 0; }
 }
 /* plant names in Latin: a touch larger and darker, so the light italic holds up on the cream */
 .sp i { font-size: 1.2rem !important; opacity: 1 !important; color: #2f4a3f; }
+/* olive as text on the cream needs to be darker than the olive used for rules and lines (4.5:1 and above) */
+:root { --olive-text: #5a6818; }
+.com__top .kick, .im__note span, .jy-v__l span, .im figcaption b { color: var(--olive-text) !important; }
+.im__note span { font-size: max(.8rem, 12.8px) !important; letter-spacing: .16em !important; }
+.jy-own b { color: var(--olive-text) !important; }
