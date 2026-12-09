@@ -288,10 +288,10 @@ body:has(.art) { background: var(--cream); }
    the w and the three leaves unfurl one after another, each from its own stem, the lowest first and the largest last ---- */
 .lg-spr { transform: none; }
 .lg-stem, .lg-leaf { transform-box: view-box; }
-.lg-stem { transform-origin: 608px 470px; }
-.lg-leaf--c { transform-origin: 592px 440px; }
-.lg-leaf--b { transform-origin: 611px 403px; }
-.lg-leaf--a { transform-origin: 594px 397px; }
+.lg-stem { transform-origin: 584px 480px; }
+.lg-leaf--c { transform-origin: 588px 381px; }
+.lg-leaf--b { transform-origin: 588px 381px; }
+.lg-leaf--a { transform-origin: 588px 330px; }
 @keyframes lg-stem { from { transform: scale(.9, .6); } to { transform: none; } }
 @keyframes lg-leaf-l { from { transform: scale(.82) rotate(6deg); } to { transform: none; } }
 @keyframes lg-leaf-r { from { transform: scale(.82) rotate(-6deg); } to { transform: none; } }
@@ -565,8 +565,8 @@ body:has(.art) { background: var(--cream); }
 /* the header on scroll: the wordmark recedes into the mark, then the mark glides to the centre and grows. Back at the
    top the order turns round: the mark returns first and the wordmark comes out from behind it */
 @media (min-width: 1021px) {
-  .top .logo { transform-origin: 16.55% 50%; transition: transform 1.15s .05s cubic-bezier(.65, 0, .35, 1); }
-  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(33.1%) scale(1.2); transition: transform 1.15s .12s cubic-bezier(.65, 0, .35, 1); }
+  .top .logo { transform-origin: 17.23% 50%; transition: transform 1.15s .05s cubic-bezier(.65, 0, .35, 1); }
+  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(32.77%) scale(1.2); transition: transform 1.15s .12s cubic-bezier(.65, 0, .35, 1); }
   .top .lg-name { transform-box: fill-box; transform-origin: 0 50%; transition: opacity .9s .55s cubic-bezier(.37, 0, .63, 1), transform 1.2s .45s cubic-bezier(.22, 1, .36, 1); }
   .top.is-stuck .lg-name, .top.is-stuck .top__logo:hover .lg-name { opacity: 0; transform: translateX(-3%) scale(.97); transition: opacity .45s cubic-bezier(.37, 0, .63, 1), transform .6s cubic-bezier(.55, 0, .45, 1); }
 }

@@ -4,7 +4,7 @@
 @font-face { font-family: 'Jost Light'; src: url(../fonts/jost-light.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: Montserrat; src: url(../fonts/montserrat-var.woff2) format('woff2'); font-weight: 200 700; font-display: swap; }
 @font-face { font-family: 'Jost Fallback'; src: local('Century Gothic'), local('Arial'); size-adjust: 92%; ascent-override: 107%; descent-override: 37.5%; line-gap-override: 0%; }
-:root { --disp: 'Jost Light', 'Jost Fallback', 'Century Gothic', sans-serif; --font: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; --lg-m: var(--forest); --lg-w: var(--lime); --hair: color-mix(in srgb, currentColor 22%, transparent); }
+:root { --disp: 'Jost Light', 'Jost Fallback', 'Century Gothic', sans-serif; --font: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; --lg-m: var(--forest); --lg-w: #b2ea24; --hair: color-mix(in srgb, currentColor 22%, transparent); }
 body { font-weight: 400; font-size: 1.0625rem; }
 h1, h2, .hero__big, .hero__say, .say__p, .rooms__head h2, .rooms__end strong, .sys h2, .vows h3, .rows h3, .who h3, .award__t h3, .open h1, .quote h1, .h-page, .lost h1, .cta h2, .room p, .compare thead th, .sent h2, .pieces h3, .evid h3, .menu nav a { font-family: var(--disp); font-weight: 400; letter-spacing: -.022em; }
 h2 { font-size: clamp(2.7rem, 6.6vw, 6.6rem); line-height: 1; }
@@ -41,7 +41,7 @@ h2 { font-size: clamp(2.7rem, 6.6vw, 6.6rem); line-height: 1; }
 .top__cta::before { width: 2.2rem; height: 2.2rem; margin-top: -1.1rem; left: .35rem; }
 .top__cta::after { left: 1.03rem; width: .84rem; height: 1.2rem; margin-top: -.6rem; }
 .top .lg-name { transition: opacity .5s, transform .8s var(--ease); }
-@media (min-width: 1021px) { .top.is-stuck .top__logo:not(:hover) .lg-name { opacity: 0; } .top.is-stuck .logo { transform: translateX(33.1%); } .top.is-stuck .top__logo:hover .logo { transform: none; } .top .logo { transition: transform .8s var(--ease); } }
+@media (min-width: 1021px) { .top.is-stuck .top__logo:not(:hover) .lg-name { opacity: 0; } .top.is-stuck .logo { transform: translateX(32.77%); } .top.is-stuck .top__logo:hover .logo { transform: none; } .top .logo { transition: transform .8s var(--ease); } }
 body:has(main > .ph) .top:not(.is-stuck), body:has(main > .hall) .top:not(.is-stuck) { color: var(--white); --lg-m: var(--white); }
 @media (max-width: 1020px) { .top__in { grid-template-columns: auto 1fr auto; height: 4.6rem; } .top__logo { grid-column: 1; } .top__nav { display: none; } .top__burger { grid-column: 3; } .top__logo .logo { height: 2.35rem; } }
 .menu { background: var(--night); }
