@@ -420,11 +420,18 @@ if (!reduced && 'IntersectionObserver' in window) {
     let k = 0;
     for (const e of es) {
       if (!e.isIntersecting) continue;
-      e.target.style.setProperty('--pd', `${Math.min(k++, 5) * 0.07}s`);
-      e.target.classList.add('plate--in');
-      io.unobserve(e.target);
+      const p = e.target, img = p.querySelector('img');
+      p.style.setProperty('--pd', `${Math.min(k++, 5) * 0.09}s`);
+      io.unobserve(p);
+      // it opens only once its photograph is decoded, so a picture never pops in after its frame has opened
+      const go = () => requestAnimationFrame(() => p.classList.add('plate--in'));
+      if (!img || (img.complete && img.naturalWidth)) { go(); continue; }
+      let done = false; const once = () => { if (!done) { done = true; go(); } };
+      img.addEventListener('load', () => img.decode().then(once, once), { once: true });
+      img.addEventListener('error', once, { once: true });
+      setTimeout(once, 2500);
     }
-  }, { rootMargin: '0px 0px 4% 0px', threshold: 0.02 }); // a breath before it arrives, so it is already opening as it is seen
+  }, { rootMargin: '0px 0px 12% 0px', threshold: 0 }); // a breath before it arrives, so it is already opening as it is seen
   const seen = new WeakSet();
   const take = (p) => {
     if (seen.has(p)) return;
@@ -797,7 +804,7 @@ if (!reduced) {
       rise.unobserve(e.target);
       const img = e.target;
       // once in, the picture is handed back to its own styles (hover zooms and the like)
-      const done = () => setTimeout(() => img.classList.remove('rv', 'rv-in'), 1900);
+      const done = () => setTimeout(() => img.classList.remove('rv', 'rv-in'), 2800);
       const go = () => requestAnimationFrame(() => { img.classList.add('rv-in'); done(); });
       (img.complete ? img.decode().catch(() => {}) : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })).then(go);
     }
