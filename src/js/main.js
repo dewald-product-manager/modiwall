@@ -55,6 +55,8 @@ function setMenu(open) {
   if (!open) burger.focus({ preventScroll: true });
 }
 burger.addEventListener('click', () => setMenu(menu.hidden));
+// a link that stays on this page (Contact us on the quote page) still closes the menu behind it
+menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.hidden = true; root.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); $('#main').inert = false; } });
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !menu.hidden) setMenu(false);
 });

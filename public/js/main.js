@@ -45,6 +45,7 @@ $('#main').inert = open;
 if (!open) burger.focus({ preventScroll: true });
 }
 burger.addEventListener('click', () => setMenu(menu.hidden));
+menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.hidden = true; root.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); $('#main').inert = false; } });
 addEventListener('keydown', (e) => {
 if (e.key === 'Escape' && !menu.hidden) setMenu(false);
 });

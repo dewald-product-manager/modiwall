@@ -88,8 +88,8 @@
 .plate img { transform: scale(1.04) translate3d(0, .8%, 0); transition: transform 2s var(--pd, 0s) cubic-bezier(.16, 1, .3, 1), filter 1.4s var(--pd, 0s) cubic-bezier(.3, 0, .2, 1); }
 }
 
-/* ---- phones and tablets, set like an app: one dark bar at the top (the name, and the quote), one at the foot with the
-   five sections, the one you are in lit green. The burger, its menu and the old quote dock give way to them ---- */
+/* ---- phones and tablets: one dark bar at the top. The foot tab bar below is retired (hidden further down, in favour of
+   the menu); its rules stay for the bar's colours and height ---- */
 .tabs, .top__quote { display: none; }
 @media (max-width: 1020px) {
   :root .top__burger, :root .menu, :root .dock { display: none; }
@@ -843,3 +843,5 @@ body:has(.com) .reach-fab { display: none; }
   :root .com__side { height: 38svh; }
   :root .book__intro :is(h1, .lede, a) { text-shadow: 0 1px 2px rgba(2, 14, 10, .6), 0 0 22px rgba(2, 14, 10, .55); }
 }
+
+@media (max-width: 1020px) { :root.menu-open, :root.menu-open body { overflow: hidden; } }
