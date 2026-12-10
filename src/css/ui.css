@@ -507,3 +507,39 @@ picture[data-tone] { background-color: var(--tone, transparent); }
 :root .link::before { bottom: .55rem; right: 2.35rem; background: linear-gradient(90deg, var(--lime), var(--lime)) 0 0 / 0 100% no-repeat, color-mix(in srgb, currentColor 28%, transparent); transform: none;
   transition: background-size .7s cubic-bezier(.65, 0, .35, 1); }
 :root .link:is(:hover, :focus-visible)::before { background-size: 100% 100%, auto; transform: none; }
+
+/* ---- Begin with one wall: room between the lines, so the g of Begin never meets the h below it ---- */
+:root .cta h2 { line-height: 1.02; letter-spacing: -.015em; }
+:root .cta h2 em { padding-right: .04em; }
+
+/* ---- the artificial palette: four to a row, each plant set within its own tile with air round it (the tile is the
+   photographs' own ground, so no seam shows), its range noted under its name, and room under the range buttons ---- */
+#palette .seg { margin-bottom: clamp(2rem, 3.4vw, 3rem); }
+#palette .sps__l { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(2rem, 3vw, 3rem) clamp(.9rem, 1.4vw, 1.4rem); }
+@media (max-width: 1000px) { #palette .sps__l { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #palette .sps__l { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#palette .sp { display: grid; gap: .3rem; align-content: start; }
+#palette .sp__i { display: block; position: relative; overflow: hidden; aspect-ratio: 1; margin-bottom: .7rem; border-radius: 3px; background: #e1e1d7; }
+#palette .sp__i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(15, 42, 32, .05); pointer-events: none; }
+#palette .sp__i img { width: 100%; height: 100%; object-fit: contain; transform: scale(.86); transform-origin: 50% 55%; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1); }
+@media (hover: hover) { #palette .sp:hover .sp__i img { transform: scale(.9); } }
+#palette .sp b { font-size: clamp(1.25rem, 1.5vw, 1.5rem); line-height: 1.15; }
+#palette .sp[data-pal]::after { font: 500 .66rem/1.3 var(--font); letter-spacing: .2em; text-transform: uppercase; color: rgba(15, 42, 32, .55); }
+#palette .sp[data-pal="in"]::after { content: 'Interior'; }
+#palette .sp[data-pal="ex"]::after { content: 'Exterior, UV-stable'; }
+#palette .sp[data-pal="tr"]::after { content: 'Tree'; }
+
+/* ---- the founder's print, finished like a gallery mount: a wider mat of soft paper with light falling across it, a cut
+   bevel round the photograph (a fine light edge over a fine shade), the print lifting a little under the hand instead of
+   the photograph zooming inside its frame, and a museum label beneath: a short green rule, the name, the role ---- */
+:root .jy-own picture { padding: clamp(.8rem, 1.3vw, 1.15rem); background: linear-gradient(165deg, #fdfcf8 0%, #f7f4ec 55%, #f1ede3 100%); border-radius: 2px;
+  transition: transform 1.2s cubic-bezier(.16, 1, .3, 1), box-shadow 1.2s cubic-bezier(.16, 1, .3, 1); }
+:root .jy-own picture::after { inset: clamp(.8rem, 1.3vw, 1.15rem); border-radius: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .9), 0 0 0 2px rgba(15, 42, 32, .09), inset 0 0 0 1px rgba(0, 0, 0, .1), inset 0 1px 6px rgba(0, 0, 0, .12); }
+:root .jy-own img { border-radius: 0; filter: saturate(.88) contrast(1.04) sepia(.07) brightness(1.01); }
+:root .jy-own:hover img { transform: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root .jy-own:hover picture { transform: translate3d(0, -.3rem, 0);
+    box-shadow: 0 0 0 1px rgba(15, 42, 32, .06), 0 1px 1px rgba(15, 42, 32, .04), 0 3px 4px rgba(15, 42, 32, .04), 0 8px 12px rgba(15, 42, 32, .045), 0 16px 26px rgba(15, 42, 32, .05), 0 32px 52px rgba(15, 42, 32, .06), 0 60px 96px rgba(15, 42, 32, .07); }
+}
+:root .jy-own figcaption { position: relative; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid color-mix(in srgb, var(--ink, #0f2a20) 12%, transparent); gap: .5rem; }
+:root .jy-own figcaption::before { content: ''; position: absolute; top: -1px; left: 0; width: 2.4rem; height: 1px; background: #8fc31f; }
