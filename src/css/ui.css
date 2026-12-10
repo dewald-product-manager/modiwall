@@ -845,3 +845,49 @@ body:has(.com) .reach-fab { display: none; }
 }
 
 @media (max-width: 1020px) { :root.menu-open, :root.menu-open body { overflow: hidden; } }
+
+/* ==== Icons: one library. Every icon on the site is Phosphor, fill weight (MIT, phosphoricons.com), a solid shape in
+   the colour of its words. Arrows say where a link goes: right for a page, up-right for another site, down for further
+   down this page. ==== */
+:root { --ph-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96V56a8,8,0,0,1,13.66-5.66l72,72A8,8,0,0,1,221.66,133.66Z'/%3E%3C/svg%3E"); --ph-arrow-ne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M200,64V168a8,8,0,0,1-13.66,5.66L140,127.31,69.66,197.66a8,8,0,0,1-11.32-11.32L128.69,116,82.34,69.66A8,8,0,0,1,88,56H192A8,8,0,0,1,200,64Z'/%3E%3C/svg%3E"); }
+:root svg.ico, :root svg.ico * { fill: currentColor !important; stroke: none !important; }
+
+/* the button: its words, then the arrow cut out of a small round chip; under the hand the arrow travels on through the
+   chip and comes back in from behind */
+:root :is(.btn, .foot__go, .book__read) { padding: 0 .6rem 0 1.6rem; gap: 1.1rem; }
+:root :is(.btn, .foot__go, .book__read)::after { width: 2.2rem; height: 2.2rem; border-radius: 50%; clip-path: none; opacity: 1; transform: none !important;
+  background: currentColor;
+  -webkit-mask: var(--ph-a, var(--ph-arrow)) 50% 50% / .95rem no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: var(--ph-a, var(--ph-arrow)) 50% 50% / .95rem no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
+@keyframes ph-on { 0% { -webkit-mask-position: 50% 50%, 0 0; mask-position: 50% 50%, 0 0; }
+  46% { -webkit-mask-position: calc(50% + 1.9rem) 50%, 0 0; mask-position: calc(50% + 1.9rem) 50%, 0 0; }
+  46.1% { -webkit-mask-position: calc(50% - 1.9rem) 50%, 0 0; mask-position: calc(50% - 1.9rem) 50%, 0 0; }
+  100% { -webkit-mask-position: 50% 50%, 0 0; mask-position: 50% 50%, 0 0; } }
+@keyframes ph-on-ne { 0% { -webkit-mask-position: 50% 50%, 0 0; mask-position: 50% 50%, 0 0; }
+  46% { -webkit-mask-position: calc(50% + 1.7rem) calc(50% - 1.7rem), 0 0; mask-position: calc(50% + 1.7rem) calc(50% - 1.7rem), 0 0; }
+  46.1% { -webkit-mask-position: calc(50% - 1.7rem) calc(50% + 1.7rem), 0 0; mask-position: calc(50% - 1.7rem) calc(50% + 1.7rem), 0 0; }
+  100% { -webkit-mask-position: 50% 50%, 0 0; mask-position: 50% 50%, 0 0; } }
+@media (hover: hover) { :root :is(.btn, .foot__go, .book__read, .link):hover::after { animation: ph-on .8s cubic-bezier(.7, 0, .2, 1); }
+  :root :is(.btn, .link)[target="_blank"]:hover::after { animation-name: ph-on-ne; } }
+:root :is(.btn, .foot__go, .book__read, .link):focus-visible::after { animation: ph-on .8s cubic-bezier(.7, 0, .2, 1); }
+:root :is(.btn, .link)[target="_blank"] { --ph-a: var(--ph-arrow-ne); }
+@media (max-width: 420px) { :root :is(.btn, .foot__go) { padding: 0 .5rem 0 1.3rem; } }
+
+/* the text link: no underline. Its words, and the same arrow inside a hairline ring */
+:root .link::before { content: none !important; }
+:root .link { gap: .8rem; }
+:root .link::after { width: 1.95rem; height: 1.95rem; border-radius: 50%; clip-path: none !important; opacity: 1; transform: none !important; background: currentColor;
+  -webkit-mask: var(--ph-a, var(--ph-arrow)) 50% 50% / .85rem no-repeat, radial-gradient(closest-side, transparent calc(100% - 1.6px), #000 calc(100% - 1.1px), #000 calc(100% - .6px), transparent);
+  mask: var(--ph-a, var(--ph-arrow)) 50% 50% / .85rem no-repeat, radial-gradient(closest-side, transparent calc(100% - 1.6px), #000 calc(100% - 1.1px), #000 calc(100% - .6px), transparent); }
+@media (max-width: 760px) { :root .link::after { width: 1.95rem; height: 1.95rem; } }
+
+/* words that link inside a paragraph: no underline either; a step heavier, a touch of green, a soft wash under the hand */
+:root :is(p, li, dd, small, figcaption) a:not([class]) { text-decoration: none; font-weight: 600; color: color-mix(in srgb, currentColor 62%, #4c8f17);
+  border-radius: 2px; transition: background-color .35s ease, color .35s ease; }
+:root :is(p, li, dd, small, figcaption) a:not([class]):hover { background: color-mix(in srgb, var(--lime) 26%, transparent); color: inherit; }
+:root :is(.sps__cr, .com__alt, .com .f small, .prov__s) a { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { :root :is(.btn, .foot__go, .book__read, .link)::after { animation: none !important; } }
+
+/* filled shapes carry more weight than lines: the social marks a little larger in their rings, the contact ones too */
+:root .fs-ic svg.ico { width: 1.3rem; height: 1.3rem; }
+:root .foot__ic svg.ico { width: 1.12rem; height: 1.12rem; }

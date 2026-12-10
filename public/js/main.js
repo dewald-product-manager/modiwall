@@ -167,7 +167,7 @@ if (document.readyState === 'complete') go(); else addEventListener('load', go, 
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
-if (el) import('./home.js?v=43779007').then((m) => m[fn](el));
+if (el) import('./home.js?v=dbbdf40c').then((m) => m[fn](el));
 }
 const peek = $('[data-peeks]');
 if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -483,11 +483,11 @@ sieve(storyBar, groups, (g) => g.id, 'stories', groups.map((g) => g.id));
 }
 const shots = $$('a[data-lightbox]');
 if (shots.length) {
-const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const icon = (d) => `<svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="${d}"/></svg>`;
 const box = document.createElement('dialog');
 box.className = 'lightbox';
 box.setAttribute('aria-label', 'Project photo');
-box.innerHTML = html(`<img class="lightbox__img" alt=""><div class="lightbox__bar"><p class="lightbox__cap" aria-live="polite"></p><button class="round" type="button" data-step="-1" aria-label="Previous photo">${icon('M15 5l-7 7 7 7')}</button><button class="round" type="button" data-step="1" aria-label="Next photo">${icon('M9 5l7 7-7 7')}</button></div><button class="round lightbox__x" type="button" data-close aria-label="Close photo">${icon('M6 6l12 12M18 6L6 18')}</button>`);
+box.innerHTML = html(`<img class="lightbox__img" alt=""><div class="lightbox__bar"><p class="lightbox__cap" aria-live="polite"></p><button class="round" type="button" data-step="-1" aria-label="Previous photo">${icon('M168,48V208a8,8,0,0,1-13.66,5.66l-80-80a8,8,0,0,1,0-11.32l80-80A8,8,0,0,1,168,48Z')}</button><button class="round" type="button" data-step="1" aria-label="Next photo">${icon('M181.66,133.66l-80,80A8,8,0,0,1,88,208V48a8,8,0,0,1,13.66-5.66l80,80A8,8,0,0,1,181.66,133.66Z')}</button></div><button class="round lightbox__x" type="button" data-close aria-label="Close photo">${icon('M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM181.66,170.34a8,8,0,0,1-11.32,11.32L128,139.31,85.66,181.66a8,8,0,0,1-11.32-11.32L116.69,128,74.34,85.66A8,8,0,0,1,85.66,74.34L128,116.69l42.34-42.35a8,8,0,0,1,11.32,11.32L139.31,128Z')}</button>`);
 document.body.append(box);
 const img = $('img', box);
 const cap = $('.lightbox__cap', box);
