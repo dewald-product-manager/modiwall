@@ -68,12 +68,12 @@ for k in which:
     if k in ('panel', 'grid'):
         s, pp = stage(nm, wall_z=-2.5); M = meshes(s, pp)
         lone(s, M, k, roty(.5 if k == 'panel' else -.45) @ FLAT)
-        s.save(); im = shoot(nm, (.12, -.24, .98), (.02, -.70, 0), 36, W, H43)
+        s.save(); im = shoot(nm, (.12, -.28, .9), (.02, -.71, 0), 33, W, H43)
     elif k == 'vessel':
         s, pp = stage(nm, wall_z=-2.5); M = meshes(s, pp)
         for R, x, z in ((roty(np.pi + .5), -.075, .05), (roty(np.pi - .55), .085, .06), (roty(np.pi + .1), .0, -.07)):
             lone(s, M, 'vessel', R, x, z)
-        s.save(); im = shoot(nm, (.10, -.52, .44), (.05, -.68, 0), 34, W, H43)
+        s.save(); im = shoot(nm, (.04, -.5, .5), (.0, -.68, 0), 36, W, H43)
     elif k == 'set':
         s, pp = stage(nm, wall_z=0, floor_y=-1.2); M = meshes(s, pp)
         hung(s, M, roty(-.2), np.array([0., 0, .002]))
@@ -92,11 +92,11 @@ for k in which:
         s.save(); im = shoot(nm, (.05, -.6, .36), (0, -.69, 0), 30, W, H43)
     elif k == 'six':
         s, pp = stage(nm, wall_z=0, floor_y=-1.4); M = meshes(s, pp)
-        R = roty(-.42)
+        # flat on the wall (turning them would sink one column into it); the camera stands to the side instead
         for c in (-.5, .5):
             for r in (-1, 0, 1):
-                hung(s, M, R, R @ np.array([c * PITCH, r * PITCH, .002]))
-        s.save(); im = shoot(nm, (.95, .15, 2.25), (.0, .0, .05), 40, W, H34)
+                hung(s, M, np.eye(3), np.array([c * PITCH, r * PITCH, .002]))
+        s.save(); im = shoot(nm, (1.7, .1, 2.35), (.06, .0, .05), 47, W, H34)
     elif k == 'tray':
         s, pp = stage(nm, wall_z=-2.5, floor_y=-.75); M = meshes(s, pp)
         R = roty(.6) @ FLAT

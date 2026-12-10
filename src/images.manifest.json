@@ -1083,46 +1083,40 @@
   "avg": "#778c63"
  },
  "prod-panel": {
-  "alt": "The Modiwall panel, with its vertical water channels",
-  "w": 3600,
-  "h": 2700,
+  "alt": "The Modiwall panel, drawn from its own moulding: the water channels and the rails that lock it to the next",
+  "w": 1600,
+  "h": 1200,
   "widths": [
    480,
    960,
-   1440,
-   2048,
-   2880
+   1440
   ],
   "fallback": 960,
-  "avg": "#a5a8a1"
+  "avg": "#a3a29b"
  },
  "prod-grid": {
-  "alt": "The Modiwall grid that holds each vessel in place",
-  "w": 3600,
-  "h": 2700,
+  "alt": "The Modiwall grid, drawn from its own moulding: a lattice of square pockets that holds every vessel",
+  "w": 1600,
+  "h": 1200,
   "widths": [
    480,
    960,
-   1440,
-   2048,
-   2880
+   1440
   ],
   "fallback": 960,
-  "avg": "#a6aaa3"
+  "avg": "#bfbeb7"
  },
  "prod-vessel": {
-  "alt": "A Modiwall vessel, with the two hooks that hold it to the grid",
-  "w": 3600,
-  "h": 2700,
+  "alt": "Three Modiwall vessels, drawn from their own moulding, with the two hooks that hold each to the grid",
+  "w": 1600,
+  "h": 1200,
   "widths": [
    480,
    960,
-   1440,
-   2048,
-   2880
+   1440
   ],
   "fallback": 960,
-  "avg": "#b2b5ad"
+  "avg": "#c7c6bd"
  },
  "prod-panel-vessels": {
   "alt": "A Modiwall panel with its grid and twenty vessels in four rows of five, drawn from the moulding",
@@ -1158,7 +1152,7 @@
    1440
   ],
   "fallback": 960,
-  "avg": "#93918a"
+  "avg": "#aaa8a1"
  },
  "prod-planted": {
   "alt": "A Modiwall vessel, planted and ready to hang",

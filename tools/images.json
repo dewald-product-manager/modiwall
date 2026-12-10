@@ -348,22 +348,19 @@
   "alt": "The Hollard wall in February 2025"
  },
  "prod-panel": {
-  "src": "prod-panel.avif",
-  "alt": "The Modiwall panel, with its vertical water channels",
-  "white": true,
-  "lift": 0.9
+  "src": "render-panel.avif",
+  "alt": "The Modiwall panel, drawn from its own moulding: the water channels and the rails that lock it to the next",
+  "lift": 1
  },
  "prod-grid": {
-  "src": "prod-grid.avif",
-  "alt": "The Modiwall grid that holds each vessel in place",
-  "white": true,
-  "lift": 0.9
+  "src": "render-grid.avif",
+  "alt": "The Modiwall grid, drawn from its own moulding: a lattice of square pockets that holds every vessel",
+  "lift": 1
  },
  "prod-vessel": {
-  "src": "prod-vessel.avif",
-  "alt": "A Modiwall vessel, with the two hooks that hold it to the grid",
-  "white": true,
-  "lift": 0.9
+  "src": "render-vessel.avif",
+  "alt": "Three Modiwall vessels, drawn from their own moulding, with the two hooks that hold each to the grid",
+  "lift": 1
  },
  "prod-panel-vessels": {
   "src": "render-set.avif",
