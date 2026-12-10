@@ -98,6 +98,14 @@ $pick = static function (string $key, array $options): string {
 $wall  = $pick('wall', ['living', 'artificial', 'unsure']);
 $where = $pick('where', ['indoors', 'outdoors', 'both']);
 $role  = $pick('role', ['home', 'estate', 'architect', 'developer', 'business', 'other']);
+$care  = $pick('care', ['weekly', 'monthly', 'none']);
+$install = line('install', 4) === 'yes' ? 'yes' : 'no';
+$dim = static function (string $key): string {
+    $v = line($key, 6);
+    return is_numeric($v) && (float) $v > 0 && (float) $v <= 100 ? $v : '';
+};
+$length = $dim('w');
+$height = $dim('h');
 
 if (mb_strlen($name, 'UTF-8') < 2) {
     finish(422, false, 'Enter your name.');
@@ -155,7 +163,8 @@ if (!within('site', MAX_SITE_HOUR)) {
 
 $body = implode("\n", [
     "Name:    $name", "Email:   $email", "Phone:   $phone", "Who:     $role", "Wall:    $wall",
-    "Where:   $where", "Area:    " . ($area === '' ? 'not given' : "$area m2"), "Place:   $place",
+    "Where:   $where", "Size:    " . ($length !== '' && $height !== '' ? "$length m long x $height m high" : 'not given'),
+    "Area:    " . ($area === '' ? 'not given' : "$area m2"), "Install: $install", "Care:    $care", "Place:   $place",
     '', 'Message:', $message, '', 'Consent to be contacted: yes, ' . gmdate('Y-m-d H:i') . ' UTC',
 ]);
 $subject = '=?UTF-8?B?' . base64_encode('Commission request: ' . mb_substr($name, 0, 40, 'UTF-8') . ($area !== '' ? ", $area m2" : '')) . '?=';

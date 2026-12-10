@@ -50,16 +50,32 @@
 :root #pieces .pieces article:first-child .pieces__cap h3 { font-size: clamp(2.6rem, 4.2vw, 4.4rem); }
 :root #pieces .pieces__cap p { font-size: clamp(1.15rem, 1.4vw, 1.4rem); line-height: 1.4; }
 
-/* ---- the potted plants, a size larger (about 15%), each given the room its new height needs ---- */
+/* ---- the potted plants: each stands on the section's own floor, a little above its foot, with a soft contact shadow
+   under its stone (all five stones are centred in their pictures, 1400 x 1640, and stand on the picture's lower edge).
+   Each is placed where the words leave it room, and none crosses them ---- */
 @media (min-width: 1100px) {
-  :root section.sec.sps.potted { background-size: auto 34.5rem; }
-  :root section.sec.sps.potted .sps__a { margin-bottom: max(0rem, calc(34.5rem + 2rem - var(--sec))); }
-  :root section.sec.band.potted--monstera { background-size: auto min(100%, 46rem); }
-  :root section.sec.band.potted--monstera .split { padding-left: max(0rem, 40rem - max(0rem, (100vw - var(--max)) / 2) - var(--gut)); }
-  :root section.sec.band.potted--sche { padding-bottom: calc(var(--sec) + 21rem); }
-  :root section.sec.band.potted--sche::before { width: calc(30rem * 1400 / 1640); height: 30rem; }
-  :root section.sec.fail.potted--fern { padding-bottom: calc(var(--sec) + 21rem); background-size: auto 30rem; }
-  :root section.sec.jy-pro.potted--pep { padding-bottom: calc(var(--sec) + 16rem); background-size: auto 32rem; }
+  :root section.sec.potted { --pot-k: calc(1400 / 1640); --pot-lift: 2.6rem;
+    background-image: var(--pot-img), radial-gradient(closest-side, rgba(52, 40, 24, .3), rgba(52, 40, 24, .12) 55%, transparent);
+    background-repeat: no-repeat;
+    background-size: auto var(--pot-h), calc(var(--pot-h) * var(--pot-k) * var(--pot-foot) * 1.1) 2.2rem;
+    background-position: var(--pot-side) var(--pot-x) bottom var(--pot-lift), var(--pot-side) calc(var(--pot-x) + var(--pot-h) * var(--pot-k) * (1 - var(--pot-foot) * 1.1) / 2) bottom calc(var(--pot-lift) - 1.1rem); }
+  :root section.sec.potted--heart { --pot-img: url(../img/potted/heart-stand.webp); --pot-foot: .735; }
+  :root section.sec.potted--monstera { --pot-img: url(../img/potted/monstera-stand.webp); --pot-foot: .634; }
+  :root section.sec.potted--fern { --pot-img: url(../img/potted/fern-stand.webp); --pot-foot: .712; }
+  :root section.sec.potted--sche { --pot-img: url(../img/potted/sche-stand.webp); --pot-foot: .672; }
+  :root section.sec.potted--pep { --pot-img: url(../img/potted/pep-stand.webp); --pot-foot: .846; }
+  :root section.sec.band.potted--sche::before { content: none; }
+
+  /* the species list: the heart-leaf at the foot of its column, the column's words coming to rest above it */
+  :root section.sec.sps.potted { --pot-h: 32rem; --pot-side: left; --pot-x: 0rem; }
+  :root section.sec.sps.potted .sps__a { margin-bottom: max(0rem, calc(32rem + var(--pot-lift) + 2rem - var(--sec))); }
+  /* questions about plants: the delicious monster at the left, the questions set clear of it */
+  :root section.sec.band.potted--monstera { --pot-h: 42rem; --pot-side: left; --pot-x: 0rem; }
+  /* three pieces: the schefflera to the right, under the vessel, where the stepped columns end first */
+  :root section.sec.band.potted--sche { --pot-h: 30rem; --pot-side: right; --pot-x: 4vw; padding-bottom: calc(var(--sec) + 23rem); }
+  /* the ways a wall fails, and the founding figures: the plant below the words, at the right */
+  :root section.sec.fail.potted--fern { --pot-h: 30rem; --pot-side: right; --pot-x: 3rem; padding-bottom: calc(30rem + var(--pot-lift) + 2rem); }
+  :root section.sec.jy-pro.potted--pep { --pot-h: 30rem; --pot-side: right; --pot-x: 3rem; padding-bottom: calc(30rem + var(--pot-lift) + 2rem); }
 }
 
 /* ---- reveals: begun a breath before they arrive, quicker, and on the compositor only (no blur), so they keep up with
@@ -129,3 +145,47 @@
   a, button, label, summary, [role=button] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .filters, .hall .filters, .jx__top nav ul { overscroll-behavior-x: contain; }
 }
+
+/* Footer: Contact us laid flat, a band the full width of the footer */
+@media (min-width: 901px) {
+  :root .foot__grid { grid-template-columns: 1.7fr 1fr 1fr; }
+  :root .foot__reach { grid-column: 1 / -1; display: grid; grid-template-columns: clamp(12rem, 20vw, 19rem) 1fr; margin-top: clamp(1rem, 2.5vw, 2rem); }
+  :root .foot__ph { height: auto; min-height: 100%; }
+  :root .foot__rb { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; column-gap: clamp(1rem, 2vw, 2rem); padding: clamp(1.4rem, 2.4vw, 2.2rem) clamp(1.4rem, 2.6vw, 2.6rem); }
+  :root .foot__rb > .foot__h, :root .foot__rb > .foot__lede, :root .foot__reach .foot__go { grid-column: 1 / -1; }
+  :root .foot__reach a:not(.foot__go) { border-top: 0; border-left: 1px solid rgba(15, 42, 32, .12); padding: .4rem 1.6rem .4rem 1.1rem; }
+  :root .foot__reach .foot__go { width: auto; justify-self: start; }
+}
+@media (min-width: 1100px) {
+  :root .foot__rb { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; row-gap: 0; }
+  :root .foot__rb > .foot__h, :root .foot__rb > .foot__lede { grid-column: 1 / 4; }
+  :root .foot__reach .foot__go { grid-column: 4; grid-row: 1 / 3; margin: 0; align-self: center; }
+  :root .foot__reach a:not(.foot__go) { grid-row: 3; margin-top: 1.4rem; border-left: 0; border-top: 1px solid rgba(15, 42, 32, .12); padding: 1.1rem 1.6rem .2rem 0; }
+}
+:root .foot__tel > span:not(.foot__ic) { white-space: nowrap; }
+@media (min-width: 1100px) { :root .foot__reach a:not(.foot__go) { align-self: stretch; } :root .foot__reach a:not(.foot__go) > span:not(.foot__ic) { white-space: nowrap; } }
+
+/* Quote: one short form. Three groups, small headings, chips and two measurements */
+:root .com .com__q { font-size: clamp(1.7rem, 2.2vw, 2.3rem); line-height: 1.1; }
+:root .com .com__step:nth-of-type(n) .com__q::before { content: 'I of III' / '1 of 3'; }
+:root .com .com__step:nth-of-type(2) .com__q::before { content: 'II of III' / '2 of 3'; }
+:root .com .com__step:nth-of-type(3) .com__q::before { content: 'III of III' / '3 of 3'; }
+.com .form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 1.4rem; }
+@media (max-width: 560px) { .com .form__row { grid-template-columns: 1fr; } }
+.ask { display: grid; grid-template-columns: 9rem 1fr; align-items: center; gap: .5rem 1.2rem; padding: .95rem 0; border-top: 1px solid rgba(15, 42, 32, .12); }
+.ask:last-child { border-bottom: 1px solid rgba(15, 42, 32, .12); }
+.ask__h { margin: 0; font: 500 .68rem/1.4 var(--font); letter-spacing: .22em; text-transform: uppercase; color: var(--olive); }
+.ask .chips { margin: 0; }
+@media (max-width: 560px) { .ask { grid-template-columns: 1fr; } }
+.dims { display: flex; flex-wrap: wrap; align-items: end; gap: .4rem .9rem; }
+.dims .f { margin: 0; width: 7.5rem; }
+.dims__x { padding-bottom: .7rem; font: 400 1.3rem/1 var(--serif); color: rgba(15, 42, 32, .5); }
+.dims__a { padding-bottom: .75rem; font: italic 400 1.15rem/1 var(--serif); color: var(--olive); }
+.js .com.is-one .com__step:not(:first-child) { display: grid; }
+.js .com.is-one [type=submit] { display: inline-flex; }
+.com.is-one form > div:first-child { gap: clamp(2.2rem, 4.5vh, 3.4rem); }
+
+/* See it on your wall: nothing blurs the moving wall behind it, so the page never redraws a blur each frame */
+:root .vis__tools > button, :root .vis__shoot, :root .vis__cmp-l, :root .vis__cmp-r { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(6, 37, 28, .9); }
+/* a machine that cannot keep up: no glass blurs anywhere */
+.is-slow *, .is-slow *::before, .is-slow *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

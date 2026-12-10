@@ -94,7 +94,7 @@ export function sized(canvas, cap, onChange) {
     onChange?.();
   }).observe(canvas);
   s.fit = () => {
-    s.dpr = Math.min(cap, devicePixelRatio || 1) * page.sharp;
+    s.dpr = Math.min(cap, page.cap, devicePixelRatio || 1) * page.sharp;
     s.cw = Math.round(s.w * s.dpr);
     s.ch = Math.round(s.h * s.dpr);
     if (!s.cw || !s.ch) return false;

@@ -4,67 +4,63 @@
 "crumb": "Get a quote",
 "pageType": "ContactPage",
 "faq": [
- ["What does a Modiwall cost?", "Every wall is priced for its own place: the area, the plants, the light and how we reach it. <a href='/get-a-quote.html'>Send us the wall</a> and we will reply with a figure."],
- ["Can it live indoors?", "Yes. Many of our walls are inside: in bathrooms, stairwells, receptions and hospital atriums. We choose species that grow naturally in shade, and we tell you plainly if a room is too dark."],
- ["How is it watered?", "The wall waters itself. A pump on a digital timer lifts water from a hidden reservoir to the top. It runs down through channels inside the panels and returns."],
- ["What if a plant dies?", "We lift out its vessel and place a new one. The plants around it stay rooted."],
+ ["What does a Modiwall cost?", "Every wall is priced for its own place: the area, the plants, the light and how we reach it. <a href='/get-a-quote.html'>Send us the wall</a> and we will reply with a figure. <a href='/journal-living-wall-cost-south-africa.html'>What sets the price</a>."],
+ ["Can it live indoors?", "Yes. Many of our walls are inside: in bathrooms, stairwells, receptions and hospital atriums. We choose species that grow naturally in shade, and we tell you plainly if a room is too dark. <a href='/journal-indoor-living-wall-light.html'>How much light a wall needs</a>."],
+ ["How is it watered?", "The wall waters itself. A pump on a digital timer lifts water from a hidden reservoir to the top. It runs down through channels inside the panels and returns. <a href='/journal-how-to-water-a-living-wall.html'>How the water moves</a>."],
+ ["What if a plant dies?", "We lift out its vessel and place a new one. The plants around it stay rooted. <a href='/how-it-works.html#pieces'>See the three pieces</a>."],
  ["Who looks after it?", "We do. Our own team visits weekly or monthly to prune, replant, treat pests and check the irrigation. <a href='/how-it-works.html#care'>See what a visit covers</a>."],
- ["Is it guaranteed?", "Yes, by the people who designed and made it. The terms are set out in writing with your quotation."],
- ["Can it follow a curve or a slant?", "Yes. Parts swivel so panels follow a curve, and at Sun City the system clads a slanted steel tree."],
- ["How much space does it need?", "It needs a reservoir at its base, a plug point for the pump, and daylight or discreet grow lights."],
+ ["Is it guaranteed?", "Yes, by the people who designed and made it. The terms are set out in writing with your quotation. <a href='/journal-living-wall-lifespan.html'>How long a wall lasts</a>."],
+ ["Can it follow a curve or a slant?", "Yes. Parts swivel so panels follow a curve, and at Sun City the system clads a slanted steel tree. <a href='/vertical-garden.html'>See every wall</a>."],
+ ["How much space does it need?", "It needs a reservoir at its base, a plug point for the pump, and daylight or discreet grow lights. <a href='/journal-living-wall-installation.html'>What installation involves</a>."],
  ["Should I choose living or artificial?", "Living, wherever a plant can be happy. Where there is no daylight, water or access, we will tell you and <a href='/projects-artificial-walls.html'>offer an artificial wall</a> instead."],
- ["What is it made of?", "Recycled polypropylene, injection moulded in Cape Town. The system is patented."],
- ["Can I buy the panels on their own?", "No. A Modiwall is designed, planted, installed and guaranteed as one wall."],
- ["Do you work outside Gauteng?", "Yes. We are based in Centurion, Pretoria, work across South Africa, and take commissions in other countries."],
+ ["What is it made of?", "Recycled polypropylene, injection moulded in Cape Town. The system is patented. <a href='/how-it-works.html#made'>How it is made</a>."],
+ ["Can I buy the panels on their own?", "No. A Modiwall is designed, planted, installed and guaranteed as one wall. <a href='/how-it-works.html'>How it works</a>."],
+ ["Do you work outside Gauteng?", "Yes. We are based in Centurion, Pretoria, work across South Africa, and take commissions in other countries. <a href='/journal-vertical-garden-plants-by-province.html'>Plants for every province</a>."],
  ["What is your B-BBEE status?", "Modiwall is a Level 4 exempt micro enterprise (EME)."]
 ]
 } -->
 <section class="com" data-commission data-at="2">
   <div class="com__main">
-    <div class="com__top"><p class="kick">Get a quote</p><h1 class="vh">Get a quote</h1><p class="lede">One page, five questions. Start with the size of the wall: the drawing beside it shows it to scale. Skip anything you cannot answer.</p></div>
+    <div class="com__top"><p class="kick">Get a quote</p><h1 class="vh">Get a quote</h1><p class="lede">A few details, and we reply with a figure. Skip anything you cannot answer.</p></div>
     <form class="form" data-form action="/api/quote.php" method="post" accept-charset="utf-8">
       <div>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">How big is the wall?</legend>
-          <p class="com__hint">Measurements matter most. Drag the corner of the wall in the drawing, use the sliders, or start from one of these. The figure beside it is 1.7 m tall.</p>
-          <div class="sizes">
-            <div class="presets"><button type="button" data-size="1.5,2"><i class="pz pz1"></i>A niche</button><button type="button" data-size="3,2.5"><i class="pz pz2"></i>A feature wall</button><button type="button" data-size="6,2.5"><i class="pz pz3"></i>A long wall</button><button type="button" data-size="4,5"><i class="pz pz4"></i>Double height</button></div>
-            <div class="slide"><label for="w">Width</label><output for="w" data-w>3 m</output><input id="w" name="w" type="range" min="1" max="12" step="0.5" value="3"></div>
-            <div class="slide"><label for="h">Height</label><output for="h" data-h>2.5 m</output><input id="h" name="h" type="range" min="1" max="5" step="0.5" value="2.5"></div>
-            <div class="f"><label for="area">Or the area, in square metres</label><input id="area" name="area" type="number" inputmode="decimal" min="0.25" max="2000" step="0.25" value="7.5"></div>
-          </div>
-        </fieldset>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">What would you like to live with?</legend>
-          <div class="picks">
-            <label class="pick"><input type="radio" name="wall" value="living">{{img courtyard-bands | (min-width:1000px) 21vw, 46vw}}<span class="pick__t"><b>A living wall</b><span>Grown, watered and tended.</span></span></label>
-            <label class="pick"><input type="radio" name="wall" value="artificial">{{img art-mixed | (min-width:1000px) 13vw, 30vw}}<span class="pick__t"><b>An artificial wall</b><span>Where no plant could live.</span></span></label>
-            <label class="pick"><input type="radio" name="wall" value="unsure">{{img skylight | (min-width:1000px) 13vw, 30vw}}<span class="pick__t"><b>Advise me</b><span>We read the light and tell you.</span></span></label>
-          </div>
-        </fieldset>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Where will it be?</legend>
-          <div class="picks">
-            <label class="pick"><input type="radio" name="where" value="indoors">{{img stairs | (min-width:1000px) 25vw, 54vw}}<span class="pick__t"><b>Indoors</b><span>A room, a stair, an atrium.</span></span></label>
-            <label class="pick"><input type="radio" name="where" value="outdoors">{{img pool | (min-width:1000px) 28vw, 61vw}}<span class="pick__t"><b>Outdoors</b><span>A patio, a pool, an entrance.</span></span></label>
-            <label class="pick"><input type="radio" name="where" value="both">{{img slats | (min-width:1000px) 13vw, 30vw}}<span class="pick__t"><b>Between the two</b><span>Courtyards and covered terraces.</span></span></label>
-          </div>
-        </fieldset>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Whose wall is it, and where?</legend>
-          <div class="chips">
-            <label><input type="radio" name="role" value="home" checked><span>Homeowner</span></label>
-            <label><input type="radio" name="role" value="estate"><span>Estate</span></label>
-            <label><input type="radio" name="role" value="architect"><span>Architect or designer</span></label>
-            <label><input type="radio" name="role" value="business"><span>Business</span></label>
-            <label><input type="radio" name="role" value="developer"><span>Developer</span></label>
-            <label><input type="radio" name="role" value="other"><span>Other</span></label>
-          </div>
-          <div class="f"><label for="place">Town or suburb</label><input id="place" name="place" autocomplete="address-level2" maxlength="80"></div>
-          <div class="f"><label for="message">Anything we should know?</label><textarea id="message" name="message" maxlength="3000" aria-describedby="m-hint"></textarea><small id="m-hint">Light, deadline, access, or a wall that already needs care.</small></div>
-        </fieldset>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Where shall we send our reply?</legend>
+        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Your details</legend>
           <div class="form__row">
             <div class="f"><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name"><span class="f__e" id="e-name" data-e="name"></span></div>
             <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required aria-describedby="e-email"><span class="f__e" id="e-email" data-e="email"></span></div>
-            <div class="f"><label for="phone">Phone, if you prefer a call</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="e-phone"><span class="f__e" id="e-phone" data-e="phone"></span></div>
+            <div class="f"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="e-phone"><span class="f__e" id="e-phone" data-e="phone"></span></div>
+            <div class="f"><label for="place">Town or suburb</label><input id="place" name="place" autocomplete="address-level2" maxlength="80"></div>
           </div>
+        </fieldset>
+        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">What are you interested in?</legend>
+          <div class="ask" role="radiogroup" aria-label="Kind of wall"><p class="ask__h">Wall</p><div class="chips">
+            <label><input type="radio" name="wall" value="living"><span>Living</span></label>
+            <label><input type="radio" name="wall" value="artificial"><span>Artificial</span></label>
+            <label><input type="radio" name="wall" value="unsure"><span>Advise me</span></label>
+          </div></div>
+          <div class="ask" role="radiogroup" aria-label="Where the wall will be"><p class="ask__h">Where</p><div class="chips">
+            <label><input type="radio" name="where" value="indoors"><span>Indoors</span></label>
+            <label><input type="radio" name="where" value="outdoors"><span>Outdoors</span></label>
+            <label><input type="radio" name="where" value="both"><span>Both</span></label>
+          </div></div>
+          <div class="ask"><p class="ask__h">Size, in metres</p><div class="dims">
+            <div class="f"><label for="w">Length</label><input id="w" name="w" type="number" inputmode="decimal" min="0.5" max="60" step="0.1" placeholder="3"></div>
+            <span class="dims__x" aria-hidden="true">×</span>
+            <div class="f"><label for="h">Height</label><input id="h" name="h" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" placeholder="2.5"></div>
+            <output class="dims__a" data-area aria-live="polite"></output>
+            <input type="hidden" name="area" id="area"><input type="hidden" name="role" id="role">
+          </div></div>
+          <div class="ask"><p class="ask__h">Installation</p><div class="chips">
+            <label><input type="checkbox" name="install" value="yes" checked><span>Install it for me</span></label>
+          </div></div>
+          <div class="ask" role="radiogroup" aria-label="Maintenance"><p class="ask__h">Maintenance</p><div class="chips">
+            <label><input type="radio" name="care" value="weekly"><span>Weekly</span></label>
+            <label><input type="radio" name="care" value="monthly"><span>Monthly</span></label>
+            <label><input type="radio" name="care" value="none"><span>Not needed</span></label>
+          </div></div>
+        </fieldset>
+        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">More information</legend>
+          <div class="f"><label for="message">Anything we should know?</label><textarea id="message" name="message" maxlength="3000" aria-describedby="m-hint"></textarea><small id="m-hint">Light, deadline, access, or a wall that already needs care.</small></div>
           <div class="f"><label class="check"><input type="checkbox" name="consent" value="yes" required aria-describedby="e-consent"><span>Modiwall may use these details to reply to me. See the <a href="/privacy-policy.html">privacy policy</a>.</span></label><span class="f__e" id="e-consent" data-e="consent"></span></div>
         </fieldset>
         <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
@@ -94,7 +90,7 @@
     <div class="reach">
       <a href="tel:+27768740299"><span>Call</span><b>+27 76 874 0299</b></a>
       <a href="mailto:info@modiwall.com"><span>Email</span><b>info@modiwall.com</b></a>
-      <a href="https://www.google.com/maps/search/?api=1&amp;query=Modiwall+Vertical+Gardens+Centurion" rel="noopener"><span>Open in Google Maps</span><b>Centurion, Pretoria</b></a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Modiwall+Vertical+Gardens+Centurion" target="_blank" rel="noopener"><span>Open in Google Maps</span><b>Centurion, Pretoria</b></a>
     </div>
   </div>
 </section>

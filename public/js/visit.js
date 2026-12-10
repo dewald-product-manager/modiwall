@@ -1,5 +1,5 @@
 
-import { page, scene as onScreen, box, follow, clamp, smooth } from './frame.js?v=842166cd';
+import { page, scene as onScreen, box, follow, clamp, smooth } from './frame.js?v=ce949f6c';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function initVisit(sec) {
 const says = [...sec.querySelectorAll('[data-visit-t]')];

@@ -1,6 +1,7 @@
 
-import { frameWall } from './wall.js?v=a2ea931e';
-import { picture } from './gl.js?v=2ded2b0b';
+import { frameWall } from './wall.js?v=88ac3df1';
+import { picture } from './gl.js?v=ebaef156';
+import { page } from './frame.js?v=ce949f6c';
 const STEP = 0.5; // metres per panel
 const TANK = { h: 0.3, d: 0.3, over: 0.03 }; // height, depth out from the wall, and how far it runs past the wall each side
 const EYE = 1.5; // the eye height the rooms were photographed at
@@ -83,7 +84,7 @@ size();
 function paint() {
 const r = stage.getBoundingClientRect();
 box = { w: r.width, h: r.height };
-const dpr = Math.min(2, devicePixelRatio || 1);
+const dpr = Math.min(page.cap, devicePixelRatio || 1);
 photo.width = Math.round(r.width * dpr);
 photo.height = Math.round(r.height * dpr);
 const w = photo.width;
@@ -177,7 +178,7 @@ const top = Math.max(0.8, (EYE - foot) * (f - 1) * q); // the top of the front f
 const bot = (EYE - foot + TANK.h) * f * q - (EYE - foot) * q;
 const x0 = (state.cols * m) / 2 - hw * f * q;
 const W = hw * 2 * f * q;
-const dpr = Math.min(2, devicePixelRatio || 1);
+const dpr = Math.min(page.cap, devicePixelRatio || 1);
 const tuck = 0.04 * q; // the bed runs in under the panels' foot
 const rows = state.rows * m;
 const hold = (cv, x, y, w, h) => {

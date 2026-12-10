@@ -1,6 +1,6 @@
 
-import { page, scene as onScreen, follow, clamp, smooth, span } from './frame.js?v=842166cd';
-import { programs, picture, texture, sized, slot } from './gl.js?v=2ded2b0b';
+import { page, scene as onScreen, follow, clamp, smooth, span } from './frame.js?v=ce949f6c';
+import { programs, picture, texture, sized, slot } from './gl.js?v=ebaef156';
 const COLS = 5;
 const ROWS = 4;
 const PI = Math.PI;

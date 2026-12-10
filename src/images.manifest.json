@@ -693,18 +693,18 @@
   "avg": "#756b62"
  },
  "terrace": {
-  "alt": "Outdoor living wall of grasses, bulbine and succulents above a timber deck",
-  "w": 2880,
-  "h": 1950,
+  "alt": "Outdoor living wall of grasses, bulbine and succulents above its charcoal tank, beside a sunken timber deck",
+  "w": 2400,
+  "h": 1800,
   "widths": [
    480,
    960,
    1440,
    2048,
-   2880
+   2400
   ],
   "fallback": 960,
-  "avg": "#6f7867"
+  "avg": "#7c8679"
  },
  "white-court": {
   "alt": "Two living walls in a white-brick courtyard with a fireplace",
@@ -1261,16 +1261,17 @@
   "avg": "#807a66"
  },
  "owner": {
-  "alt": "Charl, founder and MD of Modiwall, seated on a stone step before a living wall",
-  "w": 1199,
-  "h": 1312,
+  "alt": "Charl, founder and MD of Modiwall, seated on site in a hard hat and safety vest, drill in hand, before a wall of new panels",
+  "w": 1800,
+  "h": 2400,
   "widths": [
    480,
    960,
-   1199
+   1440,
+   1800
   ],
   "fallback": 960,
-  "avg": "#666339"
+  "avg": "#a1a29d"
  },
  "hero-wall": {
   "alt": "Modiwall living wall of philodendron and ferns, densely planted in rows of black vessels",

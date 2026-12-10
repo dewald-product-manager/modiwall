@@ -1,6 +1,7 @@
 /* See it on your wall. The photo is drawn to a canvas in this page and never leaves the device. */
 import { frameWall } from './wall.js';
 import { picture } from './gl.js';
+import { page } from './frame.js';
 
 const STEP = 0.5; // metres per panel
 // the reservoir: charcoal steel, standing proud of the panels, white pebbles on a grid over the water
@@ -93,7 +94,7 @@ export async function initVisualiser(root) {
   function paint() {
     const r = stage.getBoundingClientRect();
     box = { w: r.width, h: r.height };
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = Math.min(page.cap, devicePixelRatio || 1);
     photo.width = Math.round(r.width * dpr);
     photo.height = Math.round(r.height * dpr);
     const w = photo.width;
@@ -198,7 +199,7 @@ export async function initVisualiser(root) {
     const bot = (EYE - foot + TANK.h) * f * q - (EYE - foot) * q;
     const x0 = (state.cols * m) / 2 - hw * f * q;
     const W = hw * 2 * f * q;
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = Math.min(page.cap, devicePixelRatio || 1);
     const tuck = 0.04 * q; // the bed runs in under the panels' foot
     const rows = state.rows * m;
     const hold = (cv, x, y, w, h) => {

@@ -2,7 +2,10 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const root = document.documentElement;
-export const page = { y: scrollY, w: innerWidth, h: innerHeight, v: 0, sharp: 1, hz: 60, busy: false };
+const nav = navigator;
+export const weak = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4 || !!nav.connection?.saveData;
+export const page = { y: scrollY, w: innerWidth, h: innerHeight, v: 0, sharp: weak ? 0.75 : 1, hz: 60, busy: false, slow: false, cap: weak ? 1 : 1.5 };
+if (weak) root.classList.add('is-weak');
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const smooth = (v) => v * v * v * (v * (v * 6 - 15) + 10);
 export const span = (p, a, b) => smooth(clamp((p - a) / (b - a)));
@@ -62,8 +65,9 @@ const wheel = { x: scrollY, v: 0 };
 let goal = null;
 let held = false;
 export function hush(on) { held = on; goal = null; }
-if (!reduced && fine) {
+if (!reduced && fine && !weak) {
 addEventListener('wheel', (e) => {
+if (page.slow && goal === null) return; // a machine that cannot keep up scrolls the browser's own way
 if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 if (held) return e.preventDefault();
 if (e.target.closest('dialog[open], textarea, select, .menu, [data-native-scroll]')) return;
@@ -82,11 +86,15 @@ const times = [];
 let trial = 0;
 let fixed = false;
 function watch(dt) {
-if (dt > 80) return;
+if (dt > 400) return; // a pause (a tab put away), not a slow frame
 times.push(dt);
-if (times.length < 70) return;
+if (times.length < 40) return;
 const d = times.splice(0).sort((a, b) => a - b);
-const mid = d[35];
+const mid = d[20];
+if (mid > 30 && (page.sharp <= 0.5 || fixed) && !page.slow) {
+page.slow = true;
+root.classList.add('is-slow');
+}
 page.hz = Math.min(240, 1000 / Math.max(4, d[7]));
 if (fixed) return;
 if (trial) {
@@ -97,7 +105,7 @@ fixed = true;
 trial = 0;
 } else if (mid > 19 && page.sharp > 0.5) {
 trial = mid;
-page.sharp *= 0.84;
+page.sharp = Math.max(0.5, page.sharp * (mid > 40 ? 0.6 : 0.8));
 }
 }
 export function quiet(el, near = 1) {

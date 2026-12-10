@@ -50,15 +50,15 @@ function picture(name, sizes = '100vw', cls = '', eager = false) {
   const h = Math.round((im.h * fb) / im.w);
   const set = im.widths.map((w) => `/img/${name}-${w}.avif ${w}w`).join(', ');
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
-  // a phone's third pixel costs more than it shows: dense phone screens are given a little over two
+  // on a phone the last pixels cost more to fetch than they show: dense screens are given about one and a half to the point
   const phone = sizes.split(',').at(-1).trim();
-  const sz = `(max-width: 800px) and (min-resolution: 2.5dppx) calc(${phone} * .72), ${sizes}`;
+  const sz = `(max-width: 800px) and (min-resolution: 2.5dppx) calc(${phone} * .62), (max-width: 800px) and (min-resolution: 1.5dppx) calc(${phone} * .8), ${sizes}`;
   // a picture with a portrait sibling (name-tall) gives tall screens that one instead of a crop of the wide one
   // (a crop made only for an opening, marked hero, is not given to the same photo further down)
   const t = images[`${name}-tall`]?.hero && !eager ? null : images[`${name}-tall`];
   // it is drawn as tall as the screen (or as the vh the sizes give tall screens), so as wide as its own shape makes that
   const tv = Math.round((+(sizes.match(/max-aspect-ratio:\s*4\/5\)\s*(\d+)vh/)?.[1] ?? 100) * (t?.w ?? 0)) / (t?.h || 1));
-  const tall = t ? `<source type="image/avif" media="(max-aspect-ratio: 4/5)" srcset="${t.widths.map((w) => `/img/${name}-tall-${w}.avif ${w}w`).join(', ')}" sizes="(min-resolution: 2.5dppx) calc(${tv}vh * .72), ${tv}vh">` : '';
+  const tall = t ? `<source type="image/avif" media="(max-aspect-ratio: 4/5)" srcset="${t.widths.map((w) => `/img/${name}-tall-${w}.avif ${w}w`).join(', ')}" sizes="(min-resolution: 2.5dppx) calc(${tv}vh * .62), (min-resolution: 1.5dppx) calc(${tv}vh * .8), ${tv}vh">` : '';
   return `<picture${cls ? ` class="${cls}"` : ''}>${tall}<source type="image/avif" srcset="${set}" sizes="${sz}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
 }
 const full = (name) => { const im = images[name]; return `/img/${name}-${im.widths.at(-1)}.avif`; };

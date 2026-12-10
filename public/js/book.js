@@ -1,6 +1,6 @@
 
-import { page, scene, follow, clamp, smooth, box, hush } from './frame.js?v=842166cd';
-import { programs, picture, texture, sized, slot } from './gl.js?v=2ded2b0b';
+import { page, scene, follow, clamp, smooth, box, hush } from './frame.js?v=ce949f6c';
+import { programs, picture, texture, sized, slot } from './gl.js?v=ebaef156';
 const PW = 1; // page width
 const PH = 1.36;
 const TH = 0.0075; // one sheet

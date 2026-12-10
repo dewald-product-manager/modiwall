@@ -1,6 +1,6 @@
 
-import { createRoom } from './room.js?v=d478cdc6';
-import { clamp, smooth, span, follow, page } from './frame.js?v=842166cd';
+import { createRoom } from './room.js?v=f8ba0177';
+import { clamp, smooth, span, follow, page } from './frame.js?v=ce949f6c';
 const beat = (p, a, b, c, d) => span(p, a, b) * (1 - span(p, c, d));
 const WIDE = [[0, [0.2, 0.47, 1.9]], [0.17, [0.27, 0.48, 1.74]], [0.33, [0.75, 0.5, 1.78]], [0.5, [0.52, 0.31, 1.5]], [0.66, [0.5, 0.42, 1.14]], [1, [0.5, 0.5, 1.0]]];
 const TALL = [[0, [0.12, 0.5, 1.06]], [0.17, [0.15, 0.5, 1.04]], [0.33, [0.86, 0.5, 1.04]], [0.5, [0.53, 0.46, 1.08]], [0.66, [0.52, 0.48, 1.03]], [0.76, [0.5, 0.52, 0.9]], [0.9, [0.5, 0.6, 0.44]], [1, [0.5, 0.6, 0.42]]];

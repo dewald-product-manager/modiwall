@@ -1,5 +1,5 @@
 
-import { page } from './frame.js?v=842166cd';
+import { page } from './frame.js?v=ce949f6c';
 export async function programs(gl, list, name) {
 const raw = [];
 for (const [vs, fs] of list) {
@@ -84,7 +84,7 @@ s.h = e.contentRect.height;
 onChange?.();
 }).observe(canvas);
 s.fit = () => {
-s.dpr = Math.min(cap, devicePixelRatio || 1) * page.sharp;
+s.dpr = Math.min(cap, page.cap, devicePixelRatio || 1) * page.sharp;
 s.cw = Math.round(s.w * s.dpr);
 s.ch = Math.round(s.h * s.dpr);
 if (!s.cw || !s.ch) return false;

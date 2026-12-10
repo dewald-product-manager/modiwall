@@ -1,6 +1,6 @@
 
 import { html } from './html.js?v=fd61fe77';
-import { createElevation } from './elevation.js?v=432b11df';
+import { createElevation } from './elevation.js?v=7d2c91d6';
 const RULES = {
 name: (v) => (v.trim().length < 2 ? 'Enter your name.' : ''),
 email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Enter an email address like name@example.co.za.'),
@@ -61,15 +61,13 @@ words.textContent = text;
 line.classList.remove('turn');
 }, 420);
 };
+const dim = (n, d) => Math.min(n === 'w' ? 60 : 20, Number(el(n).value) || d);
 const draw = () => {
-const w = Number(el('w').value);
-const h = Number(el('h').value);
-form.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', sized && b.dataset.size === `${w},${h}`));
-$('[data-w]').textContent = `${num(w)} m`;
-$('[data-h]').textContent = `${num(h)} m`;
-room.size(w, h);
+const w = dim('w', 3);
+const h = dim('h', 2.5);
+room.size(Math.min(12, w), Math.min(5, h));
 const v = Number(el('area').value) || w * h;
-$('[data-area]').textContent = `${num(v)} m²`;
+page.querySelectorAll('[data-area]').forEach((o) => { o.textContent = sized ? `${num(v)} m²` : ''; });
 const kind = { living: 'A living wall', artificial: 'An artificial wall', unsure: 'A wall' }[picked('wall')] ?? 'A wall';
 const where = { indoors: ', indoors', outdoors: ', outdoors', both: ', indoors and out' }[picked('where')] ?? '';
 const place = el('place').value.trim();
@@ -78,14 +76,10 @@ page.classList.toggle('is-sized', sized);
 page.dataset.kind = picked('wall');
 };
 const size = () => {
-sized = true;
-el('area').value = num(Number(el('w').value) * Number(el('h').value));
+sized = Number(el('w').value) > 0 && Number(el('h').value) > 0;
+el('area').value = sized ? num(dim('w', 3) * dim('h', 2.5)) : '';
 draw();
 };
-form.querySelectorAll('[data-size]').forEach((b) => b.addEventListener('click', () => {
-[el('w').value, el('h').value] = b.dataset.size.split(',');
-size();
-}));
 el('w').addEventListener('input', size);
 el('h').addEventListener('input', size);
 const fromArea = (a) => {
@@ -93,12 +87,6 @@ const w = Math.min(12, Math.max(1, Math.round(Math.sqrt(a * 1.3) * 2) / 2));
 el('w').value = w;
 el('h').value = Math.min(5, Math.max(1, Math.round((a / w) * 2) / 2));
 };
-el('area').addEventListener('input', () => {
-const a = Number(el('area').value);
-sized = a > 0;
-if (sized) fromArea(a);
-draw();
-});
 form.addEventListener('change', draw);
 el('place').addEventListener('input', draw);
 const area = Number(q.get('area'));
@@ -109,8 +97,7 @@ sized = true;
 }
 const role = q.get('role');
 if (/^[a-z]{3,20}$/.test(role ?? '')) {
-const r = form.querySelector(`[name=role][value="${role}"]`);
-if (r) r.checked = true;
+if (['home', 'estate', 'architect', 'developer', 'business', 'other'].includes(role)) el('role').value = role;
 }
 draw();
 const setError = (name, text) => {
@@ -139,9 +126,7 @@ el(bad[0]).focus({ preventScroll: true });
 return;
 }
 const data = new FormData(form);
-data.delete('w');
-data.delete('h');
-if (!sized) data.set('area', '');
+if (!sized) ['w', 'h', 'area'].forEach((n) => data.delete(n));
 data.set('elapsed', String(Date.now() - started));
 send.disabled = true;
 page.classList.add('is-sending');

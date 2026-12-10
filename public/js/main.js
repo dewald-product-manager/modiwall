@@ -1,6 +1,6 @@
 
 import { html } from './html.js?v=fd61fe77';
-import { page, box, scene, quiet, follow, clamp, smooth, hush } from './frame.js?v=842166cd';
+import { page, box, scene, quiet, follow, clamp, smooth, hush, weak } from './frame.js?v=ce949f6c';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
@@ -130,26 +130,41 @@ $$('[data-area-note]').forEach((n) => { n.hidden = n.dataset.areaNote !== a; });
 };
 vis.addEventListener('click', (e) => { const b = e.target.closest('[data-vis-place]'); if (b) area(b.dataset.visPlace); });
 area('in');
-import('./visualise.js?v=e78bdf77').then((m) => m.initVisualiser(vis)).then(() => {
+let opened = false;
+const open = () => {
+if (opened) return;
+opened = true;
+import('./visualise.js?v=bad75923').then((m) => m.initVisualiser(vis)).then(() => {
 if (/^#exterior/.test(location.hash)) $('[data-vis-place="ex"]')?.click();
 });
+};
+if (/^#(try|exterior)/.test(location.hash)) open();
+else {
+const near = new IntersectionObserver(([e]) => {
+if (!e.isIntersecting) return;
+near.disconnect();
+open();
+}, { rootMargin: '60% 0px' });
+near.observe(vis);
+}
 }
 const system = $('[data-system]');
 if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=55b4c2df')).then((m) => m.initSystem(system));
-}, { rootMargin: '260% 0px' });
+quiet(system, 1.1).then(() => import('./system.js?v=81a53a45')).then((m) => m.initSystem(system));
+}, { rootMargin: matchMedia('(max-width: 900px)').matches ? '120% 0px' : '220% 0px' });
 near.observe(system);
-if (system.getBoundingClientRect().top < innerHeight * 2.2) {
-const go = () => import('./system.js?v=55b4c2df').then((m) => m.prime().catch(() => {}));
+const quick = !weak && !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '') && matchMedia('(min-width: 900px)').matches;
+if (quick && system.getBoundingClientRect().top < innerHeight * 2.2) {
+const go = () => import('./system.js?v=81a53a45').then((m) => m.prime().catch(() => {}));
 if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 }
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
-if (el) import('./home.js?v=550a81d9').then((m) => m[fn](el));
+if (el) import('./home.js?v=ef89e57e').then((m) => m[fn](el));
 }
 const peek = $('[data-peeks]');
 if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -210,7 +225,7 @@ let begun = false;
 const begin = () => {
 if (begun) return;
 begun = true;
-import('./materials.js?v=d905c9fb').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
+import('./materials.js?v=589d6bc5').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
 };
 if (!navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '') && matchMedia('(min-width: 900px) and (hover: hover)').matches) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
 const near = new IntersectionObserver(([e]) => {
@@ -600,17 +615,17 @@ box.addEventListener('close', () => home(false));
 const book = $('[data-book]');
 if (book) {
 if (reduced || matchMedia('(max-width: 800px)').matches) book.classList.add('is-flat');
-else import('./book.js?v=b08f4114').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
+else import('./book.js?v=a38ff43b').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');
-if (visit) import('./visit.js?v=a3d6b872').then((x) => x.initVisit(visit));
+if (visit) import('./visit.js?v=5db495b6').then((x) => x.initVisit(visit));
 const pals = $('[data-pals]');
 if (pals) {
 const show = (b) => {
 $$('button', pals).forEach((x) => x.setAttribute('aria-pressed', x === b));
 let n = 0;
 $$('[data-pal]').forEach((c) => {
-const hide = c.dataset.pal !== b.dataset.palAt;
+const hide = b.dataset.palAt !== 'all' && c.dataset.pal !== b.dataset.palAt;
 const came = c.hidden && !hide;
 c.hidden = hide;
 if (came && !reduced) c.animate([{ opacity: 0, transform: 'translateY(1.4rem)' }, { opacity: 1, transform: 'none' }], { duration: 850, delay: (n++ % 4) * 70, easing: 'cubic-bezier(.19,.8,.22,1)', fill: 'backwards' });
@@ -628,10 +643,10 @@ $$('[data-prov]', provs).forEach((x) => x.classList.toggle('on', x.dataset.prov 
 });
 for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years'], ['[data-timelapse]', 'timelapse']]) {
 const el = $(sel);
-if (el) import('./reel.js?v=30772de6').then((m) => m[fn](el));
+if (el) import('./reel.js?v=e409ee62').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
-if (form) import('./form.js?v=2a56e22d').then((m) => m.initForm(form));
+if (form) import('./form.js?v=d555ed61').then((m) => m.initForm(form));
 const fab = $('.reach-fab'), foot = $('footer');
 if (fab && foot) new IntersectionObserver(([e]) => fab.classList.toggle('away', e.isIntersecting)).observe(foot);
 const dock = $('[data-dock]');

@@ -1,6 +1,6 @@
 
-import { page, scene, box, follow, clamp, smooth } from './frame.js?v=842166cd';
-import { programs, picture, texture } from './gl.js?v=2ded2b0b';
+import { page, scene, box, follow, clamp, smooth } from './frame.js?v=ce949f6c';
+import { programs, picture, texture } from './gl.js?v=ebaef156';
 const MAX_CELLS = 900;
 const CELL = 0.25; // metres to one growing cell
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -390,7 +390,7 @@ ripAt = (ripAt + 1) % 4;
 },
 draw() {
 const { L } = W;
-const dpr = Math.min(devicePixelRatio || 1, 2) * page.sharp;
+const dpr = Math.min(devicePixelRatio || 1, page.cap) * page.sharp;
 const cw = Math.round(L.w * dpr);
 const ch = Math.round(L.h * dpr);
 if (canvas.width !== cw || canvas.height !== ch) {
@@ -582,13 +582,15 @@ P.sx.v = P.sy.v = 0;
 }
 P.x = follow(P.sx, P.tx ?? -9999, dt, 110); // the leaves feel a hand, not a cursor
 P.y = follow(P.sy, P.ty ?? -9999, dt, 110);
-P.s += (P.target - P.s) * (1 - Math.exp(-dt / 320));
+P.s += ((page.slow ? 0 : P.target) - P.s) * (1 - Math.exp(-dt / 320));
 if (each?.(dt, top, h) === false) return;
+if (page.slow) W.gust = 0; // a machine that cannot keep up: no hand, no wind, only growth is drawn
 const key = `${W.zoom.toFixed(4)} ${W.amb.toFixed(3)} ${page.sharp}`;
 const busy = !settled || restock || P.s > 0.01 || Math.abs(W.gust) > 0.03 || W.water.s > 0.01 || W.lamp.on > 0.01 || Math.abs(W.px.v) + Math.abs(W.py.v) > 1e-5 || key !== mapped || W.now() - Math.max(rip[2], rip[5], rip[8], rip[11]) < 3;
 mapped = key;
 calm = busy ? 0 : calm + 1;
-if (calm > 8 && page.hz > 100 && calm % 2) return;
+if (calm > 8 && (page.slow || page.hz > 100) && calm % 2) return;
+if (page.slow && calm > 2) return;
 W.draw();
 });
 },

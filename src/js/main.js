@@ -1,6 +1,6 @@
 /* Modiwall site behaviour. No dependencies, no third-party requests. */
 import { html } from './html.js';
-import { page, box, scene, quiet, follow, clamp, smooth, hush } from './frame.js';
+import { page, box, scene, quiet, follow, clamp, smooth, hush, weak } from './frame.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -152,9 +152,24 @@ if (vis) {
   };
   vis.addEventListener('click', (e) => { const b = e.target.closest('[data-vis-place]'); if (b) area(b.dataset.visPlace); });
   area('in');
-  import('./visualise.js').then((m) => m.initVisualiser(vis)).then(() => {
-    if (/^#exterior/.test(location.hash)) $('[data-vis-place="ex"]')?.click();
-  });
+  // its pictures (well over a megabyte) are fetched only as it comes near, unless the link points straight at it
+  let opened = false;
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    import('./visualise.js').then((m) => m.initVisualiser(vis)).then(() => {
+      if (/^#exterior/.test(location.hash)) $('[data-vis-place="ex"]')?.click();
+    });
+  };
+  if (/^#(try|exterior)/.test(location.hash)) open();
+  else {
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      open();
+    }, { rootMargin: '60% 0px' });
+    near.observe(vis);
+  }
 }
 
 /* ---- scroll scenes ---- */
@@ -164,10 +179,12 @@ if (system) {
     if (!e.isIntersecting) return;
     near.disconnect();
     quiet(system, 1.1).then(() => import('./system.js')).then((m) => m.initSystem(system));
-  }, { rootMargin: '260% 0px' });
+  }, { rootMargin: matchMedia('(max-width: 900px)').matches ? '120% 0px' : '220% 0px' });
   near.observe(system);
-  // where the scene follows the opening picture, its parts start on their way once the page itself has loaded
-  if (system.getBoundingClientRect().top < innerHeight * 2.2) {
+  // where the scene follows the opening picture, its parts start on their way once the page itself has loaded:
+  // only on a large screen and a quick line, never on a phone or a slow connection
+  const quick = !weak && !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '') && matchMedia('(min-width: 900px)').matches;
+  if (quick && system.getBoundingClientRect().top < innerHeight * 2.2) {
     const go = () => import('./system.js').then((m) => m.prime().catch(() => {}));
     if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   }
@@ -681,14 +698,14 @@ if (book) {
 const visit = $('[data-visit]');
 if (visit) import('./visit.js').then((x) => x.initVisit(visit));
 
-/* ---- the artificial palette: one range at a time ---- */
+/* ---- the artificial palette: every range at once, or one at a time ---- */
 const pals = $('[data-pals]');
 if (pals) {
   const show = (b) => {
     $$('button', pals).forEach((x) => x.setAttribute('aria-pressed', x === b));
     let n = 0;
     $$('[data-pal]').forEach((c) => {
-      const hide = c.dataset.pal !== b.dataset.palAt;
+      const hide = b.dataset.palAt !== 'all' && c.dataset.pal !== b.dataset.palAt;
       const came = c.hidden && !hide;
       c.hidden = hide;
       if (came && !reduced) c.animate([{ opacity: 0, transform: 'translateY(1.4rem)' }, { opacity: 1, transform: 'none' }], { duration: 850, delay: (n++ % 4) * 70, easing: 'cubic-bezier(.19,.8,.22,1)', fill: 'backwards' });
