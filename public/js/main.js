@@ -662,7 +662,7 @@ const el = $(sel);
 if (el) import('./reel.js?v=9da96397').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
-if (form) import('./form.js?v=861d1eae').then((m) => m.initForm(form));
+if (form) import('./form.js?v=b1b12988').then((m) => m.initForm(form));
 const fab = $('.reach-fab'), foot = $('footer');
 if (fab && foot) new IntersectionObserver(([e]) => fab.classList.toggle('away', e.isIntersecting)).observe(foot);
 const dock = $('[data-dock]');

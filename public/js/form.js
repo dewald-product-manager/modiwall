@@ -74,6 +74,12 @@ const place = el('place').value.trim();
 say(`${kind}${where}${sized ? `, about ${num(v)} square metres` : ''}${place ? `, in ${place}` : ''}.`);
 page.classList.toggle('is-sized', sized);
 page.dataset.kind = picked('wall');
+const sum = (k, v, none) => { const d = page.querySelector(`[data-sum="${k}"]`); if (d) { d.textContent = v || none; d.classList.toggle('is-set', !!v); } };
+sum('wall', { living: 'Living', artificial: 'Artificial', unsure: 'Advise me' }[picked('wall')], 'Not chosen yet');
+sum('where', { indoors: 'Indoors', outdoors: 'Outdoors', both: 'Indoors and out' }[picked('where')], 'Not chosen yet');
+sum('size', sized ? `${num(dim('w', 3))} × ${num(dim('h', 2.5))} m, ${num(v)} m²` : '', 'Pull the corner, or type it in');
+const care = { weekly: 'Weekly visits', monthly: 'Monthly visits', none: 'No visits' }[picked('care')];
+sum('care', [form.querySelector('[name=install]')?.checked ? 'Installed by us' : '', care].filter(Boolean).join(', '), 'Not chosen yet');
 };
 const size = () => {
 sized = Number(el('w').value) > 0 && Number(el('h').value) > 0;

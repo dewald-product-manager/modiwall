@@ -21,18 +21,10 @@
 } -->
 <section class="com" data-commission data-at="2">
   <div class="com__main">
-    <div class="com__top"><p class="kick">Get a quote</p><h1 class="vh">Get a quote</h1><p class="lede">A few details, and we reply with a figure. Skip anything you cannot answer.</p></div>
+    <div class="com__top"><p class="kick">Get a quote</p><h1 class="vh">Get a quote</h1><p class="lede">Tell us about the wall and we reply with a figure. Only your name and email are needed; skip anything you cannot answer.</p></div>
     <form class="form" data-form action="/api/quote.php" method="post" accept-charset="utf-8">
       <div>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Your details</legend>
-          <div class="form__row">
-            <div class="f"><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name"><span class="f__e" id="e-name" data-e="name"></span></div>
-            <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required aria-describedby="e-email"><span class="f__e" id="e-email" data-e="email"></span></div>
-            <div class="f"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="e-phone"><span class="f__e" id="e-phone" data-e="phone"></span></div>
-            <div class="f"><label for="place">Town or suburb</label><input id="place" name="place" autocomplete="address-level2" maxlength="80"></div>
-          </div>
-        </fieldset>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">What are you interested in?</legend>
+        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Your wall</legend>
           <div class="ask" role="radiogroup" aria-label="Kind of wall"><p class="ask__h">Wall</p><div class="chips">
             <label><input type="radio" name="wall" value="living"><span>Living</span></label>
             <label><input type="radio" name="wall" value="artificial"><span>Artificial</span></label>
@@ -43,7 +35,7 @@
             <label><input type="radio" name="where" value="outdoors"><span>Outdoors</span></label>
             <label><input type="radio" name="where" value="both"><span>Both</span></label>
           </div></div>
-          <div class="ask"><p class="ask__h">Size, in metres</p><div class="dims">
+          <div class="ask"><p class="ask__h">Size, in metres <i>a rough guess is fine</i></p><div class="dims">
             <div class="f"><label for="w">Length</label><input id="w" name="w" type="number" inputmode="decimal" min="0.5" max="60" step="0.1" placeholder="3"></div>
             <span class="dims__x" aria-hidden="true">×</span>
             <div class="f"><label for="h">Height</label><input id="h" name="h" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" placeholder="2.5"></div>
@@ -59,19 +51,28 @@
             <label><input type="radio" name="care" value="none"><span>Not needed</span></label>
           </div></div>
         </fieldset>
-        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">More information</legend>
-          <div class="f"><label for="message">Anything we should know?</label><textarea id="message" name="message" maxlength="3000" aria-describedby="m-hint"></textarea><small id="m-hint">Light, deadline, access, or a wall that already needs care.</small></div>
+        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Anything else</legend>
+          <div class="f"><label for="message">Light, deadline, access <i>optional</i></label><textarea id="message" name="message" maxlength="3000" aria-describedby="m-hint"></textarea><small id="m-hint">Or a wall that already needs care. A photo helps most: <a href="https://wa.me/27768740299?text=Hello%20Modiwall%2C%20here%20is%20a%20photo%20of%20my%20wall." target="_blank" rel="noopener">send one on WhatsApp</a>.</small></div>
+        </fieldset>
+        <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Your details</legend><p class="com__why">So we can send you the figure. We use them for nothing else.</p>
+          <div class="form__row">
+            <div class="f"><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name"><span class="f__e" id="e-name" data-e="name"></span></div>
+            <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required aria-describedby="e-email"><span class="f__e" id="e-email" data-e="email"></span></div>
+            <div class="f"><label for="phone">Phone <i>optional</i></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="e-phone"><span class="f__e" id="e-phone" data-e="phone"></span></div>
+            <div class="f"><label for="place">Town or suburb <i>optional</i></label><input id="place" name="place" autocomplete="address-level2" maxlength="80"></div>
+          </div>
           <div class="f"><label class="check"><input type="checkbox" name="consent" value="yes" required aria-describedby="e-consent"><span>Modiwall may use these details to reply to me. See the <a href="/privacy-policy.html">privacy policy</a>.</span></label><span class="f__e" id="e-consent" data-e="consent"></span></div>
         </fieldset>
         <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
       </div>
       <div class="com__nav">
-        <button class="btn" type="submit">Send quote request</button>
+        <button class="btn" type="submit">Send quote request</button><p class="com__alt">Rather talk? Call <a href="tel:+27768740299">+27 76 874 0299</a></p>
         <p class="form__msg" role="alert" data-msg></p>
       </div>
     </form>
   </div>
   <aside class="com__side">
+    <dl class="com__sum" aria-hidden="true"><div><dt>Wall</dt><dd data-sum="wall">Not chosen yet</dd></div><div><dt>Where</dt><dd data-sum="where">Not chosen yet</dd></div><div><dt>Size</dt><dd data-sum="size">Pull the corner, or type it in</dd></div><div><dt>Care</dt><dd data-sum="care">Not chosen yet</dd></div></dl>
     <div class="el" data-el aria-hidden="true">
       <img class="el__src" data-el-photo data-src="/img/zanzibar-detail-{w}.avif" alt="" decoding="async">
       <div class="el__floor" data-el-floor></div>
