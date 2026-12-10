@@ -753,3 +753,19 @@ body:has(.com) .reach-fab { display: none; }
 }
 :root.in-book :is(.reach-fab, .totop) { opacity: 0 !important; visibility: hidden !important; pointer-events: none; transition: opacity .4s, visibility 0s .4s; }
 @media (prefers-reduced-motion: no-preference) { .top > 
+/* ---- the plants in the backgrounds, made one set: every one on the same low slab of stone (the heart-leaf's tall
+   block cut down to match), and each shown so that its pot is the same size on every page, the same pot it is. The
+   room made for each follows its own height ---- */
+@media (min-width: 1100px) {
+  :root section.sec.potted--heart { --pot-k: calc(1400 / 1351); --pot-h: 30.7rem; }
+  :root section.sec.potted--monstera { --pot-h: 31.2rem; }
+  :root section.sec.potted--fern { --pot-h: 33.3rem; }
+  :root section.sec.potted--sche { --pot-h: 32.4rem; }
+  :root section.sec.potted--pep { --pot-h: 27.3rem; }
+  :root section.sec.sps.potted .sps__a { margin-bottom: max(0rem, calc(var(--pot-h) + var(--pot-lift) + 2rem - var(--sec))); }
+  :root section.sec.band.potted--sche { padding-bottom: calc(var(--sec) + var(--pot-h) - 7rem); }
+  :root section.sec.fail.potted--fern, :root section.sec.jy-pro.potted--pep { padding-bottom: calc(var(--pot-h) + var(--pot-lift) + 2rem); }
+}
+/* the species: the column beside the list is narrow, so the heart-leaf stands a little nearer the page's edge (its
+   picture has clear air either side) and a touch smaller, keeping clear of the photographs */
+@media (min-width: 1100px) { :root section.sec.sps.potted { --pot-h: 28rem; --pot-x: -3.4rem; } }
