@@ -891,3 +891,28 @@ body:has(.com) .reach-fab { display: none; }
 /* filled shapes carry more weight than lines: the social marks a little larger in their rings, the contact ones too */
 :root .fs-ic svg.ico { width: 1.3rem; height: 1.3rem; }
 :root .foot__ic svg.ico { width: 1.12rem; height: 1.12rem; }
+
+/* ==== One arrow, one style: a solid round chip with the Phosphor arrow in it, everywhere an arrow appears. On a button
+   the chip is the deep forest on the green; on a text link, and on the round arrows that stand on their own (on to the
+   next section, the slide and page turners), the chip is the colour of the words around it and the arrow is cut from it.
+   Under the hand the arrow travels on through the chip and comes back in. ==== */
+:root .link::after { width: 2.2rem; height: 2.2rem;
+  -webkit-mask: var(--ph-a, var(--ph-arrow)) 50% 50% / .95rem no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: var(--ph-a, var(--ph-arrow)) 50% 50% / .95rem no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
+@media (max-width: 760px) { :root .link::after { width: 2.2rem; height: 2.2rem; } }
+
+:root :is(.mat__next, .page__next, .round, .book__b) { width: 2.9rem; height: 2.9rem; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: #f3eee4 !important; color: #0b241b !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }
+:root :is(.cream, .vis-top, .com, .ed) :is(.mat__next, .page__next) { background: #0f2a20 !important; color: #f3eee4 !important; }
+:root :is(.mat__next, .page__next, .round, .book__b) svg.ico { width: 1.05rem; height: 1.05rem; animation: none; }
+@keyframes ico-on-y { 0% { transform: none; } 46% { transform: translateY(1.9rem); } 46.1% { transform: translateY(-1.9rem); } 100% { transform: none; } }
+@keyframes ico-on-x { 0% { transform: none; } 46% { transform: translateX(1.9rem); } 46.1% { transform: translateX(-1.9rem); } 100% { transform: none; } }
+@keyframes ico-on-xl { 0% { transform: none; } 46% { transform: translateX(-1.9rem); } 46.1% { transform: translateX(1.9rem); } 100% { transform: none; } }
+@media (hover: hover) {
+  :root :is(.mat__next, .page__next, .round, .book__b):hover { background: var(--lime) !important; color: var(--deep) !important; }
+  :root :is(.mat__next, .page__next):hover svg.ico { animation: ico-on-y .8s cubic-bezier(.7, 0, .2, 1); }
+  :root :is(.round, .book__b):not([data-step="-1"], [data-book-go="-1"]):hover svg.ico { animation: ico-on-x .8s cubic-bezier(.7, 0, .2, 1); }
+  :root :is([data-step="-1"], [data-book-go="-1"]):hover svg.ico { animation: ico-on-xl .8s cubic-bezier(.7, 0, .2, 1); }
+}
+:root .pt-ring svg.ico { color: #14372c; width: 18px; height: 18px; margin: -9px; }
+@media (prefers-reduced-motion: reduce) { :root :is(.mat__next, .page__next, .round, .book__b) svg.ico { animation: none !important; } }

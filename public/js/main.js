@@ -220,7 +220,7 @@ m.classList.toggle('in', e.isIntersecting);
 m.classList.toggle('lg-go', e.isIntersecting && !reduced);
 }, { threshold: 0.35 }).observe(m));
 if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-import('./pointer.js?v=1bb8fb63').then((m) => m.initPointer());
+import('./pointer.js?v=47ac6f1e').then((m) => m.initPointer());
 }
 const mat = $('[data-mat]');
 if (mat) {
@@ -401,10 +401,11 @@ a.href = `#${next.id}`;
 a.setAttribute('aria-label', 'On to the next section');
 const ns = 'http://www.w3.org/2000/svg';
 const svg = document.createElementNS(ns, 'svg');
-svg.setAttribute('viewBox', '0 0 24 24');
+svg.setAttribute('viewBox', '0 0 256 256');
+svg.setAttribute('class', 'ico');
 svg.setAttribute('aria-hidden', 'true');
 const path = document.createElementNS(ns, 'path');
-path.setAttribute('d', 'M12 4v15M6 13l6 6 6-6');
+path.setAttribute('d', 'M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72A8,8,0,0,1,56,136h64V40a8,8,0,0,1,16,0v96h64a8,8,0,0,1,5.66,13.66Z');
 svg.append(path);
 a.append(svg);
 if (getComputedStyle(host).position === 'static') host.classList.add('has-next');

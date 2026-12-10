@@ -8,7 +8,8 @@ const word = document.createElement('b');
 dot.className = 'pt';
 ring.className = 'pt-ring';
 const shapes = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-shapes.setAttribute('viewBox', '0 0 24 24');
+shapes.setAttribute('viewBox', '0 0 256 256');
+shapes.setAttribute('class', 'ico');
 const glyph = document.createElementNS('http://www.w3.org/2000/svg', 'path');
 shapes.append(glyph);
 ring.append(line, shapes, word);
@@ -16,7 +17,7 @@ for (const n of [dot, ring]) {
 n.setAttribute('aria-hidden', 'true');
 document.body.append(n);
 }
-const GLYPH = { next: 'M9 5l7 7-7 7', back: 'M15 5l-7 7 7 7', list: 'M20 12H5M11 5l-7 7 7 7', ribbon: 'M7 3h10v18l-5-4.500L7 21z', line: '' };
+const GLYPH = { next: 'M181.66,133.66l-80,80A8,8,0,0,1,88,208V48a8,8,0,0,1,13.66-5.66l80,80A8,8,0,0,1,181.66,133.66Z', back: 'M168,48V208a8,8,0,0,1-13.66,5.66l-80-80a8,8,0,0,1,0-11.32l80-80A8,8,0,0,1,168,48Z', list: 'M224,128a8,8,0,0,1-8,8H120v64a8,8,0,0,1-13.66,5.66l-72-72a8,8,0,0,1,0-11.32l72-72A8,8,0,0,1,120,56v64h96A8,8,0,0,1,224,128Z', ribbon: 'M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z', line: '' };  // Phosphor, fill
 let lag = 70;
 let tx = -100;
 let ty = -100;
