@@ -742,3 +742,14 @@ body:has(.com) .reach-fab { display: none; }
   :root .lit .logos li:hover .cl__k { color: var(--lime); }
   :root .lit .logos li:hover::after { transform: scaleX(1); }
 }
+
+/* ---- the floating buttons give way (see main.js): on desktop, WhatsApp and email come in once the opening is behind;
+   all of them stand aside while the journal's book is on screen. ---- */
+@media (min-width: 1021px) {
+  .reach-fab a { transition: opacity .5s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.16, 1, .3, 1), background-color .35s, color .35s; }
+  .reach-fab:not(.is-in) a { opacity: 0; transform: translate3d(0, .8rem, 0) scale(.92); pointer-events: none; }
+  .reach-fab:not(.is-in) a:nth-child(2) { transition-delay: 0s; }
+  .reach-fab.is-in a:nth-child(2) { transition-delay: .06s, .06s, 0s, 0s; }
+}
+:root.in-book :is(.reach-fab, .totop) { opacity: 0 !important; visibility: hidden !important; pointer-events: none; transition: opacity .4s, visibility 0s .4s; }
+@media (prefers-reduced-motion: no-preference) { .top > 

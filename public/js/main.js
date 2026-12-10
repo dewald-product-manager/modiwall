@@ -736,3 +736,16 @@ scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
 $('a, button', $('.top'))?.focus({ preventScroll: true });
 });
 }
+{
+const fab = $('.reach-fab');
+const book = $('.book__pin') || $('[data-book]');
+let inBook = false;
+if (book) new IntersectionObserver(([e]) => { inBook = e.isIntersecting && e.intersectionRatio > 0.25; document.documentElement.classList.toggle('in-book', inBook); }, { threshold: [0, 0.25, 0.5] }).observe(book);
+let t = 0;
+const upd = () => {
+t = 0;
+fab?.classList.toggle('is-in', scrollY > innerHeight * 0.5);
+};
+addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(upd); }, { passive: true });
+upd();
+}

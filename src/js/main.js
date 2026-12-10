@@ -838,3 +838,20 @@ if (totop) {
     $('a, button', $('.top'))?.focus({ preventScroll: true });
   });
 }
+
+/* ---- the floating buttons give way: on desktop WhatsApp and email come in once the opening is behind (so they never
+   sit on a page's first words), and every floating button stands aside while the journal's book is on screen, where
+   the book's own controls hold the foot of the screen. ---- */
+{
+  const fab = $('.reach-fab');
+  const book = $('.book__pin') || $('[data-book]');
+  let inBook = false;
+  if (book) new IntersectionObserver(([e]) => { inBook = e.isIntersecting && e.intersectionRatio > 0.25; document.documentElement.classList.toggle('in-book', inBook); }, { threshold: [0, 0.25, 0.5] }).observe(book);
+  let t = 0;
+  const upd = () => {
+    t = 0;
+    fab?.classList.toggle('is-in', scrollY > innerHeight * 0.5);
+  };
+  addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(upd); }, { passive: true });
+  upd();
+}
