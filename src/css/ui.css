@@ -698,3 +698,32 @@ body:has(.com) .reach-fab { display: none; }
   .prov__p li { overflow: visible; }
   .prov__p li > img { clip-path: inset(0 round 3px); }
 }
+
+/* ---- the potted plants' shade on the floor: in place of one hard-edged ellipse, two that fade out smoothly — a close,
+   darker one where the stone meets the floor, and a wide, faint one beyond it, a little to the right, away from the
+   light. The shade on the wall behind is in the pictures themselves ---- */
+@media (min-width: 1100px) {
+  :root section.sec.potted {
+    --pot-w: calc(var(--pot-h) * var(--pot-k) * var(--pot-foot));
+    --pot-cx: calc(var(--pot-x) + var(--pot-h) * var(--pot-k) / 2);
+    background-image: var(--pot-img),
+      radial-gradient(closest-side, rgba(40, 32, 20, .34), rgba(40, 32, 20, .16) 45%, rgba(40, 32, 20, .05) 75%, rgba(40, 32, 20, 0)),
+      radial-gradient(closest-side, rgba(40, 32, 20, .14), rgba(40, 32, 20, .06) 50%, rgba(40, 32, 20, .015) 80%, rgba(40, 32, 20, 0));
+    background-size: auto var(--pot-h), calc(var(--pot-w) * 1.08) 1.3rem, calc(var(--pot-w) * 1.9) 4.2rem;
+    background-position: var(--pot-side) var(--pot-x) bottom var(--pot-lift),
+      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .54) bottom calc(var(--pot-lift) - .62rem),
+      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .85) bottom calc(var(--pot-lift) - 2.3rem); }
+}
+@media (min-width: 1100px) {
+  :root section.sec.potted {
+    background-size: auto var(--pot-h), calc(var(--pot-w) * 1.06) 1.1rem, calc(var(--pot-w) * 1.4) 2.8rem;
+    background-position: var(--pot-side) var(--pot-x) bottom var(--pot-lift),
+      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .53) bottom calc(var(--pot-lift) - .52rem),
+      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .62) bottom calc(var(--pot-lift) - 1.5rem); }
+}
+@media (min-width: 1100px) {
+  :root section.sec.potted {
+    background-image: var(--pot-img),
+      radial-gradient(closest-side, rgba(40, 32, 20, .5), rgba(40, 32, 20, .26) 40%, rgba(40, 32, 20, .08) 72%, rgba(40, 32, 20, 0)),
+      radial-gradient(closest-side, rgba(40, 32, 20, .16), rgba(40, 32, 20, .07) 50%, rgba(40, 32, 20, .02) 80%, rgba(40, 32, 20, 0)); }
+}
