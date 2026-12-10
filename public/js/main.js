@@ -155,12 +155,12 @@ if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=8010160f')).then((m) => m.initSystem(system));
+quiet(system, 1.1).then(() => import('./system.js?v=45d4c61b')).then((m) => m.initSystem(system));
 }, { rootMargin: matchMedia('(max-width: 900px)').matches ? '120% 0px' : '220% 0px' });
 near.observe(system);
 const quick = !weak && !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '') && matchMedia('(min-width: 900px)').matches;
 if (quick && system.getBoundingClientRect().top < innerHeight * 2.2) {
-const go = () => import('./system.js?v=8010160f').then((m) => m.prime().catch(() => {}));
+const go = () => import('./system.js?v=45d4c61b').then((m) => m.prime().catch(() => {}));
 if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 }
 }
@@ -740,6 +740,8 @@ $('a, button', $('.top'))?.focus({ preventScroll: true });
 const fab = $('.reach-fab');
 const book = $('.book__pin') || $('[data-book]');
 let inBook = false;
+const scene = $('.sys__stage');
+if (scene) new IntersectionObserver(([e]) => document.documentElement.classList.toggle('in-scene', e.isIntersecting && e.intersectionRatio > 0.6), { threshold: [0, 0.6, 0.9] }).observe(scene);
 if (book) new IntersectionObserver(([e]) => { inBook = e.isIntersecting && e.intersectionRatio > 0.25; document.documentElement.classList.toggle('in-book', inBook); }, { threshold: [0, 0.25, 0.5] }).observe(book);
 let t = 0;
 const upd = () => {

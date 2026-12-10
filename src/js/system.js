@@ -1102,7 +1102,8 @@ export async function initSystem(sec) {
     const ya = yaw * (tall ? 0.55 : 1) + turn.x;   // on a tall screen the part turns less, so it stays whole in the frame
     const pi = Math.max(-0.5, Math.min(0.9, pitch + turn.y));
     const eye = [Math.sin(ya) * Math.cos(pi) * dist, ty + Math.sin(pi) * dist, Math.cos(ya) * Math.cos(pi) * dist + 0.4];
-    VP = mul(persp(0.49, asp, 1, 120, tall ? 0 : 0.3, tall ? -0.3 : -0.06), look(eye, [0, ty, 0.4]));
+    // the far plane follows the camera: on a tall phone the whole wall is seen from well past 120, and was cut away
+    VP = mul(persp(0.49, asp, 1, Math.max(120, dist * 1.6), tall ? 0 : 0.3, tall ? -0.3 : -0.06), look(eye, [0, ty, 0.4]));
     const wide = 4.6 + span(p, 0.79, 0.9) * 6.4;
     const L = mul(ortho(wide, 1, 60), look(SUN.map((v) => v * 26), [0.6, -0.3, 0]));
 
@@ -1275,7 +1276,9 @@ export async function initSystem(sec) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   onScreen(sec, (dt, now, top, h) => {
     if (lost) return;
-    const p = clamp(-top / Math.max(1, h - page.h));
+    // the wall is whole a little before the scene lets go, and holds there for the last stretch (longer on a phone,
+    // where a hand moves quickly), so it is seen finished rather than glimpsed as the page moves on
+    const p = clamp(-top / Math.max(1, h - page.h) / (innerWidth <= 800 ? 0.8 : 0.88));
     if (cur.x < 0) cur.x = p;
     if (!from && Math.abs(p - was) > 0.0005) {
       const k = Math.exp(-dt / 260);

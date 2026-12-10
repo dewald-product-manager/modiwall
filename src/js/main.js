@@ -846,6 +846,9 @@ if (totop) {
   const fab = $('.reach-fab');
   const book = $('.book__pin') || $('[data-book]');
   let inBook = false;
+  // the three pieces, pinned: on a phone its scene holds the screen, so the floating buttons stand aside there too
+  const scene = $('.sys__stage');
+  if (scene) new IntersectionObserver(([e]) => document.documentElement.classList.toggle('in-scene', e.isIntersecting && e.intersectionRatio > 0.6), { threshold: [0, 0.6, 0.9] }).observe(scene);
   if (book) new IntersectionObserver(([e]) => { inBook = e.isIntersecting && e.intersectionRatio > 0.25; document.documentElement.classList.toggle('in-book', inBook); }, { threshold: [0, 0.25, 0.5] }).observe(book);
   let t = 0;
   const upd = () => {
