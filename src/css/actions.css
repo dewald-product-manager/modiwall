@@ -1,0 +1,75 @@
+/* ==== Calls to action: one system, loaded last, so nothing before it decides how an action looks ====
+
+   Three kinds, and only three:
+   1. The button (.btn, and the footer's .foot__go and the journal's .book__read): the brand's light green, deep forest
+      type, small tracked capitals, a fine arrow that steps on under the hand. Every filled action on the site.
+   2. The hairline button (.btn--line): the same size and type, drawn in a hairline of its own colour, filled with the
+      green under the hand. The quieter choice when several stand together.
+   3. The text link (.link): plain words with a soft underline that draws in full under the hand. Everything else.
+   One size for buttons (3.4rem tall), one compact size (2.75rem) where space is tight: the header and the journal. */
+
+:root { --act-bg: var(--lime); --act-bg-on: #c4f24a; --act-ink: var(--deep); --act-h: 3.4rem; --act-h-sm: 2.75rem; }
+
+/* ---- 1 and 2: the buttons ---- */
+:root :is(.btn, .foot__go, .book__read) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 1rem; position: relative; isolation: isolate; overflow: hidden;
+  min-height: var(--act-h); padding: 0 1.4rem 0 1.8rem; border: 0; border-radius: 0;
+  background: var(--act-bg); color: var(--act-ink); box-shadow: none; text-shadow: none;
+  font: 500 max(.8rem, 12.8px)/1 var(--font); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+  transition: background-color .45s ease, color .45s ease, box-shadow .45s ease; }
+:root :is(.btn, .foot__go, .book__read)::before { content: ''; position: absolute; inset: 0; z-index: -1; margin: 0; width: auto; height: auto; border-radius: 0;
+  background: #fff; opacity: 0; transform: none; transition: opacity .45s ease; }
+/* the arrow: one fine line and its head, the same on every button */
+:root :is(.btn, .foot__go, .book__read)::after { content: ''; position: static; flex: none; width: 1.45rem; height: 7px; margin: 0; border-radius: 0;
+  background: currentColor; opacity: .85; transform: none;
+  clip-path: polygon(0 3px, calc(100% - 5px) 3px, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, calc(100% - 5px) 4px, 0 4px);
+  transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .45s ease; }
+.foot__go svg { display: none; }
+:root .btn.btn--line { background: none; color: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
+
+/* under the hand: deep forest wipes across from the left and the words turn green; the hairline fills with green */
+:root :is(.btn, .foot__go, .book__read)::before { background: var(--deep); opacity: 1; transform: scaleX(0); transform-origin: 100% 50%; transition: transform .6s cubic-bezier(.7, 0, .2, 1); }
+:root .btn.btn--line::before { background: var(--act-bg); }
+@media (hover: hover) {
+  :root :is(.btn, .foot__go, .book__read):hover { color: var(--act-bg); box-shadow: inset 0 0 0 1px var(--act-bg); }
+  :root .btn.btn--line:hover { color: var(--act-ink); box-shadow: inset 0 0 0 1px var(--act-bg); }
+  :root :is(.btn, .foot__go, .book__read):hover::before { transform: none; transform-origin: 0 50%; }
+  :root :is(.btn, .foot__go, .book__read):hover::after { transform: translateX(.35rem); opacity: 1; }
+}
+:root :is(.btn, .foot__go, .book__read):focus-visible::before { transform: none; transform-origin: 0 50%; }
+:root :is(.btn, .foot__go, .book__read):focus-visible { color: var(--act-bg); }
+:root .btn.btn--line:focus-visible { color: var(--act-ink); }
+:root :is(.btn, .foot__go, .book__read):focus-visible { outline: 2px solid var(--act-bg); outline-offset: 4px; }
+:root :is(.btn, .foot__go, .book__read):focus-visible::after { transform: translateX(.3rem); opacity: 1; }
+:root :is(.btn, .foot__go, .book__read):active { scale: 1; }
+/* sending the quote: a slow breath of light across the button */
+:root .is-sending .btn::before { animation: act-send 1.1s ease-in-out infinite alternate; }
+@keyframes act-send { from { transform: scaleX(.04); } to { transform: none; } }
+
+/* compact: the header and the journal's open book carry the same button, smaller, without the arrow */
+:root .top .top__nav .top__cta.btn, :root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__cta.btn,
+:root .book .book__read { min-height: var(--act-h-sm); padding: 0 1.25rem; margin-left: .2rem; background: var(--act-bg); color: var(--act-ink); box-shadow: none; }
+:root .top .top__nav .top__cta.btn::after, :root .book .book__read::after { content: none; }
+/* the footer's button fills its card */
+:root .foot__reach .foot__go { display: flex; justify-content: space-between; width: 100%; }
+
+/* narrow phones: a little less air, so the longest labels stay on one line */
+@media (max-width: 420px) { :root :is(.btn, .foot__go) { padding: 0 1.05rem 0 1.3rem; gap: .75rem; letter-spacing: .13em; } .door__m .btn { white-space: normal; text-align: left; } }
+
+/* ---- 3: the text link: no underline. The buttons' own small capitals and arrow, without the box; under the hand the
+   arrow steps on and a short green rule draws in beneath it ---- */
+:root .link { position: relative; display: inline-flex; align-items: center; gap: .8rem; min-height: 2.75rem; padding: 0; background: none;
+  font: 500 max(.8rem, 12.8px)/1.2 var(--font); font-style: normal; letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
+  transition: color .45s ease, opacity .45s ease; }
+:root .link::after { content: ''; flex: none; width: 1.45rem; height: 7px; background: currentColor; opacity: .7;
+  clip-path: polygon(0 3px, calc(100% - 5px) 3px, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, calc(100% - 5px) 4px, 0 4px);
+  transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .45s ease; }
+:root .link::before { content: ''; position: absolute; left: 0; right: 0; bottom: .35rem; height: 1px; background: var(--lime); transform: scaleX(0); transform-origin: 100% 50%; transition: transform .6s cubic-bezier(.7, 0, .2, 1); }
+:root .link:is(:hover, :focus-visible) { animation: none; background: none; }
+:root .link:is(:hover, :focus-visible)::after { transform: translateX(.35rem); opacity: 1; }
+:root .link:is(:hover, :focus-visible)::before { transform: none; transform-origin: 0 50%; }
+:root .link:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+/* a link standing beside a button sits on the button's line */
+:root :is(.cta__acts, .hero__acts, .open__acts, .rooms2__end > div, .menu__foot, .lost, .vis__src) > .link { min-height: var(--act-h); }
+
+@media (prefers-reduced-motion: reduce) { :root :is(.btn, .foot__go, .book__read, .link), :root :is(.btn, .foot__go, .book__read, .link)::before, :root :is(.btn, .foot__go, .book__read, .link)::after { transition: none; } }

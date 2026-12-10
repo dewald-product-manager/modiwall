@@ -23,6 +23,18 @@
   "src": "courtyard-bands.avif",
   "alt": "Courtyard living wall planted in bands of fern, lime and burgundy foliage"
  },
+ "courtyard-bands-tall": {
+  "src": "courtyard-bands.avif",
+  "alt": "Courtyard living wall planted in bands of fern, lime and burgundy foliage",
+  "crop": [
+   652,
+   0,
+   2227,
+   2250
+  ],
+  "q": 53,
+  "hero": true
+ },
  "courtyard-frame": {
   "src": "courtyard-frame.avif",
   "alt": "Framed outdoor vertical garden above a stone bench"
@@ -184,6 +196,18 @@
   "src": "zanzibar-detail.avif",
   "alt": "Fern, pothos, begonia and spider plant growing together on one wall"
  },
+ "zanzibar-detail-tall": {
+  "src": "zanzibar-detail.avif",
+  "alt": "Fern, pothos, begonia and spider plant growing together on one wall",
+  "crop": [
+   733,
+   0,
+   2648,
+   2736
+  ],
+  "q": 53,
+  "hero": true
+ },
  "urns": {
   "src": "urns.avif",
   "alt": "Vertical garden of grasses and silver succulents beside three water urns and a stone wall"
@@ -244,6 +268,19 @@
   "hq": true,
   "src": "water-base.avif",
   "alt": "Pebbles and a steel planter at the foot of a living wall and water feature"
+ },
+ "water-base-tall": {
+  "hq": true,
+  "src": "water-base.avif",
+  "alt": "Pebbles and a steel planter at the foot of a living wall and water feature",
+  "crop": [
+   874,
+   0,
+   2007,
+   1619
+  ],
+  "q": 69,
+  "hero": true
  },
  "pinehaven-chairs": {
   "src": "pinehaven-chairs.avif",
@@ -361,6 +398,10 @@
  "build-panels": {
   "src": "build-panels.avif",
   "alt": "Bare Modiwall panels fixed above the reservoir of a courtyard wall, before planting"
+ },
+ "site-entrance": {
+  "src": "site-entrance.avif",
+  "alt": "Two Modiwall walls of black panels either side of a front door in timber cladding, hung and waiting for their plants"
  },
  "build-column": {
   "src": "build-column.avif",

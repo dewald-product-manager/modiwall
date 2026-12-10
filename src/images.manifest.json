@@ -80,6 +80,19 @@
   "fallback": 960,
   "avg": "#8d9384"
  },
+ "courtyard-bands-tall": {
+  "alt": "Courtyard living wall planted in bands of fern, lime and burgundy foliage",
+  "hero": true,
+  "w": 1575,
+  "h": 2250,
+  "widths": [
+   480,
+   960,
+   1440
+  ],
+  "fallback": 960,
+  "avg": "#7c8568"
+ },
  "courtyard-frame": {
   "alt": "Framed outdoor vertical garden above a stone bench",
   "w": 2880,
@@ -424,16 +437,16 @@
  },
  "maintenance": {
   "alt": "Modiwall technicians maintaining a tall living wall from a lift",
-  "w": 2160,
-  "h": 2880,
+  "w": 1620,
+  "h": 2160,
   "widths": [
    480,
    960,
    1440,
-   2048
+   1620
   ],
   "fallback": 960,
-  "avg": "#86847f"
+  "avg": "#8b8885"
  },
  "art-rings": {
   "alt": "Tall artificial green wall behind ring pendant lights in a reception",
@@ -622,6 +635,20 @@
   ],
   "fallback": 960,
   "avg": "#4b5943"
+ },
+ "zanzibar-detail-tall": {
+  "alt": "Fern, pothos, begonia and spider plant growing together on one wall",
+  "hero": true,
+  "w": 1915,
+  "h": 2736,
+  "widths": [
+   480,
+   960,
+   1440,
+   1915
+  ],
+  "fallback": 960,
+  "avg": "#404e36"
  },
  "urns": {
   "alt": "Vertical garden of grasses and silver succulents beside three water urns and a stone wall",
@@ -829,6 +856,20 @@
   ],
   "fallback": 960,
   "avg": "#75796a"
+ },
+ "water-base-tall": {
+  "hq": true,
+  "alt": "Pebbles and a steel planter at the foot of a living wall and water feature",
+  "hero": true,
+  "w": 1133,
+  "h": 1619,
+  "widths": [
+   480,
+   960,
+   1133
+  ],
+  "fallback": 960,
+  "avg": "#696f60"
  },
  "pinehaven-chairs": {
   "alt": "Armchairs below the living wall at Netcare Pinehaven Hospital",
@@ -1165,6 +1206,17 @@
   ],
   "fallback": 960,
   "avg": "#90918d"
+ },
+ "site-entrance": {
+  "alt": "Two Modiwall walls of black panels either side of a front door in timber cladding, hung and waiting for their plants",
+  "w": 960,
+  "h": 540,
+  "widths": [
+   480,
+   960
+  ],
+  "fallback": 960,
+  "avg": "#928b7f"
  },
  "build-column": {
   "alt": "A courtyard column clad in Modiwall panels during installation",

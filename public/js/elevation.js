@@ -25,6 +25,10 @@ const fit = () => {
 const r = host.getBoundingClientRect();
 W = r.width;
 H = r.height;
+if (!photo.getAttribute('src') && photo.dataset.src && W > 1) {
+const need = W * Math.min(devicePixelRatio || 1, 2) * 0.9;
+photo.src = photo.dataset.src.replace('{w}', [480, 960, 1440].find((x) => x >= need) ?? 2048);
+}
 go();
 };
 function draw(dt) {

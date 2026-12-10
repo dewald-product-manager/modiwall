@@ -84,7 +84,7 @@ if (!e.isIntersecting) continue;
 e.target.classList.add('in');
 io.unobserve(e.target);
 }
-}, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+}, { rootMargin: '0px 0px 2% 0px', threshold: 0 });
 $$('[data-watchall]').forEach((g) => [...g.children].forEach((c) => { c.dataset.watch = ''; }));
 $$('[data-slots]').forEach((g) => [...g.children].forEach((c, i) => {
 c.dataset.slot = '';
@@ -212,7 +212,7 @@ if (begun) return;
 begun = true;
 import('./materials.js?v=d905c9fb').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
 };
-if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
+if (!navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '') && matchMedia('(min-width: 900px) and (hover: hover)').matches) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
@@ -347,11 +347,11 @@ const io = new IntersectionObserver((es) => {
 let k = 0;
 for (const e of es) {
 if (!e.isIntersecting) continue;
-e.target.style.setProperty('--pd', `${Math.min(k++, 5) * 0.11}s`);
+e.target.style.setProperty('--pd', `${Math.min(k++, 5) * 0.07}s`);
 e.target.classList.add('plate--in');
 io.unobserve(e.target);
 }
-}, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+}, { rootMargin: '0px 0px 4% 0px', threshold: 0.02 }); // a breath before it arrives, so it is already opening as it is seen
 const seen = new WeakSet();
 const take = (p) => {
 if (seen.has(p)) return;
@@ -404,16 +404,50 @@ const filters = $('[data-filters]');
 if (filters) {
 const rows = $$('.cards li');
 const status = $('[data-filter-status]');
-const pick = (b) => {
+const ink = document.createElement('span');
+ink.className = 'filters__ink';
+ink.setAttribute('aria-hidden', 'true');
+filters.prepend(ink);
+$$('button', filters).forEach((b) => {
+const n = b.value === 'all' ? rows.length : rows.filter((li) => li.dataset.place === b.value).length;
+const c = document.createElement('span');
+c.className = 'filters__n';
+c.setAttribute('aria-hidden', 'true');
+c.textContent = n;
+b.append(c);
+});
+const mark = (b, now) => {
+if (now) ink.style.transition = 'none';
+ink.style.width = `${b.offsetWidth}px`;
+ink.style.transform = `translateX(${b.offsetLeft}px)`;
+if (now) { void ink.offsetWidth; ink.style.transition = ''; }
+};
+rows.forEach((li, i) => { li.dataset.vt = `w${i}`; });
+const show = (b) => rows.forEach((li) => { li.hidden = b.value !== 'all' && li.dataset.place !== b.value; });
+const pick = (b, now) => {
 $$('button', filters).forEach((x) => x.setAttribute('aria-pressed', x === b));
-rows.forEach((li) => { li.hidden = b.value !== 'all' && li.dataset.place !== b.value; });
+mark(b, now);
+filters.scrollTo({ left: b.offsetLeft - (filters.clientWidth - b.offsetWidth) / 2, behavior: now || reduced ? 'auto' : 'smooth' }); // sideways only
+if (!now && !reduced && document.startViewTransition) {
+const seen = rows.filter((li) => { if (li.hidden) return false; const r = li.getBoundingClientRect(); return r.bottom > -200 && r.top < innerHeight + 200; });
+seen.forEach((li) => { li.style.viewTransitionName = li.dataset.vt; });
+document.documentElement.classList.add('sift');
+const t = document.startViewTransition(() => {
+show(b);
+rows.forEach((li) => { if (!li.hidden && !li.style.viewTransitionName) { const r = li.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) li.style.viewTransitionName = li.dataset.vt; } });
+});
+t.finished.finally(() => { document.documentElement.classList.remove('sift'); rows.forEach((li) => { li.style.viewTransitionName = ''; }); });
+} else show(b);
 status.textContent = `${rows.filter((li) => !li.hidden).length} walls shown`;
 };
 filters.addEventListener('click', (e) => e.target.closest('button') && pick(e.target.closest('button')));
+new ResizeObserver(() => mark($('[aria-pressed=true]', filters), true)).observe(filters);
+document.fonts?.ready.then(() => mark($('[aria-pressed=true]', filters), true));
 if (/^#(health|work|hospitality|home|artificial)$/.test(location.hash)) {
-pick($(`[value=${location.hash.slice(1)}]`, filters));
+pick($(`[value=${location.hash.slice(1)}]`, filters), true);
 requestAnimationFrame(() => filters.closest('section').scrollIntoView());
-}
+} else mark($('[aria-pressed=true]', filters), true);
+new IntersectionObserver(([e]) => filters.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) * 16 + 14}px 0px 0px 0px`, threshold: 1 }).observe(filters);
 }
 const shots = $$('a[data-lightbox]');
 if (shots.length) {
@@ -597,7 +631,7 @@ const el = $(sel);
 if (el) import('./reel.js?v=30772de6').then((m) => m[fn](el));
 }
 const form = $('[data-form]');
-if (form) import('./form.js?v=9b381cd5').then((m) => m.initForm(form));
+if (form) import('./form.js?v=2a56e22d').then((m) => m.initForm(form));
 const fab = $('.reach-fab'), foot = $('footer');
 if (fab && foot) new IntersectionObserver(([e]) => fab.classList.toggle('away', e.isIntersecting)).observe(foot);
 const dock = $('[data-dock]');

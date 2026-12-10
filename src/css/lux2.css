@@ -145,7 +145,7 @@
 .hall__end.on { visibility: visible; pointer-events: auto; }
 .hall__end p { font-family: var(--disp); font-size: clamp(3.2rem, 9.4vw, 10rem); line-height: .95; letter-spacing: -.03em; text-shadow: 0 2px 70px rgba(2, 14, 10, .95); max-width: 7em; text-wrap: balance; transform: scale(calc(.94 + var(--end) * .06)); }
 .hall__end::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 55% at 50% 50%, rgba(2, 14, 10, .8), transparent); }
-.hall__end .btn { position: relative;  background: rgba(3, 23, 17, .5); }
+.hall__end .btn { position: relative; }
 .at-end .hall__words { visibility: hidden; }
 .hall.is-flat, :root:not(.js) .hall { height: auto; } .hall.is-flat .hall__pin, :root:not(.js) .hall__pin { position: static; height: auto; padding: 9rem var(--gut) 4rem; } .hall.is-flat :is(.hall__canvas, .hall__vig, .hall__end, .hall__words, .sound, .hall__line), :root:not(.js) .hall :is(.hall__canvas, .hall__vig, .hall__end, .hall__words, .sound, .hall__line) { display: none; } .hall.is-flat .hall__ui, :root:not(.js) .hall__ui { position: static; padding: 0; } .hall.is-flat h1, :root:not(.js) .hall h1 { font-family: var(--disp); font-size: clamp(3.4rem, 9vw, 9rem); color: #fff; line-height: 1; }
 @media (max-width: 800px) {

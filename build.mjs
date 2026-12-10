@@ -20,7 +20,7 @@ cpSync('src/static', OUT, { recursive: true });
 
 /* ---- css + js ---- */
 const minCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}').trim();
-const css = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit'].map((f) => `src/css/${f}.css`).filter(existsSync).map(read).join('\n'));
+const css = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui'].map((f) => `src/css/${f}.css`).filter(existsSync).map(read).join('\n'));
 mkdirSync(`${OUT}/css`, { recursive: true });
 mkdirSync(`${OUT}/js`, { recursive: true });
 writeFileSync(`${OUT}/css/site.css`, css);
@@ -54,8 +54,11 @@ function picture(name, sizes = '100vw', cls = '', eager = false) {
   const phone = sizes.split(',').at(-1).trim();
   const sz = `(max-width: 800px) and (min-resolution: 2.5dppx) calc(${phone} * .72), ${sizes}`;
   // a picture with a portrait sibling (name-tall) gives tall screens that one instead of a crop of the wide one
-  const t = images[`${name}-tall`];
-  const tall = t ? `<source type="image/avif" media="(max-aspect-ratio: 4/5)" srcset="${t.widths.map((w) => `/img/${name}-tall-${w}.avif ${w}w`).join(', ')}" sizes="(min-resolution: 2.5dppx) calc(67vh * .72), 67vh">` : '';
+  // (a crop made only for an opening, marked hero, is not given to the same photo further down)
+  const t = images[`${name}-tall`]?.hero && !eager ? null : images[`${name}-tall`];
+  // it is drawn as tall as the screen (or as the vh the sizes give tall screens), so as wide as its own shape makes that
+  const tv = Math.round((+(sizes.match(/max-aspect-ratio:\s*4\/5\)\s*(\d+)vh/)?.[1] ?? 100) * (t?.w ?? 0)) / (t?.h || 1));
+  const tall = t ? `<source type="image/avif" media="(max-aspect-ratio: 4/5)" srcset="${t.widths.map((w) => `/img/${name}-tall-${w}.avif ${w}w`).join(', ')}" sizes="(min-resolution: 2.5dppx) calc(${tv}vh * .72), ${tv}vh">` : '';
   return `<picture${cls ? ` class="${cls}"` : ''}>${tall}<source type="image/avif" srcset="${set}" sizes="${sz}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
 }
 const full = (name) => { const im = images[name]; return `/img/${name}-${im.widths.at(-1)}.avif`; };

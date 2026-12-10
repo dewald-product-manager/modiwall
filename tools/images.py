@@ -64,6 +64,8 @@ for key, v in spec.items():
             q = 60 if kind != "photo" else 66 if w <= 480 else 63 if w <= 960 else 60 if w <= 1440 else 57 if w <= 2048 else 53
             if v.get("hq"):  # a hero that fills the screen: packed more lightly
                 q = min(80, q + 16)
+            # a portrait crop is seen on a phone as closely as the widest size of its photo, so it is packed like that one
+            q = v.get("q", q)
             o = im.resize((w, h), Image.LANCZOS)
             if kind == "photo" and w < im.width:
                 o = o.filter(ImageFilter.UnsharpMask(.6, 38, 1))
@@ -72,7 +74,7 @@ for key, v in spec.items():
             os.path.join(OUT, f"{key}-{fallback}.jpg"), quality=80, optimize=True, progressive=True)
     avg = im.resize((1, 1), Image.BOX).getpixel((0, 0))
     manifest[key] = {
-        **{a: b for a, b in v.items() if a not in ("src", "crop", "white", "lift")},
+        **{a: b for a, b in v.items() if a not in ("src", "crop", "white", "lift", "q")},
         "w": im.width, "h": im.height, "widths": widths, "fallback": fallback,
         "avg": "#%02x%02x%02x" % avg,
     }

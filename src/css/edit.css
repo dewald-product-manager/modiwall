@@ -61,8 +61,7 @@ body { background: var(--cream); }
 .cta__card { gap: 2rem; padding: clamp(.5rem, 1vw, 1rem) 0 clamp(.5rem, 1vw, 1rem) clamp(2rem, 5.4vw, 6.4rem); border: 0; border-left: 1px solid rgba(243, 238, 228, .24); background: none; }
 .cta__card::before { display: none; }
 .cta__say { max-width: 25ch; font-family: var(--serif); font-size: clamp(1.55rem, 2.1vw, 2.15rem); line-height: 1.24; color: #f3eee4; }
-.cta__acts { flex-direction: column; align-items: flex-start; gap: 1.3rem; }
-.cta__acts > .link { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.25rem, 1.5vw, 1.45rem); letter-spacing: 0; }
+.cta__acts { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .8rem 2.2rem; }
 .cta__by { gap: 0; padding-top: 1.5rem; font: 500 .72rem/1 var(--font); letter-spacing: .24em; text-transform: uppercase; }
 .cta__by a + a::before { content: ''; width: 1px; height: 1.1em; margin: 0 clamp(1.2rem, 2.4vw, 2.4rem); background: currentColor; opacity: .5; }
 @media (max-width: 800px) { .cta__card { padding: 2.2rem 0 0; border-left: 0; border-top: 1px solid rgba(243, 238, 228, .24); } .cta__acts { width: 100%; } .cta__by { letter-spacing: .16em; } }
@@ -107,7 +106,7 @@ body { background: var(--cream); }
 .visit__c li.done span { font-style: italic; }
 .visit__c svg { stroke: #6c9a12; stroke-width: 1.6; }
 .visit__c > p { font-family: var(--serif); font-style: italic; font-size: clamp(1.15rem, 1.35vw, 1.35rem); line-height: 1.25; }
-.visit__c .btn { justify-self: stretch; background: var(--ink); color: #f3eee4; }
+.visit__c .btn { justify-self: stretch; }
 .visit__m button { font-family: var(--serif); font-size: .98rem; letter-spacing: .24em; text-transform: uppercase; }
 .visit__m [aria-current] { opacity: 1; }
 
@@ -156,8 +155,7 @@ body { background: var(--cream); }
 .record .ad blockquote::before { content: '\201C'; grid-column: 1; font: 500 4.6rem/.8 var(--serif); font-variant-numeric: lining-nums; color: var(--gold); }
 .record .ad blockquote::after { content: ''; grid-column: 2; grid-row: 1; background: var(--gold); opacity: .7; }
 .record .ad blockquote p { grid-column: 3; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.55rem, 2.2vw, 2.25rem); line-height: 1.2; letter-spacing: -.005em; color: #f3eee4; }
-.record .ad__t > .link { margin-top: .6rem; font: 500 .72rem/1 var(--font); letter-spacing: .24em; text-transform: uppercase; padding-bottom: .7em; --u: 100%;
-  background: linear-gradient(currentColor, currentColor) 100% var(--u) / 0 1px no-repeat, linear-gradient(var(--gold), var(--gold)) 0 var(--u) / 100% 1px no-repeat; }
+.record .ad__t > .link { margin-top: .6rem; }
 
 /* ---- from the journal: numbered stories on white paper, a running head with the way to all of them ---- */
 .jr__more { background: #fdfcf9; color: var(--ink); --hair: color-mix(in srgb, var(--ink) 16%, transparent); }
@@ -171,7 +169,7 @@ body { background: var(--cream); }
 @media (max-width: 800px) { .jr__more .head:has(> .lede) { grid-template-columns: minmax(0, 1fr); } }
 .jr__run { gap: 0; }
 .jr__run::after { order: 1; margin-inline: 1.8rem; background: var(--hair); }
-.jr__run > .link { order: 2; padding-bottom: .5em; font: 500 .7rem/1 var(--font); letter-spacing: .26em; color: var(--ink); }
+.jr__run > .link { order: 2; }
 .jr__more .stories--3 { counter-reset: story; }
 .jr__more .stories--3 > li { counter-increment: story; }
 .jr__more .story { gap: 1.2rem; color: var(--ink); }
@@ -255,7 +253,7 @@ body:has(.art) { background: var(--cream); }
 .jy__c { display: grid; gap: .8rem; align-content: start; justify-items: start; }
 .jy__c h3 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.7rem, 2.3vw, 2.3rem); line-height: 1.05; color: #f3eee4; }
 .jy__c p { margin: 0; max-width: 30em; font-size: 1.04rem; line-height: 1.75; color: #d9e1dc; }
-.jy__c .link { margin-top: .4rem; font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: #f3eee4; }
+.jy__c .link { margin-top: .4rem; color: #f3eee4; }
 
 .jy-yr__l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.6rem, 1.2vw, 1.2rem); align-items: end; }
 .jy-yr__l figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
@@ -331,7 +329,6 @@ body:has(.art) { background: var(--cream); }
 .im__f--s { grid-column: span 4; } .im__f--s > a { aspect-ratio: 4 / 5; } .im__f--s img { object-position: 66% 50%; }
 .im__end { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 2.4rem; margin-top: clamp(3rem, 6vw, 6rem); padding-top: clamp(1.8rem, 3vw, 2.6rem); border-top: 1px solid var(--hair); }
 .im__end p { flex: 1 1 18em; margin: 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.15; }
-.im__end .link { font-family: var(--serif); font-style: italic; font-size: 1.3rem; }
 @media (max-width: 900px) {
   .im__head { grid-template-columns: 1fr; }
   .im__g > figure { grid-column: 1 / -1; }
@@ -449,7 +446,6 @@ body:has(.art) { background: var(--cream); }
 :is(.lit, .jy, .prov, .dusk, .record) + :is(.sec, section):not(.lit, .jy, .prov, .dusk, .cta, .record) { box-shadow: inset 0 2.4rem 3rem -2.6rem rgba(4, 18, 13, .28); }
 
 /* ---- asked about: serif questions behind fine rules, and the links as italic asides ---- */
-.split__head > .link { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.2rem, 1.4vw, 1.4rem); letter-spacing: 0; }
 .faq summary { font-size: clamp(1.45rem, 2.1vw, 2.1rem); line-height: 1.18; padding-block: clamp(1.4rem, 2.2vw, 2rem); }
 .faq summary::after { width: 1.2rem; height: 1.2rem; background-size: 100% 1px, 1px 100%; }
 .ed .faq { border-color: var(--hair); }
@@ -549,7 +545,8 @@ body:has(.art) { background: var(--cream); }
 .first .loader { animation: lift 1.1s 2.75s cubic-bezier(.45, 0, .2, 1) forwards; }
 .has-next { position: relative; } .page__next { z-index: 9; right: var(--edge); bottom: clamp(1.6rem, 5vh, 3rem); width: 3rem; height: 3rem; } .page__next svg { width: 1.05rem; height: 1.05rem; }
 :is(.cream, .vis-top) .page__next { color: var(--ink); box-shadow: inset 0 0 0 1px rgba(15, 42, 32, .35); }
-@media (max-width: 800px) { .page__next { bottom: 1.2rem; right: var(--gut); } }
+/* on a phone the arrow keeps to the left, leaving the foot of the right edge to call and WhatsApp */
+@media (max-width: 800px) { .page__next { bottom: 1.2rem; right: auto; left: var(--gut); } }
 .names .page__next { bottom: clamp(5.4rem, 12vh, 7rem); }
 /* the header on scroll: the wordmark recedes into the mark, then the mark glides to the centre and grows. Back at the
    top the order turns round: the mark returns first and the wordmark comes out from behind it */
@@ -697,7 +694,6 @@ section.potted::before { content: none; }
 .recs .rec a { color: #e4e7e3; border-bottom-color: rgba(243, 238, 228, .16); }
 .recs .rec a::before { background: rgba(243, 238, 228, .06); }
 @media (hover: hover) { .recs .rec a:hover { color: #fff; } }
-.recs .rcd__t .link { --u: 100%; background: linear-gradient(currentColor, currentColor) 100% var(--u) / 0 1px no-repeat, linear-gradient(var(--gold), var(--gold)) 0 var(--u) / 100% 1px no-repeat; }
 .recs.record { background: linear-gradient(#030906, #06251c); }
 
 /* ---- from the journal, on the care page: deep green like the record, the low sun through leaves across it ---- */
@@ -923,22 +919,6 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
 .visit__m::before { background: rgba(255, 255, 255, .24); }
 @media (max-width: 800px) { .visit__m button { font-size: .86rem; } }
 
-/* ---- calls to action, one editorial set: small tracked capitals, one hairline weight, and a fine arrow in place of the
-   dash. The filled button is the commission, the hairline its quieter partner; on hover the fill wipes across and the
-   arrow steps on, both on the site's own curves. The header carries the commission compact and without the arrow ---- */
-.btn, .btn--lime, .btn--forest, .btn--line { min-height: 3.4rem; padding: 0 1.45rem 0 1.85rem; gap: 1.05rem; font: 500 .72rem/1 var(--font); letter-spacing: .22em; }
-.btn.btn--line { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent); }
-.btn.btn--line::before { opacity: .06; }
-.btn::after { width: 1.45rem; height: 7px; background: currentColor; opacity: .85; transform: none; transform-origin: 0 50%;
-  clip-path: polygon(0 3px, calc(100% - 5px) 3px, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, calc(100% - 5px) 4px, 0 4px);
-  transition: transform var(--t-ui, .75s) var(--glide-in, cubic-bezier(.16, 1, .3, 1)), background-color .5s, opacity .5s; }
-@media (hover: hover) { .btn:hover::after { transform: translateX(.3rem); opacity: 1; } }
-.btn:focus-visible::after { transform: translateX(.3rem); opacity: 1; }
-.btn:not(.btn--line):focus-visible, .btn.btn--line:focus-visible { outline: 1px solid currentColor; outline-offset: 5px; }
-.btn:not(.btn--line):focus-visible { outline-color: var(--b-ink); }
-.top__nav .top__cta.btn { min-height: 2.6rem; padding: 0 1.25rem; font-size: .66rem; letter-spacing: .22em; }
-.top__nav .top__cta.btn::after { content: none; }
-@media (max-width: 420px) { .btn, .btn--lime, .btn--forest, .btn--line { padding: 0 1.1rem 0 1.4rem; gap: .8rem; letter-spacing: .16em; } }
 
 /* phones: the dock is two quiet cards on one hairline, and it steps aside while the page is read downward, coming back
    the moment the reader turns up the page, so it never sits over the foot of a section being read */
@@ -951,7 +931,6 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
 /* the rooms' names stop short of the arrow: below a wide screen every other one stands aside, as it already did on narrow ones */
 @media (min-width: 801px) and (max-width: 1380px) { .rooms2__nav li:nth-child(even) { display: none; } }
 /* a link beside a button is its italic aside, on every page alike */
-.vis__src > .link { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.15rem, 1.3vw, 1.3rem); letter-spacing: 0; }
 
 /* ---- every photograph enters the same way: a soft-edged blind lifts from its foot, and the picture eases back from close
    and a little dim as it opens. It runs on its own time once the plate is in view, so a wheel turned in steps never
@@ -1070,7 +1049,7 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
   .book:not(.is-open) .book__bar { bottom: calc(1rem + env(safe-area-inset-bottom)); }
   .book .book__bar p { flex: 1; min-width: 0; font-size: .92rem; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .book .book__b { width: 2.9rem; height: 2.9rem; flex: none; }
-  .book .book__read { position: absolute; right: 0; bottom: calc(100% + .7rem); margin: 0; min-height: 2.75rem; padding: 0 1.25rem; font-size: .9rem; }
+  .book .book__read { position: absolute; right: 0; bottom: calc(100% + .7rem); margin: 0; }
   .book .book__tools { left: var(--gut); right: auto; bottom: calc(1rem + env(safe-area-inset-bottom) + 3.6rem); justify-content: flex-start; gap: .5rem; }
   .book .book__t { min-height: 2.75rem; padding: 0 1rem 0 .85rem; gap: .55rem; font-size: .86rem; }
   .book .book__keep { width: 2.75rem; padding: 0; justify-content: center; }
@@ -1562,10 +1541,7 @@ img { color: transparent; font-size: 0; }
 .foot__ar { position: absolute; right: 0; top: calc(50% - .5rem); width: 1rem; height: 1rem; fill: none; stroke: #0f2a20; stroke-width: 1.6; opacity: 0; transform: translateX(-.4rem); transition: opacity .4s ease, transform .4s cubic-bezier(.22, 1, .36, 1); }
 .foot__reach a:not(.foot__go):hover .foot__ic { background: #b2ea24; border-color: #b2ea24; }
 .foot__reach a:not(.foot__go):hover .foot__ar { opacity: 1; transform: none; }
-.foot__reach .foot__go { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 3px; background: #0f2a20; color: #f3efe6; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; transition: background .4s ease, color .4s ease; }
-.foot__reach .foot__go svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: #b2ea24; stroke-width: 1.8; transition: transform .4s cubic-bezier(.22, 1, .36, 1), stroke .4s ease; }
-.foot__reach .foot__go:hover { background: #b2ea24; color: #0f2a20; }
-.foot__reach .foot__go:hover svg { stroke: #0f2a20; transform: translateX(.25rem); }
+.foot__reach .foot__go { margin-top: 1rem; }
 .reach-band .head h2 { color: #fff; }
 .reach-band .reach { border-color: rgba(255, 255, 255, .16); }
 .reach-band .reach a { color: #fff; border-color: rgba(255, 255, 255, .16); }
@@ -1586,21 +1562,13 @@ img { color: transparent; font-size: 0; }
 :root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__logo { --lg-m: #fff; }
 :root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__cta { color: #fff; border-color: rgba(255, 255, 255, .55); }
 
-/* "Get a quote" in the header and the footer: filled with the light brand green, deep forest type, in every header state */
-.top .top__nav .top__cta.btn, :root:not(.menu-open) .top.top:not(.is-stuck):not(.is-clear) .top__cta.btn {
-  background: var(--lime); color: var(--deep); border-color: transparent; box-shadow: none; }
-.top .top__nav .top__cta.btn::before { content: none; }
-.top .top__nav .top__cta.btn:hover, .top .top__nav .top__cta.btn:focus-visible { background: #b8f04a; color: var(--deep); box-shadow: none; }
-.top .top__nav .top__cta.btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 
 /* ===== Readability: the small uppercase labels (10-12px with wide tracking) are set to at least 12.8px, tracked a little
    tighter so the letters hold together as words, and the faint ones (opacity .5-.75) are lifted to read at a glance */
 :is(.kick, .cta__k, .cta__by a, .foot__h, .foot__soc-h, .fs-t b, .foot__reach small, .foot__tel small, .story__t small, .art__k a, .art__k span,
     .art__by, .art__by time, .ph__facts dt, .ch__t dt, .case__t dt, .rcd__m, .rcd__t cite, .visit__k, .build__g b, .spec span, .jy-own b,
-    .jy-n span, .ad__by span, .sp span, .artx__l b, .slide label, .f label, .reach span, .presets button, a.link) {
+    .jy-n span, .ad__by span, .sp span, .artx__l b, .slide label, .f label, .reach span, .presets button) {
   font-size: max(.8rem, 12.8px) !important; letter-spacing: .14em !important; }
-:is(.btn, .btn--lime, .btn--forest, .btn--line, .foot__go, .dock a) { font-size: max(.8rem, 12.8px) !important; letter-spacing: .16em !important; }
-.top .top__nav .top__cta.btn { font-size: .76rem !important; letter-spacing: .16em !important; }
 /* faint labels lifted: footer captions and links, article meta, plant details */
 .foot__soc-h { color: rgba(243, 238, 228, .76) !important; }
 .fs-t b { color: rgba(243, 238, 228, .88) !important; }
@@ -1626,12 +1594,6 @@ img { color: transparent; font-size: 0; }
 .im__note span { font-size: max(.8rem, 12.8px) !important; letter-spacing: .16em !important; }
 .jy-own b { color: var(--olive-text) !important; }
 
-/* ---- every "Get a quote" is the same button: the light brand green, deep forest type, a little lighter under the hand ---- */
-:root a[href*="get-a-quote.html"]:is(.btn, .foot__go), :root .dock a[href*="get-a-quote.html"] {
-  background: var(--lime); color: var(--deep); border-color: transparent; box-shadow: none; text-shadow: none; }
-:root a[href*="get-a-quote.html"].btn::before { content: none; }
-:root a[href*="get-a-quote.html"]:is(.btn, .foot__go):is(:hover, :focus-visible), :root .dock a[href*="get-a-quote.html"]:hover { background: #b8f04a; color: var(--deep); }
-:root a[href*="get-a-quote.html"]:is(.btn, .foot__go) svg { stroke: currentColor; }
 
 /* ---- call or WhatsApp, always to hand: one dark pill at the foot of the left edge, a mark for each; the name slides out
    beside the mark under the hand. On a phone it stands above the quote bar ---- */
@@ -1644,8 +1606,12 @@ img { color: transparent; font-size: 0; }
 .menu-open .reach-fab { display: none; }
 .reach-fab { transition: opacity .45s ease, transform .6s cubic-bezier(.22, 1, .36, 1); }
 .reach-fab.away { opacity: 0; transform: translateY(1rem); pointer-events: none; }
-@media (max-width: 800px) {
-  .reach-fab { left: var(--gut); bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
+/* where the quote bar shows (phones and tablets), the two sit side by side at the foot of the right edge, above it;
+   their names stay for screen readers but are not drawn, as there is no hand to reveal them */
+@media (max-width: 1020px) {
+  .reach-fab { left: auto; right: var(--gut); bottom: calc(1rem + env(safe-area-inset-bottom)); grid-auto-flow: column; gap: .6rem; transition: opacity .45s ease, transform .6s cubic-bezier(.22, 1, .36, 1), bottom .6s cubic-bezier(.22, 1, .36, 1); }
+  body:has(.dock.on:not(.away):not(.down)) .reach-fab { bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
   .reach-fab a { width: 3.1rem; height: 3.1rem; }
+  .reach-fab span { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
 }
 @media print { .reach-fab { display: none; } }
