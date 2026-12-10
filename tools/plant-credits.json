@@ -1,0 +1,121 @@
+{
+ "heart": {
+  "plant": "Heart-leaf philodendron",
+  "by": "lam loi",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/a-close-up-of-a-plant-with-green-leaves-lCctgKprTWs"
+ },
+ "lime": {
+  "plant": "Golden philodendron",
+  "by": "feey",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/a-close-up-of-a-green-plant-with-leaves-Bkh_p85XoSE"
+ },
+ "mica": {
+  "plant": "Brasil philodendron",
+  "by": "feey",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/a-close-up-of-a-green-leafy-plant-b9DKBEK6880"
+ },
+ "marble": {
+  "plant": "Marble queen pothos",
+  "by": "feey",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/green-and-white-leaf-plant-X4TF6LFEr0w"
+ },
+ "hen": {
+  "plant": "Hen and chickens",
+  "by": "Levente Bagi",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/a-close-up-of-some-leaves-lYA7lov0B_Q"
+ },
+ "sche": {
+  "plant": "Dwarf umbrella",
+  "by": "Riley Crawford",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/green-umbrella-plant-TMTky-VZKyA"
+ },
+ "schev": {
+  "plant": "Variegated umbrella",
+  "by": "Emils Nemse",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/variegated-plant-leaves-with-shades-of-green-and-yellow-ghs-ey_g828"
+ },
+ "sello": {
+  "plant": "Tree philodendron",
+  "by": "hartono subagio",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/lush-green-tropical-plant-leaves-with-deep-lobes-m7PXFoNhDFo"
+ },
+ "agl": {
+  "plant": "Chinese evergreen",
+  "by": "Mark Bosky",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/green-plant-obekvwYFdsc"
+ },
+ "fern": {
+  "plant": "Boston fern",
+  "by": "Jason Gardner",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/green-fern-plant-in-close-up-photography-Rnrgib7lsjg"
+ },
+ "monstera": {
+  "plant": "Delicious monster",
+  "by": "Kara Eads",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/green-leaf-tree-zcVArTF8Frs"
+ },
+ "lily": {
+  "plant": "Peace lily",
+  "by": "Nana Nakazwe",
+  "source": "Unsplash",
+  "licence": "Unsplash Licence",
+  "page": "https://unsplash.com/photos/peace-lilies-with-bright-white-flowers-are-visible-rr3sFz7irUc"
+ },
+ "bulb": {
+  "plant": "Bulbine",
+  "by": "Stan Shebs",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bulbine_frutescens_2.jpg"
+ },
+ "crass": {
+  "plant": "Campfire crassula",
+  "by": "cultivar413 from Fallbrook, California",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:170411_701_Encinitas_-_San_Diego_Botanic_Gdn,_Larabee_House_Gdn,_Crassula_capitella_%27Campfire%27_(33744423474).jpg"
+ },
+ "silver": {
+  "plant": "Pig’s ear",
+  "by": "Odraldo da serragli",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cotyledon_orbiculata_leaves_detail_from_above.jpg"
+ },
+ "helich": {
+  "plant": "Silver helichrysum",
+  "by": "Forest & Kim Starr",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Starr_070906-8467_Helichrysum_petiolare.jpg"
+ },
+ "plect": {
+  "plant": "Spurflower",
+  "by": "Digigalos",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Plectranthus_verticillatus_02.jpg"
+ }
+}

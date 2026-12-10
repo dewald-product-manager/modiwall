@@ -790,7 +790,7 @@ document.addEventListener('touchstart', warm, { passive: true });
 // each photo's own colour, held in its place until it arrives (set from script: the page's policy allows no inline style)
 $$('picture[data-tone]').forEach((p) => p.style.setProperty('--tone', p.dataset.tone));
 if (!reduced) {
-  const own = '[data-slot], .lume, .hall, .book, .tl, .el, .ph, .hero, .vis, .sys';
+  const own = '[data-slot], .lume, .hall, .book, .tl, .el, .ph, .hero, .vis, .sys, .top';
   const rise = new IntersectionObserver((es) => {
     for (const e of es) {
       if (!e.isIntersecting) continue;

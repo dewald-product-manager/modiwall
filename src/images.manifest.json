@@ -1465,5 +1465,19 @@
   ],
   "fallback": 960,
   "avg": "#8a8d80"
+ },
+ "care-corten": {
+  "alt": "A Modiwall of succulents and silver foliage set into a corten wall in a garden",
+  "w": 3200,
+  "h": 2133,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#9b9180"
  }
 }

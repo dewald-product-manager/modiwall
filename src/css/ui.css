@@ -163,7 +163,7 @@
   :root .foot__reach a:not(.foot__go) { grid-row: 3; margin-top: 1.4rem; border-left: 0; border-top: 1px solid rgba(15, 42, 32, .12); padding: 1.1rem 1.6rem .2rem 0; }
 }
 :root .foot__tel > span:not(.foot__ic) { white-space: nowrap; }
-@media (min-width: 1100px) { :root .foot__reach a:not(.foot__go) { align-self: stretch; } :root .foot__reach a:not(.foot__go) > span:not(.foot__ic) { white-space: nowrap; } }
+@media (min-width: 1100px) { :root .foot__reach a:not(.foot__go) { align-self: stretch; } }
 
 /* Quote: one short form. Three groups, small headings, chips and two measurements */
 :root .com .com__q { font-size: clamp(1.7rem, 2.2vw, 2.3rem); line-height: 1.1; }
@@ -239,15 +239,6 @@
 .jx .jg:first-of-type { padding-top: clamp(1rem, 3vw, 3rem); }
 .jx .jg__h { top: calc(var(--top) + 5.4rem); } .jx .jg { scroll-margin-top: calc(var(--top) + 5rem); }
 
-/* Footer, more compact: on wide screens the heading, the three ways in and the quote sit in one row, the photo a slim strip */
-@media (min-width: 1100px) {
-  :root .foot__reach { grid-template-columns: clamp(7rem, 10vw, 10rem) 1fr; }
-  :root .foot__rb { grid-template-columns: auto repeat(3, max-content) auto; column-gap: clamp(1.2rem, 2.4vw, 2.8rem); row-gap: .3rem; padding: clamp(1.1rem, 1.6vw, 1.5rem) clamp(1.4rem, 2.4vw, 2.4rem); align-items: center; }
-  :root .foot__rb > .foot__h { grid-column: 1; grid-row: 1; font-size: clamp(1.8rem, 2.4vw, 2.4rem); margin: 0; line-height: 1; }
-  :root .foot__rb > .foot__lede { grid-column: 1; grid-row: 2; margin: 0; font-size: .9rem; max-width: 19rem; }
-  :root .foot__reach a:not(.foot__go) { grid-row: 1 / 3; margin: 0; align-self: center; border-top: 0; border-left: 1px solid rgba(15, 42, 32, .12); padding: .3rem 0 .3rem clamp(1rem, 1.8vw, 1.8rem); }
-  :root .foot__reach .foot__go { grid-column: 5; grid-row: 1 / 3; justify-self: end; }
-}
 
 /* Quote page, Contact us condensed: a short heading row, then three ways in at the height of their words */
 :root .reach-band { padding-block: clamp(2.6rem, 5vw, 4.4rem); }
@@ -310,29 +301,12 @@ picture[data-tone] { background-color: var(--tone, transparent); }
 
 .jx .jg[hidden] { display: none; }
 :root .jx .jg { padding-top: clamp(2.6rem, 5vw, 5rem); }
-/* Footer Contact us, one row that always fits: the photo a slim strip, the heading block, three ways in sharing what is
-   left equally (never wider than the band), the quote at the end; the icon rings only where there is room for them */
-@media (min-width: 1100px) {
-  :root .foot__reach { grid-template-columns: clamp(6rem, 8vw, 9rem) minmax(0, 1fr); }
-  :root .foot__rb { grid-template-columns: minmax(10.5rem, 15rem) repeat(3, minmax(0, 1fr)) auto; column-gap: clamp(1rem, 1.6vw, 2rem); row-gap: .35rem; }
-  :root .foot__rb > .foot__lede { max-width: 15rem; font-size: .86rem; line-height: 1.45; }
-  :root .foot__reach a:not(.foot__go) { min-width: 0; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; padding: .35rem 0 .35rem clamp(1rem, 1.5vw, 1.6rem); }
-  :root .foot__reach a:not(.foot__go) > span:not(.foot__ic) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  :root .foot__reach a:not(.foot__go) .foot__ar { display: none; }
-  :root .foot__reach .foot__go { padding-inline: clamp(1.2rem, 1.6vw, 1.9rem); white-space: nowrap; }
-}
-@media (min-width: 1100px) and (max-width: 1499px) { :root .foot__reach a:not(.foot__go) .foot__ic { display: none; } :root .foot__reach a:not(.foot__go) { grid-template-columns: minmax(0, 1fr); } }
 
 /* Made by us: the tall picture fills the two rows it spans, so it has a size before it loads */
 @media (min-width: 901px) {
   .made__f--tall { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
   .made__f--tall picture { position: relative; height: auto; min-height: 24rem; }
   .made__f--tall picture > img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }
-}
-@media (min-width: 1100px) and (max-width: 1299px) {
-  :root .foot__reach { grid-template-columns: minmax(0, 1fr); } :root .foot__reach .foot__ph { display: none; }
-  :root .foot__rb { grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; } :root .foot__rb > .foot__lede { display: none; }
-  :root .foot__rb > .foot__h { grid-row: 1 / 3; }
 }
 
 /* ---- the founder, a mounted print: a pale mat round the photograph, one close shadow and one far, the colour a touch
@@ -365,3 +339,64 @@ picture[data-tone] { background-color: var(--tone, transparent); }
 /* Home, Made by us: six panels hung on studio paper fill the column, the wall's own light falling across it */
 .ch__img--made { background: #c9c3b8; }
 .ch__img--made .ch__par img { object-position: 30% 50%; }
+
+/* Footer Contact us. Two rows by default (the heading and the quote above, the three ways in side by side below); one
+   row only when the band itself is wide enough for every line whole: measured on the band, so zoom cannot clip it */
+:root .foot__reach { container: reach / inline-size; }
+:root .foot__reach a:not(.foot__go) > span:not(.foot__ic) { overflow-wrap: anywhere; }
+@container reach (min-width: 94rem) {
+  :root .foot__ph { display: block; }
+  .foot__rb { grid-template-columns: minmax(12rem, 16rem) repeat(3, max-content) auto !important; justify-content: space-between; column-gap: 1.8rem !important; row-gap: .35rem !important; padding: 1.4rem 2.2rem !important; }
+  .foot__rb > .foot__h { grid-column: 1 !important; grid-row: 1; margin: 0; font-size: clamp(1.9rem, 2.2vw, 2.4rem) !important; line-height: 1; }
+  .foot__rb > .foot__lede { grid-column: 1 !important; grid-row: 2; margin: 0; max-width: 16rem; font-size: .88rem; line-height: 1.45; }
+  .foot__reach a:not(.foot__go) { grid-row: 1 / 3 !important; margin: 0 !important; align-self: center !important; border-top: 0 !important; border-left: 1px solid rgba(15, 42, 32, .12) !important; padding: .35rem 1.4rem .35rem 1.6rem !important; }
+  .foot__reach a:not(.foot__go) > span:not(.foot__ic) { white-space: nowrap; overflow-wrap: normal; }
+  .foot__reach .foot__go { grid-column: 5 !important; grid-row: 1 / 3 !important; margin: 0 !important; justify-self: end; white-space: nowrap; }
+}
+/* the two-row band: the three ways in share the full width, the quote in the right-hand column above them; every line
+   whole; on a narrow band the rings give way to the words */
+@media (min-width: 901px) {
+  :root .foot__rb { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :root .foot__rb > .foot__h, :root .foot__rb > .foot__lede { grid-column: 1 / 3; }
+  :root .foot__reach .foot__go { grid-column: 3; grid-row: 1 / 3; justify-self: end; align-self: center; margin: 0; }
+  :root .foot__reach a:not(.foot__go) { grid-row: 3; margin-top: 1.4rem; border-left: 0; border-top: 1px solid rgba(15, 42, 32, .12); padding: 1.1rem 1.2rem .2rem 0; }
+  :root .foot__reach a:not(.foot__go) > span:not(.foot__ic) { overflow-wrap: normal; white-space: nowrap; }
+}
+@container reach (max-width: 62rem) { .foot__reach a:not(.foot__go) .foot__ic { display: none; } .foot__reach a:not(.foot__go) { grid-template-columns: minmax(0, 1fr) !important; } }
+/* the founder's print: a shadow in many soft layers, so it falls off smoothly with no edge to it */
+:root .jy-own picture { box-shadow: 0 0 0 1px rgba(15, 42, 32, .06), 0 1px 1px rgba(15, 42, 32, .04), 0 2px 3px rgba(15, 42, 32, .04), 0 5px 8px rgba(15, 42, 32, .04), 0 10px 16px rgba(15, 42, 32, .045), 0 20px 32px rgba(15, 42, 32, .05), 0 40px 64px rgba(15, 42, 32, .055); }
+
+/* ---- Walls, opened: a light panel under the header with the two kinds of wall as picture cards, and a way to choose
+   between them at its foot. A small pointer ties it to the word above ---- */
+.top__ddm { left: 50%; translate: -50% 0; min-width: 0; width: 34rem; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .9rem; padding: .6rem;
+  background: #fbf9f4; color: #0f2a20; border: 1px solid rgba(15, 42, 32, .08); border-radius: 1rem;
+  box-shadow: 0 1px 1px rgba(15, 42, 32, .04), 0 4px 8px rgba(15, 42, 32, .05), 0 12px 24px rgba(15, 42, 32, .06), 0 32px 64px rgba(15, 42, 32, .1); }
+.top__ddm::after { content: ''; position: absolute; top: -.42rem; left: calc(50% - .4rem); width: .8rem; height: .8rem; rotate: 45deg; background: #fbf9f4; border: 1px solid rgba(15, 42, 32, .08); border-right: 0; border-bottom: 0; border-radius: 2px 0 0 0; }
+.top__nav .top__ddm a.top__ddc { position: relative; display: grid; gap: .2rem; padding: .45rem .45rem .9rem; border-radius: .65rem; }
+.top__ddi { display: block; overflow: hidden; border-radius: .45rem; aspect-ratio: 16 / 10; margin-bottom: .55rem; background: #e4e0d6; }
+.top__ddi picture, .top__ddi img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
+.top__ddc:is(:hover, :focus-visible) .top__ddi img { transform: scale(1.05); }
+.top__ddm a.top__ddc:is(:hover, :focus-visible), .top__ddm a.top__ddc[aria-current] { background: rgba(15, 42, 32, .045); }
+.top__ddm .top__ddc b { padding: 0 .35rem; font: 400 1.3rem/1.15 var(--serif); letter-spacing: 0; }
+.top__ddm .top__ddc b::before { content: none; }
+.top__ddm .top__ddc small { padding: 0 2rem 0 .35rem; font-size: .8rem; line-height: 1.45; opacity: 1; color: rgba(15, 42, 32, .66); }
+.top__ddc > svg, .top__ddf > svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.top__ddc > svg { position: absolute; right: .8rem; bottom: 1rem; color: #4d7a1c; opacity: 0; transform: translateX(-.3rem); transition: opacity .3s, transform .4s cubic-bezier(.22, 1, .36, 1); }
+.top__ddc:is(:hover, :focus-visible) > svg, .top__ddc[aria-current] > svg { opacity: 1; transform: none; }
+.top__ddc[aria-current] b::after { content: ''; display: inline-block; width: .38rem; height: .38rem; margin-left: .5rem; vertical-align: middle; border-radius: 50%; background: #8fc31f; }
+.top__nav .top__ddm a.top__ddf { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; margin-top: .15rem; padding: .85rem .8rem .75rem; border-top: 1px solid rgba(15, 42, 32, .08); border-radius: 0 0 .5rem .5rem; color: #2f4a3c; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+.top__nav .top__ddm a.top__ddf:hover { color: #0f2a20; background: rgba(15, 42, 32, .03); }
+.top__ddf > svg { color: #4d7a1c; transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.top__ddf:hover > svg { transform: translateX(.25rem); }
+.top__ddm { left: -1.4rem; translate: none; }
+.top__ddm::after { left: 2.6rem; }
+
+/* The species: photo credits, quiet under the list */
+.sps__cr { margin-top: 2.4rem; font-size: .8rem; color: rgba(15, 42, 32, .62); }
+.sps__cr summary { cursor: pointer; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; width: max-content; }
+.sps__cr ul { list-style: none; margin: 1rem 0 0; padding: 0; columns: 3 16rem; column-gap: 2rem; line-height: 1.6; }
+.sps__cr li { break-inside: avoid; }
+.sps__cr a { color: inherit; text-decoration: underline; text-decoration-color: rgba(15, 42, 32, .25); text-underline-offset: .15em; }
+.sps__g > .sps__cr { grid-column: 2; margin-top: .4rem; position: relative; z-index: 2; }
+.sps__cr ul { columns: 2 18rem; }
+@media (max-width: 1000px) { .sps__g > .sps__cr { grid-column: 1; } }

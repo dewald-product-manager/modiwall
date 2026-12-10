@@ -692,7 +692,7 @@ document.addEventListener('pointerover', warm, { passive: true });
 document.addEventListener('touchstart', warm, { passive: true });
 $$('picture[data-tone]').forEach((p) => p.style.setProperty('--tone', p.dataset.tone));
 if (!reduced) {
-const own = '[data-slot], .lume, .hall, .book, .tl, .el, .ph, .hero, .vis, .sys';
+const own = '[data-slot], .lume, .hall, .book, .tl, .el, .ph, .hero, .vis, .sys, .top';
 const rise = new IntersectionObserver((es) => {
 for (const e of es) {
 if (!e.isIntersecting) continue;

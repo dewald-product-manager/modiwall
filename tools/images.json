@@ -471,5 +471,10 @@
  "founder-wall": {
   "src": "founder-wall.avif",
   "alt": "Charl, founder and MD of Modiwall, seated on the slate plinth of a newly planted courtyard wall"
+ },
+ "care-corten": {
+  "src": "care-corten.avif",
+  "alt": "A Modiwall of succulents and silver foliage set into a corten wall in a garden",
+  "lift": 1.0
  }
 }
