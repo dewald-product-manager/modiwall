@@ -117,5 +117,54 @@
   "source": "Wikimedia Commons",
   "licence": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Plectranthus_verticillatus_02.jpg"
+ },
+ "pep": {
+  "plant": "Round-leaf peperomia",
+  "by": "David J. Stang",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Peperomia_obtusifolia_4zz.jpg"
+ },
+ "spek": {
+  "plant": "Spekboom",
+  "by": "Dinkum",
+  "source": "Wikimedia Commons",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Portulacaria_afra_02.JPG"
+ },
+ "sedum": {
+  "plant": "Stonecrop",
+  "by": "Colsu",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sedum_rupestre-4349.jpg"
+ },
+ "fescue": {
+  "plant": "Blue fescue",
+  "by": "Plenuska",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Der_Blauschwingel,_lat._Festuca_glauca_02.jpg"
+ },
+ "setc": {
+  "plant": "Purple heart",
+  "by": "Krzysztof Ziarnek",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tradescantia_pallida_%27Purpurea%27_kz01.jpg"
+ },
+ "aspar": {
+  "plant": "Asparagus fern",
+  "by": "David J. Stang",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Asparagus_densiflorus_sprengeri_1zz.jpg"
+ },
+ "lirio": {
+  "plant": "Lily turf",
+  "by": "Agnieszka Kwiecień",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Liriope_muscari_%27Moneymaker%27_Liriope_szafirkowata_2023-10-01_03.jpg"
  }
 }
