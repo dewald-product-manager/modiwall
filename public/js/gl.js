@@ -1,5 +1,5 @@
 
-import { page } from './frame.js?v=ce949f6c';
+import { page } from './frame.js?v=95b9e14a';
 export async function programs(gl, list, name) {
 const raw = [];
 for (const [vs, fs] of list) {

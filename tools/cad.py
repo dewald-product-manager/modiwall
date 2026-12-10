@@ -195,7 +195,9 @@ def frame(name, P, F):
     if name == 'panel':
         return (P + [0, 0, 50] if P[:, 2].max() < 1 else P - [OX, OY, 0]), F  # rev19 is drawn face at z = 0
     if name == 'grid':
-        return (P + [0, 0, 10] if P[:, 2].max() < 1 else P - [230.75, 230.75, 0]), F  # rev15: face to where Rev 7's was
+        # rev15: turned about its upright (x and z reversed, so its triangles keep their winding), the smooth knock-out
+        # skin on the panel's face and the lattice of square pockets facing the room, as on the wall
+        return (P * [-1, 1, -1] + [0, 0, 10] if P[:, 2].max() < 1 else P - [230.75, 230.75, 0]), F
     if P[:, 2].max() < 1:  # rev15 lies on its back, opening to +z: stand it up, hooks to the wall
         return np.c_[P[:, 0], P[:, 2], -P[:, 1]], F
     return P - [51.338, 91.287, 25], F

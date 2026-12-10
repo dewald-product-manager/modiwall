@@ -1,5 +1,5 @@
 
-import { page, scene as onScreen, follow, clamp, span } from './frame.js?v=ce949f6c';
+import { page, scene as onScreen, follow, clamp, span } from './frame.js?v=95b9e14a';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const spare = navigator.connection?.saveData;
 export function reel(sec) {

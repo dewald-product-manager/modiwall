@@ -75,6 +75,9 @@ LAYOUT = {
     'plinth': dict(lo=(-.27, -.6, -.27), hi=(.27, .9, .27), pot=(0, 0)),
     'ledge': dict(lo=(-.9, -.9, -.30), hi=(.95, .28, .22), pot=(-.05, -.04)),
     'stand': dict(lo=(-.29, -.6, -.27), hi=(.29, .9, .27), pot=(0, 0)),           # the plinth whole, with room on both sides
+    # a floating shelf: a slab of the same stone, 60 mm thick, fixed into the wall on hidden rods; it meets the wall with
+    # no gap, so its own shadow and the plant's fall on the plaster beneath it, as they would in a room
+    'shelf': dict(lo=(-.31, .84, -.34), hi=(.31, .9, .06), pot=(0, -.15)),
 }
 WALL_Z = -.34
 
@@ -244,6 +247,7 @@ CAM = {
     'plinth': dict(eye=[.22, 1.22, 2.25], at=[.22, 1.0, 0], fov=31),
     'ledge': dict(eye=[.30, .78, 2.7], at=[.30, .70, 0], fov=36),
     'stand': dict(eye=[.17, 1.16, 2.3], at=[.17, 1.02, 0], fov=36),
+    'shelf': dict(eye=[.17, 1.2, 2.3], at=[.17, 1.0, 0], fov=33),
 }
 
 if __name__ == '__main__':
@@ -251,7 +255,7 @@ if __name__ == '__main__':
     O = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/static/img/potted'); os.makedirs(O, exist_ok=True)
     for kind, layout in jobs:
         cam = dict(CAM[layout], w=w, h=h, spp=spp, aov=True); out = {}
-        if (kind, layout) == ('monstera', 'stand'): cam.update(eye=[.12, 1.2, 2.85], at=[.12, 1.08, 0])   # its leaves reach wider
+        if kind == 'monstera' and layout in ('stand', 'shelf'): cam.update(eye=[.12, 1.2, 2.85], at=[.12, 1.08, 0])   # its leaves reach wider
         for part, kw in (('cut', dict(wall=False)), ('full', {}), ('bare', dict(plant=False))):
             nm = f'pot_{kind}_{layout}_{part}'
             if not os.environ.get('COMPOSE'): scene(nm, kind, layout, **kw); rt.render(nm, [(nm, cam)], False)   # COMPOSE=1: reuse the renders
@@ -266,7 +270,8 @@ if __name__ == '__main__':
         # the foot run off the page anyway
         hh, ww = sh.shape; yy, xx = np.mgrid[0:hh, 0:ww]; ss = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
         sh = sh * ss((ww - 1 - xx) / (ww * .22)) * ss(yy / (hh * .15))
-        if layout == 'stand': sh = sh * ss(xx / (ww * .1))                   # free-standing: the shade fades at the left too
+        if layout in ('stand', 'shelf'): sh = sh * ss(xx / (ww * .1))        # free-standing: the shade fades at the left too
+        if layout == 'shelf': sh = sh * ss((hh - 1 - yy) / (hh * .14))        # and below the shelf, before the picture ends
         A = al + (1 - al) * sh; C = (rgb * al[..., None]) / np.maximum(A, 1e-4)[..., None]   # the shadow is black, held in alpha
         im = Image.fromarray((np.dstack([np.clip(C, 0, 1), np.clip(A, 0, 1)]) * 255 + .5).astype('u1'), 'RGBA')
         im.save(f'{O}/{kind}-{layout}.webp', quality=88, method=6); im.save(f'out/pot_{kind}_{layout}.png')

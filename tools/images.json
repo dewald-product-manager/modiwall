@@ -366,22 +366,19 @@
   "lift": 0.9
  },
  "prod-panel-vessels": {
-  "src": "prod-panel-vessels.avif",
-  "alt": "A Modiwall panel with its twenty vessels in four rows of five",
-  "white": true,
-  "lift": 0.9
+  "src": "render-set.avif",
+  "alt": "A Modiwall panel with its grid and twenty vessels in four rows of five, drawn from the moulding",
+  "lift": 1
  },
  "prod-panel-side": {
-  "src": "prod-panel-side.avif",
-  "alt": "A Modiwall panel and its vessels, seen from the side",
-  "white": true,
-  "lift": 0.9
+  "src": "render-side.avif",
+  "alt": "A Modiwall panel and its vessels from the side, each vessel leaning back to the wall",
+  "lift": 1
  },
  "prod-wall": {
-  "src": "prod-wall.avif",
-  "alt": "Six Modiwall panels joined into a wall of one and a half square metres",
-  "white": true,
-  "lift": 0.9
+  "src": "render-six.avif",
+  "alt": "Six Modiwall panels, two across and three high, every vessel in place: one and a half square metres",
+  "lift": 1
  },
  "prod-planted": {
   "src": "prod-planted.avif",
@@ -390,10 +387,9 @@
   "lift": 0.9
  },
  "prod-vessels": {
-  "src": "prod-vessels.avif",
-  "alt": "Three Modiwall vessels",
-  "white": true,
-  "lift": 0.9
+  "src": "render-one.avif",
+  "alt": "A single Modiwall vessel, drawn from its own moulding",
+  "lift": 1
  },
  "build-panels": {
   "src": "build-panels.avif",
@@ -474,5 +470,9 @@
  "site-arrive": {
   "src": "site-arrive.avif",
   "alt": "Modiwall panels leaning against a charcoal garden wall beside a pool, before they are hung"
+ },
+ "founder-wall": {
+  "src": "founder-wall.avif",
+  "alt": "Charl, founder and MD of Modiwall, seated on the slate plinth of a newly planted courtyard wall"
  }
 }

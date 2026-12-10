@@ -59,7 +59,8 @@ function picture(name, sizes = '100vw', cls = '', eager = false) {
   // it is drawn as tall as the screen (or as the vh the sizes give tall screens), so as wide as its own shape makes that
   const tv = Math.round((+(sizes.match(/max-aspect-ratio:\s*4\/5\)\s*(\d+)vh/)?.[1] ?? 100) * (t?.w ?? 0)) / (t?.h || 1));
   const tall = t ? `<source type="image/avif" media="(max-aspect-ratio: 4/5)" srcset="${t.widths.map((w) => `/img/${name}-tall-${w}.avif ${w}w`).join(', ')}" sizes="(min-resolution: 2.5dppx) calc(${tv}vh * .62), (min-resolution: 1.5dppx) calc(${tv}vh * .8), ${tv}vh">` : '';
-  return `<picture${cls ? ` class="${cls}"` : ''}>${tall}<source type="image/avif" srcset="${set}" sizes="${sz}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
+  const tone = !im.kind && im.avg ? ` data-tone="${im.avg}"` : '';
+  return `<picture${cls ? ` class="${cls}"` : ''}${tone}>${tall}<source type="image/avif" srcset="${set}" sizes="${sz}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
 }
 const full = (name) => { const im = images[name]; return `/img/${name}-${im.widths.at(-1)}.avif`; };
 
@@ -125,7 +126,7 @@ const helpers = {
     const at = (w) => `/img/${p.image}-${im.widths.find((x) => x >= w) ?? im.widths.at(-1)}.avif`;
     return `<li${n ? '' : ' class="jg__one"'}><a class="jc" href="${p.url}" data-story data-cursor="Read" data-group="${id}" data-group-name="${name}" data-group-say="${sub}" data-head="${esc(p.head)}" data-stand="${esc(p.stand)}" data-alt="${esc(im.alt)}" data-minutes="${p.minutes}" data-img="${at(1280)}" data-quote="${esc(pulled(slug))}" data-open="${esc(opening(slug))}"><span class="jc__p">${picture(p.image, n ? '(min-width:900px) 32vw, (max-width:600px) 64vw, 100vw' : '(min-width:900px) 66vw, (max-width:600px) 64vw, 100vw')}</span><span class="jc__t"><b>${p.head}</b><span>${p.stand}</span><small>${p.minutes} minute read</small></span></a></li>`;
   }).join('')}</ul></section>`).join('\n'),
-  chapters: () => CHAPTERS.map(([id, name]) => `<li><a href="#${id}">${name}</a></li>`).join(''),
+  chapters: () => `<button type="button" value="all" aria-pressed="true">All</button>${CHAPTERS.map(([id, name]) => `<button type="button" value="${id}" aria-pressed="false">${name}</button>`).join('')}`,
   // who lives with a wall, one name to each clearing in the leaves
   names: () => helpers.clientList.map(([f, name, h, w, hh, note]) => `<li class="nm" data-name><img src="/img/clients/${f}.svg" width="${w}" height="${hh}" alt="${name}" style-h="${h}" class="nm--${f}" decoding="async">${note ? `<p>${note}</p>` : ''}</li>`).join('\n').replace(/ style-h="[^"]*"/g, ''),
   nameMarks: () => helpers.clientList.map(([, name]) => `<li><button type="button" data-mark-at>${name}</button></li>`).join(''),
@@ -134,7 +135,7 @@ const helpers = {
   gallery,
   // optical heights, so every client carries the same weight on the page
   clients: () => [['netcare', 'Netcare', 4.9, 600, 479], ['hollard', 'Hollard', 2.9, 600, 159], ['sun-city', 'Sun City', 3.9, 600, 237], ['virgin-active', 'Virgin Active', 4.2, 600, 286], ['old-mutual', 'Old Mutual', 2.35, 600, 132], ['bidvest', 'Bidvest TopTurf', 4.1, 600, 313], ['nedbank-golf', 'Nedbank Golf Challenge', 5.6, 600, 600], ['torrecid', 'Torrecid', 2.9, 600, 176]]
-    .map(([f, name, h, w, hh]) => `<li class="cl cl--${f}"><img src="/img/clients/${f}.svg" width="${w}" height="${hh}" alt="${name}" loading="lazy" decoding="async"></li>`).join(''),
+    .map(([f, name, h, w, hh]) => `<li class="cl cl--${f}"><img src="/img/clients/${f}.svg" width="${w}" height="${hh}" alt="${name}" loading="lazy" decoding="async"><span class="cl__k" aria-hidden="true">${{ netcare: 'Hospitals', hollard: 'Insurance', 'sun-city': 'Resort', 'virgin-active': 'Health clubs', 'old-mutual': 'Financial services', bidvest: 'Landscape partner', 'nedbank-golf': 'Golf', torrecid: 'Ceramics' }[f]}</span></li>`).join(''),
   // every wall, as a card on the living walls page
   cards: (items) => items.map(([name, place, title, only]) => {
     const im = images[name];

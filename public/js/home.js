@@ -1,5 +1,5 @@
 
-import { page, scene as onScreen, box, follow, clamp, span, smooth } from './frame.js?v=ce949f6c';
+import { page, scene as onScreen, box, follow, clamp, span, smooth } from './frame.js?v=95b9e14a';
 import { html } from './html.js?v=fd61fe77';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;

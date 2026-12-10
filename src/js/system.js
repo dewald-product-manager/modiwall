@@ -497,6 +497,7 @@ void main(){
   } else if (uKind < 1.5) {                           // moulded polypropylene, a fine spark-eroded texture
     float gr = smoothstep(26., 9., distance(uEye, vP)); vec3 g = vP * 85.; N = normalize(N + (vec3(noise(g.xy), noise(g.yz + 3.), noise(g.zx + 9.)) - .5) * .035 * gr);
     alb = vec3(.021, .023, .022); rough = .39; occ = vUv.x * vUv.x * .6 + vUv.x * .4;
+    if (uKind > 1.1) { alb = vec3(.03, .032, .031); rough = .22; f0 = .05; occ = .42 + .58 * sqrt(vUv.x); } // the grid: smooth, glossy black, its ribs caught by the light
   } else if (uKind < 2.5) {
     alb = vec3(.06); rough = .34; f0 = .3;             // blackened steel
     if (uKind > 2.1) {                                 // the reservoir: charcoal powder-coated steel, grey and never black
@@ -1022,7 +1023,7 @@ export async function initSystem(sec) {
     const gz = 0.4 + (1 - b) * 5 + part * 1.9;
     if (b > 0.005) {
       const g = move(0, (1 - b) * 0.6, gz);
-      draw(parts.grid, 1, g);
+      draw(parts.grid, 1.2, g);
       draw(parts.screws, 2, g);
       if (!sun) draw(parts.drive, 1, g);
     }

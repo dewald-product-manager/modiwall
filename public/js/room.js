@@ -1,7 +1,7 @@
 
 import { ROOM } from './roomdata.js?v=860a17bd';
-import { page, scene, follow } from './frame.js?v=ce949f6c';
-import { programs, picture, texture, sized, slot } from './gl.js?v=ebaef156';
+import { page, scene, follow } from './frame.js?v=95b9e14a';
+import { programs, picture, texture, sized, slot } from './gl.js?v=88e89fef';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VS = `#version 300 es
 layout(location=0) in vec2 a; out vec2 q; void main(){ q = a; gl_Position = vec4(a * 2. - 1., 0., 1.); }`;

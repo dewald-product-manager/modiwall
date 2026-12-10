@@ -1,6 +1,6 @@
 
-import { createWall, STYLE_NAMES, loadPlate } from './wall.js?v=88ac3df1';
-import { page, box, follow, clamp } from './frame.js?v=ce949f6c';
+import { createWall, STYLE_NAMES, loadPlate } from './wall.js?v=b8820867';
+import { page, box, follow, clamp } from './frame.js?v=95b9e14a';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIGHT = [[1.02, [1.07, 1.0, 0.86], 0], [1.04, [1, 1, 1], 0], [0.28, [1.03, 0.98, 0.94], 0.85]];
 export function initPlants(sec) {

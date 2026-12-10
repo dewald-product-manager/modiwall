@@ -1,7 +1,7 @@
 
-import { frameWall } from './wall.js?v=88ac3df1';
-import { picture } from './gl.js?v=ebaef156';
-import { page } from './frame.js?v=ce949f6c';
+import { frameWall } from './wall.js?v=b8820867';
+import { picture } from './gl.js?v=88e89fef';
+import { page } from './frame.js?v=95b9e14a';
 const STEP = 0.5; // metres per panel
 const TANK = { h: 0.3, d: 0.3, over: 0.03 }; // height, depth out from the wall, and how far it runs past the wall each side
 const EYE = 1.5; // the eye height the rooms were photographed at

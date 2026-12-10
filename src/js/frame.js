@@ -83,6 +83,13 @@ if (!reduced && fine && !weak) {
     if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (held) return e.preventDefault();
     if (e.target.closest('dialog[open], textarea, select, .menu, [data-native-scroll]')) return;
+    // a pane of its own under the pointer (the quote form's column) scrolls itself while it still can
+    for (let n = e.target; n && n !== document.body && n !== root; n = n.parentElement) {
+      if (n.scrollHeight <= n.clientHeight + 1) continue;
+      const oy = getComputedStyle(n).overflowY;
+      if (oy !== 'auto' && oy !== 'scroll') continue;
+      if (e.deltaY > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0) { goal = null; return; }
+    }
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
     if (goal === null) {

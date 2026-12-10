@@ -1125,45 +1125,40 @@
   "avg": "#b2b5ad"
  },
  "prod-panel-vessels": {
-  "alt": "A Modiwall panel with its twenty vessels in four rows of five",
-  "w": 3600,
-  "h": 2700,
+  "alt": "A Modiwall panel with its grid and twenty vessels in four rows of five, drawn from the moulding",
+  "w": 1600,
+  "h": 1200,
   "widths": [
    480,
    960,
-   1440,
-   2048,
-   2880
+   1440
   ],
   "fallback": 960,
-  "avg": "#9fa29b"
+  "avg": "#9b9a92"
  },
  "prod-panel-side": {
-  "alt": "A Modiwall panel and its vessels, seen from the side",
-  "w": 3600,
-  "h": 2700,
+  "alt": "A Modiwall panel and its vessels from the side, each vessel leaning back to the wall",
+  "w": 1600,
+  "h": 1200,
   "widths": [
    480,
    960,
-   1440,
-   2048,
-   2880
+   1440
   ],
   "fallback": 960,
-  "avg": "#b3b6ae"
+  "avg": "#9c9a92"
  },
  "prod-wall": {
-  "alt": "Six Modiwall panels joined into a wall of one and a half square metres",
-  "w": 2160,
-  "h": 3600,
+  "alt": "Six Modiwall panels, two across and three high, every vessel in place: one and a half square metres",
+  "w": 1600,
+  "h": 2133,
   "widths": [
    480,
    960,
-   1440,
-   2048
+   1440
   ],
   "fallback": 960,
-  "avg": "#93958d"
+  "avg": "#93918a"
  },
  "prod-planted": {
   "alt": "A Modiwall vessel, planted and ready to hang",
@@ -1180,18 +1175,16 @@
   "avg": "#c9d0b9"
  },
  "prod-vessels": {
-  "alt": "Three Modiwall vessels",
-  "w": 3600,
-  "h": 2700,
+  "alt": "A single Modiwall vessel, drawn from its own moulding",
+  "w": 1600,
+  "h": 1200,
   "widths": [
    480,
    960,
-   1440,
-   2048,
-   2880
+   1440
   ],
   "fallback": 960,
-  "avg": "#a0a39d"
+  "avg": "#cbcac1"
  },
  "build-panels": {
   "alt": "Bare Modiwall panels fixed above the reservoir of a courtyard wall, before planting",
@@ -1209,14 +1202,16 @@
  },
  "site-entrance": {
   "alt": "Two Modiwall walls of black panels either side of a front door in timber cladding, hung and waiting for their plants",
-  "w": 960,
-  "h": 540,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
-   960
+   960,
+   1440,
+   1920
   ],
   "fallback": 960,
-  "avg": "#928b7f"
+  "avg": "#928a7f"
  },
  "build-column": {
   "alt": "A courtyard column clad in Modiwall panels during installation",
@@ -1462,5 +1457,19 @@
   ],
   "fallback": 960,
   "avg": "#6a897a"
+ },
+ "founder-wall": {
+  "alt": "Charl, founder and MD of Modiwall, seated on the slate plinth of a newly planted courtyard wall",
+  "w": 2880,
+  "h": 2160,
+  "widths": [
+   480,
+   960,
+   1440,
+   2048,
+   2880
+  ],
+  "fallback": 960,
+  "avg": "#8a8d80"
  }
 }

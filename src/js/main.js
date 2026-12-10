@@ -157,9 +157,12 @@ if (vis) {
   const open = () => {
     if (opened) return;
     opened = true;
-    import('./visualise.js').then((m) => m.initVisualiser(vis)).then(() => {
+    // it waits for the page to finish loading and for a quiet moment, so the first paint and the first taps are not held
+    const go = () => import('./visualise.js').then((m) => m.initVisualiser(vis)).then(() => {
       if (/^#exterior/.test(location.hash)) $('[data-vis-place="ex"]')?.click();
     });
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 800 }) : setTimeout(go, 120));
+    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   };
   if (/^#(try|exterior)/.test(location.hash)) open();
   else {
@@ -476,22 +479,20 @@ $$('details.faq').forEach((d) => {
   });
 });
 
-/* ---- every wall, by the kind of place it stands in: a green mark slides to the choice, each place says how many
-   walls it holds, and the walls glide to their new places ---- */
-const filters = $('[data-filters]');
-if (filters) {
-  const rows = $$('.cards li');
-  const status = $('[data-filter-status]');
+/* ---- one filter, for the walls by place and the journal by chapter: a green mark slides to the choice, each choice
+   says how many it holds, and what stays glides to its new place ---- */
+const sieve = (bar, rows, keyOf, word, hashes) => {
+  const status = $('[data-filter-status]', bar.parentNode);
   const ink = document.createElement('span');
   ink.className = 'filters__ink';
   ink.setAttribute('aria-hidden', 'true');
-  filters.prepend(ink);
-  $$('button', filters).forEach((b) => {
-    const n = b.value === 'all' ? rows.length : rows.filter((li) => li.dataset.place === b.value).length;
+  bar.prepend(ink);
+  const count = (v) => (v === 'all' ? rows : rows.filter((r) => keyOf(r) === v)).reduce((n, r) => n + (r.dataset.n ? +r.dataset.n : 1), 0);
+  $$('button', bar).forEach((b) => {
     const c = document.createElement('span');
     c.className = 'filters__n';
     c.setAttribute('aria-hidden', 'true');
-    c.textContent = n;
+    c.textContent = count(b.value);
     b.append(c);
   });
   const mark = (b, now) => {
@@ -500,34 +501,44 @@ if (filters) {
     ink.style.transform = `translateX(${b.offsetLeft}px)`;
     if (now) { void ink.offsetWidth; ink.style.transition = ''; }
   };
-  rows.forEach((li, i) => { li.dataset.vt = `w${i}`; });
-  const show = (b) => rows.forEach((li) => { li.hidden = b.value !== 'all' && li.dataset.place !== b.value; });
+  const tag = bar.dataset.filters || 'w';
+  rows.forEach((r, i) => { r.dataset.vt = `${tag}${i}`; });
+  const near = (r) => { const q = r.getBoundingClientRect(); return q.bottom > -200 && q.top < innerHeight + 200; };
+  const show = (b) => rows.forEach((r) => { r.hidden = b.value !== 'all' && keyOf(r) !== b.value; });
   const pick = (b, now) => {
-    $$('button', filters).forEach((x) => x.setAttribute('aria-pressed', x === b));
+    $$('button', bar).forEach((x) => x.setAttribute('aria-pressed', x === b));
     mark(b, now);
-    filters.scrollTo({ left: b.offsetLeft - (filters.clientWidth - b.offsetWidth) / 2, behavior: now || reduced ? 'auto' : 'smooth' }); // sideways only
+    bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: now || reduced ? 'auto' : 'smooth' }); // sideways only
     if (!now && !reduced && document.startViewTransition) {
-      // only the walls on screen are named, so the browser moves a few dozen pictures and not every one
-      const seen = rows.filter((li) => { if (li.hidden) return false; const r = li.getBoundingClientRect(); return r.bottom > -200 && r.top < innerHeight + 200; });
-      seen.forEach((li) => { li.style.viewTransitionName = li.dataset.vt; });
+      // only what is on screen is named, so the browser moves a few dozen pictures and not every one
+      rows.filter((r) => !r.hidden && near(r)).forEach((r) => { r.style.viewTransitionName = r.dataset.vt; });
       document.documentElement.classList.add('sift');
       const t = document.startViewTransition(() => {
         show(b);
-        rows.forEach((li) => { if (!li.hidden && !li.style.viewTransitionName) { const r = li.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) li.style.viewTransitionName = li.dataset.vt; } });
+        rows.forEach((r) => { if (!r.hidden && !r.style.viewTransitionName && near(r)) r.style.viewTransitionName = r.dataset.vt; });
       });
-      t.finished.finally(() => { document.documentElement.classList.remove('sift'); rows.forEach((li) => { li.style.viewTransitionName = ''; }); });
+      t.finished.finally(() => { document.documentElement.classList.remove('sift'); rows.forEach((r) => { r.style.viewTransitionName = ''; }); });
     } else show(b);
-    status.textContent = `${rows.filter((li) => !li.hidden).length} walls shown`;
+    if (status) status.textContent = `${count(b.value)} ${word} shown`;
   };
-  filters.addEventListener('click', (e) => e.target.closest('button') && pick(e.target.closest('button')));
-  new ResizeObserver(() => mark($('[aria-pressed=true]', filters), true)).observe(filters);
-  document.fonts?.ready.then(() => mark($('[aria-pressed=true]', filters), true));
-  if (/^#(health|work|hospitality|home|artificial)$/.test(location.hash)) {
-    pick($(`[value=${location.hash.slice(1)}]`, filters), true);
-    requestAnimationFrame(() => filters.closest('section').scrollIntoView());
-  } else mark($('[aria-pressed=true]', filters), true);
-  // the bar lifts off the page once it is carried down over the walls
-  new IntersectionObserver(([e]) => filters.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) * 16 + 14}px 0px 0px 0px`, threshold: 1 }).observe(filters);
+  bar.addEventListener('click', (e) => e.target.closest('button') && pick(e.target.closest('button')));
+  new ResizeObserver(() => mark($('[aria-pressed=true]', bar), true)).observe(bar);
+  document.fonts?.ready.then(() => mark($('[aria-pressed=true]', bar), true));
+  const h = location.hash.slice(1);
+  if (hashes.includes(h)) {
+    pick($(`[value=${h}]`, bar), true);
+    requestAnimationFrame(() => bar.closest('section').scrollIntoView());
+  } else mark($('[aria-pressed=true]', bar), true);
+  // the bar lifts off the page once it is carried down over what it sorts
+  new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) * 16 + 14}px 0px 0px 0px`, threshold: 1 }).observe(bar);
+};
+const wallBar = $('[data-filters=w]');
+if (wallBar) sieve(wallBar, $$('.cards li'), (li) => li.dataset.place, 'walls', ['health', 'work', 'hospitality', 'home']);
+const storyBar = $('[data-filters=j]');
+if (storyBar) {
+  const groups = $$('.jg');
+  groups.forEach((g) => { g.dataset.n = $$('.jg__l > li', g).length; });
+  sieve(storyBar, groups, (g) => g.id, 'stories', groups.map((g) => g.id));
 }
 
 /* ---- lightbox ---- */
@@ -772,3 +783,33 @@ const warm = (e) => {
 };
 document.addEventListener('pointerover', warm, { passive: true });
 document.addEventListener('touchstart', warm, { passive: true });
+
+/* ---- pictures arrive: while one loads its place holds the photo's own average colour; once it is decoded and near
+   the screen it fades in and settles from a slight zoom. Pictures already on screen at load, and those another effect
+   already brings in, are left alone ---- */
+// each photo's own colour, held in its place until it arrives (set from script: the page's policy allows no inline style)
+$$('picture[data-tone]').forEach((p) => p.style.setProperty('--tone', p.dataset.tone));
+if (!reduced) {
+  const own = '[data-slot], .lume, .hall, .book, .tl, .el, .ph, .hero, .vis, .sys';
+  const rise = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      rise.unobserve(e.target);
+      const img = e.target;
+      // once in, the picture is handed back to its own styles (hover zooms and the like)
+      const done = () => setTimeout(() => img.classList.remove('rv', 'rv-in'), 1900);
+      const go = () => requestAnimationFrame(() => { img.classList.add('rv-in'); done(); });
+      (img.complete ? img.decode().catch(() => {}) : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })).then(go);
+    }
+  }, { rootMargin: '0px 0px 8% 0px' });
+  const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  later(() => $$('main picture > img[loading=lazy]').forEach((img) => {
+    if (img.closest(own)) return;
+    const r = img.getBoundingClientRect();
+    if (img.complete && r.top < innerHeight && r.bottom > 0) return;
+    const pic = img.parentElement;
+    if (getComputedStyle(pic).display !== 'inline') pic.classList.add('rv-box');
+    img.classList.add('rv');
+    rise.observe(img);
+  }), { timeout: 600 });
+}

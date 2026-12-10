@@ -61,7 +61,7 @@ RewriteRule \.(php\d?|phtml|phar|cgi|pl)(/|$) - [F,L]
   Header always unset X-Powered-By
   <FilesMatch "\.html$">
     # keep in step with the meta tag in src/partials/shell.html; this one adds what a meta tag cannot
-    Header set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; form-action 'self'; base-uri 'none'; manifest-src 'self'; require-trusted-types-for 'script'; trusted-types modiwall; frame-ancestors 'none'; upgrade-insecure-requests"
+    Header set Content-Security-Policy "default-src 'none'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; form-action 'self'; base-uri 'none'; manifest-src 'self'; require-trusted-types-for 'script'; trusted-types modiwall; frame-ancestors 'none'; upgrade-insecure-requests"
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
   # an SVG opened on its own is a document: let it draw, never run anything
