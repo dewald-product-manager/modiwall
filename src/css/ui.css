@@ -400,3 +400,41 @@ picture[data-tone] { background-color: var(--tone, transparent); }
 .sps__g > .sps__cr { grid-column: 2; margin-top: .4rem; position: relative; z-index: 2; }
 .sps__cr ul { columns: 2 18rem; }
 @media (max-width: 1000px) { .sps__g > .sps__cr { grid-column: 1; } }
+
+/* ---- the logo, in motion: one hand throughout. Slow ease-outs, no bounce, nothing that blinks or resets.
+   Arrival: the m and the w come up out of a soft focus one after the other, the sprig opens from the w, and the name
+   settles in beside them. Hover: the sprig leans into the light and back, a breath, never a regrow. Press: the mark
+   gives a little. Scroll: the name dissolves into the mark as the mark glides to the centre, and comes back the same way.
+   Footer: the mark draws as before, then the name rises out of focus beneath it ---- */
+@keyframes lgx-up { from { opacity: 0; transform: translate3d(0, 7%, 0); filter: blur(5px); } 60% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes lgx-sprig { from { opacity: 0; transform: scale(.6) rotate(-6deg); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes lgx-name { from { opacity: 0; transform: translate3d(-1.6%, 0, 0); filter: blur(6px); } 55% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes lgx-lean { 0% { transform: none; } 45% { transform: rotate(-5deg) scale(1.03); } 100% { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .top .lg-in { transform-box: fill-box; transform-origin: 50% 100%; animation: lgx-up 1.5s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .top .lg-in--m { animation-delay: .1s; } .top .lg-in--w { animation-delay: .28s; }
+  .top .lg-spr { animation: lgx-sprig 1.6s .7s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .top .lg-name { animation: lgx-name 1.8s .5s cubic-bezier(.16, 1, .3, 1) backwards; }
+  /* hover: no traced outline, no regrowing; the sprig leans and returns */
+  :root .top__logo:hover .lg-line { display: none; }
+  :root .top__logo:hover .lg-fill { mask: none; }
+  @media (hover: hover) {
+    :root .top__logo:hover .lg-spr { animation: lgx-sprig 1.6s .7s cubic-bezier(.16, 1, .3, 1) backwards; }   /* the same as on arrival, so it never restarts */
+    .top .lg-spr > path { transform-box: view-box; transform-origin: 584px 483px; }
+    :root .top__logo:hover .lg-spr > path { animation: lgx-lean 1.6s cubic-bezier(.45, 0, .2, 1) both; }
+  }
+  .top__logo .logo { transition: transform 1.15s .05s cubic-bezier(.65, 0, .35, 1), scale .5s cubic-bezier(.22, 1, .36, 1); }
+  .top__logo:active .logo { scale: .97; transition-duration: 1.15s, .15s; }
+  /* the name leaves and returns through a soft focus, in step with the mark */
+  @media (min-width: 1021px) {
+    .top .lg-name { transition: opacity .9s .55s cubic-bezier(.37, 0, .63, 1), transform 1.2s .45s cubic-bezier(.22, 1, .36, 1), filter .9s .5s cubic-bezier(.37, 0, .63, 1); }
+    .top.is-stuck .lg-name, .top.is-stuck .top__logo:hover .lg-name { filter: blur(4px); transition: opacity .45s cubic-bezier(.37, 0, .63, 1), transform .6s cubic-bezier(.55, 0, .45, 1), filter .45s cubic-bezier(.37, 0, .63, 1); }
+  }
+  /* the footer: the name beneath the mark rises out of focus once the mark has drawn */
+  .js .foot__word { transition: none; }
+  .js .foot__word:not(.in) { opacity: 0; }
+  .foot__word.in { animation: lgx-name 1.8s .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+}
+.top__logo { border-radius: .5rem; outline-offset: .5rem; }
+.top__logo:focus-visible { outline: 1.5px solid var(--lime); }
+.lg-spr, .lg-in, .lg-name { will-change: auto; }
