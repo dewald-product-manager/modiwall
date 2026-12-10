@@ -916,3 +916,10 @@ body:has(.com) .reach-fab { display: none; }
 }
 :root .pt-ring svg.ico { color: #14372c; width: 18px; height: 18px; margin: -9px; }
 @media (prefers-reduced-motion: reduce) { :root :is(.mat__next, .page__next, .round, .book__b) svg.ico { animation: none !important; } }
+
+/* the scroll-on arrow: no filled chip, only a hairline ring around the thin arrow; it fills lime under the hand */
+:root :is(.mat__next, .page__next) { background: transparent !important; color: #f3eee4 !important; box-shadow: inset 0 0 0 1px rgba(243, 238, 228, .55) !important; transition: background .45s, color .45s, box-shadow .45s; }
+:root :is(.cream, .vis-top, .com, .ed) :is(.mat__next, .page__next) { background: transparent !important; color: #0f2a20 !important; box-shadow: inset 0 0 0 1px rgba(15, 42, 32, .4) !important; }
+@media (hover: hover) {
+  :root :is(.mat__next, .page__next):hover { background: var(--lime) !important; color: var(--deep) !important; box-shadow: inset 0 0 0 1px var(--lime) !important; }
+}
