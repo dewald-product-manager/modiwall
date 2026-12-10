@@ -599,7 +599,7 @@ box.addEventListener('close', () => home(false));
 }
 const book = $('[data-book]');
 if (book) {
-if (reduced) book.classList.add('is-flat');
+if (reduced || matchMedia('(max-width: 800px)').matches) book.classList.add('is-flat');
 else import('./book.js?v=b08f4114').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
 const visit = $('[data-visit]');

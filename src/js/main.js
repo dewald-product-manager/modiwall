@@ -672,7 +672,8 @@ if (shots.length) {
 /* ---- the journal as a book ---- */
 const book = $('[data-book]');
 if (book) {
-  if (reduced) book.classList.add('is-flat');
+  // on a phone the journal opens on a picture instead (see ui.css): the book is a large screen's pleasure, and heavy
+  if (reduced || matchMedia('(max-width: 800px)').matches) book.classList.add('is-flat');
   else import('./book.js').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
 
