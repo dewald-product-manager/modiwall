@@ -820,3 +820,21 @@ if (!reduced) {
     rise.observe(img);
   }), { timeout: 600 });
 }
+
+/* ---- back to the top: it comes in once the first screen is behind, its ring filling as the page is read ---- */
+const totop = $('.totop');
+if (totop) {
+  let tick = 0;
+  const upd = () => {
+    tick = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    totop.classList.toggle('on', scrollY > innerHeight * 0.9);
+    totop.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+  };
+  addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(upd); }, { passive: true });
+  upd();
+  totop.addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    $('a, button', $('.top'))?.focus({ preventScroll: true });
+  });
+}
