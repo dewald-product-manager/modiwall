@@ -784,9 +784,9 @@ body:has(.com) .reach-fab { display: none; }
 @media (max-width: 1020px) {
   :root .tabs { display: none !important; }
   :root body { padding-bottom: 0; }
-  :root .top__in { grid-template-columns: auto 1fr auto auto; column-gap: .55rem; }
-  :root .top__quote { grid-column: 3; }
-  :root .top__burger { display: block; grid-column: 4; width: 2.75rem; height: 2.75rem; margin-right: -.45rem; color: #f3eee4; }
+  :root .top__in { grid-template-columns: auto 1fr auto; column-gap: .55rem; }
+  :root .top__quote { display: none !important; }
+  :root .top__burger { display: block; grid-column: 3; width: 2.75rem; height: 2.75rem; margin-right: -.45rem; color: #f3eee4; }
   :root .top__burger i { left: .65rem; right: .65rem; height: 1.5px; }
   :root .top__burger i:first-child { transform: translateY(-4px); }
   :root .top__burger i + i { transform: translateY(4px); }
@@ -809,4 +809,21 @@ body:has(.com) .reach-fab { display: none; }
   :root .reach-fab a { width: 3.1rem; height: 3.1rem; }
   :root .totop { display: none !important; }
   :root.menu-open .reach-fab { opacity: 0; visibility: hidden; }
+}
+
+/* Phones, clearer over the foliage: a deeper shade behind the hero words and a soft shadow under them, the small type a
+   step heavier, and every icon drawn with a firmer line (arrows, menu, WhatsApp) */
+@media (max-width: 760px) {
+  :root .ph--home .ph__img::after {
+    background: linear-gradient(180deg, rgba(4, 22, 15, .62) 0%, rgba(4, 22, 15, .56) 36%, rgba(4, 22, 15, .62) 64%, rgba(4, 22, 15, .86) 100%) !important; }
+  :root .ph--home .ph__t { text-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 2px 22px rgba(0, 0, 0, .4); }
+  :root .ph--home .ph__kick { font-weight: 600; color: #fff; }
+  :root .ph--home .lede { font-weight: 500; color: #fff; }
+  :root .ph--home .link { font-weight: 600; color: #fff; }
+  :root .link::after { opacity: 1; height: 9px; width: 1.6rem;
+    clip-path: polygon(0 3.5px, calc(100% - 6px) 3.5px, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, calc(100% - 6px) 5.5px, 0 5.5px); }
+  :root .top__burger i { height: 2px; }
+  :root .reach-fab a { background: rgba(6, 30, 22, .92); box-shadow: inset 0 0 0 1.5px var(--lime), 0 10px 24px -10px rgba(0, 0, 0, .7); }
+  :root .reach-fab svg { stroke-width: 2; width: 1.45rem; height: 1.45rem; }
+  :root .menu__reach svg, :root .menu svg { stroke-width: 1.8; }
 }
