@@ -427,12 +427,12 @@
   "src": "billboard-road.avif",
   "alt": "Inverroche billboard with a living wall stepping up its left edge"
  },
- "site-below": {
-  "src": "site-below.avif",
-  "alt": "Vessels on a wall before planting, seen from below"
+ "site-tanks": {
+  "src": "site-tanks.avif",
+  "alt": "Eight Modiwall panels standing on their tanks of pebbles, before the first plant"
  },
- "site-vessels": {
-  "src": "site-vessels.avif",
-  "alt": "Rows of empty Modiwall vessels on their panels, before planting"
+ "site-arrive": {
+  "src": "site-arrive.avif",
+  "alt": "Modiwall panels leaning against a charcoal garden wall beside a pool, before they are hung"
  }
 }

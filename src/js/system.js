@@ -53,7 +53,7 @@ class Mesh {
     return this;
   }
   /* an arc swept along x or y: round rails, sockets, pipes */
-  tube(axis, a, b, p, q, r, a0 = 0, a1 = 2 * PI, n = 20) {
+  tube(axis, a, b, p, q, r, a0 = 0, a1 = 2 * PI, n = 36) {
     const base = this.v.length / 8;
     for (const [e, t] of [[0, a], [1, b]]) for (let k = 0; k <= n; k++) {
       const th = a0 + ((a1 - a0) * k) / n;
@@ -122,7 +122,7 @@ async function moulded() {
 function panelFar() {
   const m = new Mesh();
   m.box(-0.15, 0.15, 0.22, 5.04, 5.04, 0.4, 0.03).box(0, 0, 0.48, 4.6, 4.6, 0.04, 0.02);
-  return m.tube('y', -2.36, 2.36, 2.62, 0.25, 0.17, 0, 2 * PI, 12).tube('x', -2.36, 2.36, -2.62, 0.25, 0.17, 0, 2 * PI, 12);
+  return m.tube('y', -2.36, 2.36, 2.62, 0.25, 0.17, 0, 2 * PI, 24).tube('x', -2.36, 2.36, -2.62, 0.25, 0.17, 0, 2 * PI, 24);
 }
 function vesselFar(rim) {
   const m = new Mesh();

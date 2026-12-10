@@ -139,11 +139,11 @@ if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=7d62a8da')).then((m) => m.initSystem(system));
+quiet(system, 1.1).then(() => import('./system.js?v=55b4c2df')).then((m) => m.initSystem(system));
 }, { rootMargin: '260% 0px' });
 near.observe(system);
 if (system.getBoundingClientRect().top < innerHeight * 2.2) {
-const go = () => import('./system.js?v=7d62a8da').then((m) => m.prime().catch(() => {}));
+const go = () => import('./system.js?v=55b4c2df').then((m) => m.prime().catch(() => {}));
 if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 }
 }

@@ -1385,30 +1385,29 @@
   "fallback": 960,
   "avg": "#9c9b9a"
  },
- "site-below": {
-  "alt": "Vessels on a wall before planting, seen from below",
-  "w": 2016,
-  "h": 1512,
+ "site-tanks": {
+  "alt": "Eight Modiwall panels standing on their tanks of pebbles, before the first plant",
+  "w": 1024,
+  "h": 768,
   "widths": [
    480,
-   960,
-   1440,
-   2016
+   960
   ],
   "fallback": 960,
-  "avg": "#757672"
+  "avg": "#918e85"
  },
- "site-vessels": {
-  "alt": "Rows of empty Modiwall vessels on their panels, before planting",
-  "w": 2016,
-  "h": 1512,
+ "site-arrive": {
+  "alt": "Modiwall panels leaning against a charcoal garden wall beside a pool, before they are hung",
+  "w": 4000,
+  "h": 3000,
   "widths": [
    480,
    960,
    1440,
-   2016
+   2048,
+   2880
   ],
   "fallback": 960,
-  "avg": "#7a7772"
+  "avg": "#6a897a"
  }
 }
