@@ -15,7 +15,7 @@ function swipe(row, items, after, label) {
   const bar = document.createElement('div');
   bar.className = 'swipe';
   bar.setAttribute('aria-hidden', 'true');
-  bar.innerHTML = html(`<span class="swipe__n">01</span><i class="swipe__l"><i></i></i><span class="swipe__t">${pad(n)}</span><span class="swipe__hint">${label}<svg class="ico" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></span>`);
+  bar.innerHTML = html(`<span class="swipe__n">01</span><i class="swipe__l"><i></i></i><span class="swipe__t">${pad(n)}</span><span class="swipe__hint">${label}<svg class="ico" viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>`);
   after.after(bar);
   const num = bar.querySelector('.swipe__n');
   const fill = bar.querySelector('.swipe__l i');

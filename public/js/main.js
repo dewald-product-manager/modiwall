@@ -167,7 +167,7 @@ if (document.readyState === 'complete') go(); else addEventListener('load', go, 
 }
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
 const el = $(sel);
-if (el) import('./home.js?v=c9e08c79').then((m) => m[fn](el));
+if (el) import('./home.js?v=340430df').then((m) => m[fn](el));
 }
 const peek = $('[data-peeks]');
 if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -220,7 +220,7 @@ m.classList.toggle('in', e.isIntersecting);
 m.classList.toggle('lg-go', e.isIntersecting && !reduced);
 }, { threshold: 0.35 }).observe(m));
 if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-import('./pointer.js?v=d12dba0f').then((m) => m.initPointer());
+import('./pointer.js?v=4d965b28').then((m) => m.initPointer());
 }
 const mat = $('[data-mat]');
 if (mat) {
@@ -405,7 +405,7 @@ svg.setAttribute('viewBox', '0 0 256 256');
 svg.setAttribute('class', 'ico');
 svg.setAttribute('aria-hidden', 'true');
 const path = document.createElementNS(ns, 'path');
-path.setAttribute('d', 'M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z');
+path.setAttribute('d', 'M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z');
 svg.append(path);
 a.append(svg);
 if (getComputedStyle(host).position === 'static') host.classList.add('has-next');
