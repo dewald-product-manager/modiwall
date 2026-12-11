@@ -1,5 +1,6 @@
 /* One heartbeat for every moving thing on the page. Each frame: the page scrolls, positions are read once, every scene
-   on screen draws. Nothing else asks the browser to lay the page out while it is moving. */
+   on screen draws. Nothing else asks the browser to lay the page out while it is moving; and when nothing moves, it
+   rests, and the machine with it. */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const root = document.documentElement;
@@ -7,7 +8,7 @@ const root = document.documentElement;
 /* a modest machine, or a visitor saving data: fewer pixels from the start, and the browser's own scrolling */
 const nav = navigator;
 export const weak = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4 || !!nav.connection?.saveData;
-export const page = { y: scrollY, w: innerWidth, h: innerHeight, v: 0, sharp: weak ? 0.75 : 1, hz: 60, busy: false, slow: false, cap: weak ? 1 : 1.5 };
+export const page = { y: scrollY, w: innerWidth, h: innerHeight, v: 0, sharp: weak ? 0.75 : 1, hz: 60, busy: false, still: false, slow: false, cap: weak ? 1 : 1.5 };
 if (weak) root.classList.add('is-weak');
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /* starts and ends with no speed and no jolt */
@@ -30,7 +31,10 @@ export function follow(s, to, dt, lag) {
 
 /* where things sit on the page, measured only when the page changes shape */
 const boxes = new Map();
+const SETTLE = 1700; // how long after the last hand, wheel or key everything has come to rest
 let stale = false;
+let until = 0;
+let end = 0; // the furthest the page scrolls
 function measure(el, b) {
   const r = el.getBoundingClientRect();
   b.top = r.top + scrollY;
@@ -49,6 +53,7 @@ export function box(el) {
 }
 const changed = () => {
   stale = true;
+  until = performance.now() + SETTLE;
   wake();
 };
 new ResizeObserver(changed).observe(document.body);
@@ -57,46 +62,61 @@ addEventListener('resize', changed);
 const scenes = new Set();
 let raf = 0;
 let then = 0;
-/* draws while `el` is on screen: fn(dt, t, how far el's top is below the top of the window, its height) */
+/* draws while `el` is on screen: fn(dt, t, how far el's top is below the top of the window, its height). A scene whose
+   fn returns true is moving of itself (water, leaves, a page being printed) and is given the next frame; the rest are
+   drawn while something is being moved, and for as long after as they need to settle */
 export function scene(el, fn) {
   const s = { el, fn, on: false };
   box(el);
   scenes.add(s);
   new IntersectionObserver((es) => {
     s.on = es[es.length - 1].isIntersecting;
-    wake();
+    if (s.on) stir();
   }).observe(el);
 }
 export function wake() {
   if (!raf) raf = requestAnimationFrame(beat);
 }
+function stir() {
+  until = performance.now() + SETTLE;
+  for (const s of scenes) if (s.on) return wake();
+}
+for (const k of ['scroll', 'pointermove', 'pointerdown', 'pointerup', 'touchmove', 'keydown']) addEventListener(k, stir, { passive: true });
 
-/* ---- the wheel moves the page with weight (mouse only) ---- */
+/* ---- a mouse's wheel moves the page with weight; a trackpad is smooth of itself and is left to the browser ---- */
 const wheel = { x: scrollY, v: 0 };
 let goal = null;
 let held = false;
 /* the wheel is held still (and its glide dropped) while the page is carried somewhere under a veil */
 export function hush(on) { held = on; goal = null; }
 if (!reduced && fine && !weak) {
+  let at = 0;
+  let pad = false; // this run of the wheel is a trackpad's: its steps are fine, never whole notches
+  let over = null; // what the pointer was last over, and the panes round it that scroll by themselves
+  let panes = [];
   addEventListener('wheel', (e) => {
+    if (e.timeStamp - at > 180) pad = false;
+    at = e.timeStamp;
+    if (e.deltaMode === 0 && e.wheelDeltaY && e.wheelDeltaY % 120) pad = true;
+    if (pad && !held) { goal = null; return; }
     if (page.slow && goal === null) return; // a machine that cannot keep up scrolls the browser's own way
     if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (held) return e.preventDefault();
     if (e.target.closest('dialog[open], textarea, select, .menu, [data-native-scroll]')) return;
     // a pane of its own under the pointer (the quote form's column) scrolls itself while it still can
-    for (let n = e.target; n && n !== document.body && n !== root; n = n.parentElement) {
-      if (n.scrollHeight <= n.clientHeight + 1) continue;
-      const oy = getComputedStyle(n).overflowY;
-      if (oy !== 'auto' && oy !== 'scroll') continue;
-      if (e.deltaY > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0) { goal = null; return; }
+    if (e.target !== over) {
+      over = e.target;
+      panes = [];
+      for (let n = over; n && n !== document.body && n !== root; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowY)) panes.push(n);
     }
+    for (const n of panes) if (e.deltaY > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0) { goal = null; return; }
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
     if (goal === null) {
       wheel.x = goal = scrollY;
       wheel.v = 0;
     }
-    goal = clamp(goal + e.deltaY * unit, 0, root.scrollHeight - innerHeight);
+    goal = clamp(goal + e.deltaY * unit, 0, end ||= root.scrollHeight - innerHeight);
     wake();
   }, { passive: false });
   // anything else that scrolls (keyboard, scrollbar, anchors) takes over at once
@@ -159,24 +179,25 @@ function beat(t) {
     scrollTo({ top: wheel.x, behavior: 'instant' });
     if (wheel.x === goal) goal = null;
   }
-  const y = scrollY;
-  page.v += ((y - page.y) / dt - page.v) * (1 - Math.exp(-dt / 90));
-  page.y = y;
+  const y = page.y = scrollY;
   if (stale) {
     stale = false;
     page.w = innerWidth;
     page.h = innerHeight;
+    end = root.scrollHeight - innerHeight;
     boxes.forEach((b, el) => measure(el, b));
   }
-  let busy = goal !== null;
+  page.still = goal === null && t > until;
+  let on = goal !== null;
+  let more = on;
   for (const s of scenes) {
     if (!s.on) continue;
-    busy = true;
+    on = true;
     const b = boxes.get(s.el);
-    s.fn(dt, t, b.top - y, b.height);
+    if (s.fn(dt, t, b.top - y, b.height) === true) more = true;
   }
-  page.busy = busy;
-  if (busy) {
+  page.busy = more || (on && !page.still);
+  if (page.busy) {
     watch(real);
     wake();
   } else then = 0;

@@ -1,5 +1,5 @@
 /* One visit to a wall, from the first look to the last sweep: our own hands, filmed, and the sheet they fill in. */
-import { page, scene as onScreen, box, follow, clamp, smooth } from './frame.js';
+import { page, scene as onScreen, box, follow, clamp, smooth, weak } from './frame.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -8,6 +8,7 @@ export function initVisit(sec) {
   const views = [...sec.querySelectorAll('[data-visit-v]')];
   const tasks = [...sec.querySelectorAll('[data-visit-task]')];
   const marks = [...sec.querySelectorAll('[data-visit-at]')];
+  const line = sec.querySelector('.visit__m');
   const N = says.length;
   let now = -1;
   const go = (k) => {
@@ -37,15 +38,18 @@ export function initVisit(sec) {
       s.classList.toggle('on', i === k);
       s.classList.toggle('gone', i < k);
     });
+    views.forEach((w, i) => w.classList.toggle('is-now', i === k));
     tasks.forEach((t) => t.classList.toggle('done', Number(t.dataset.visitTask) <= k));
     marks.forEach((m, i) => (i === k ? m.setAttribute('aria-current', 'step') : m.removeAttribute('aria-current')));
   };
-  // the three films are short: all of them are buffered before the visit is reached, so none waits on its poster
+  // the three films are short: on a large screen all of them are buffered before the visit is reached, so none waits on its
+  // poster. On a phone only the first is; the next is sent for as the part before it begins, so no one pays for a film unseen
+  const light = weak || matchMedia('(max-width: 800px)').matches;
   const near = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     near.disconnect();
-    views.forEach((w, i) => load(i));
-  }, { rootMargin: '150% 0px' });
+    views.forEach((w, i) => (i === 0 || !light) && load(i));
+  }, { rootMargin: light ? '60% 0px' : '150% 0px' });
   if (!reduced) near.observe(sec);
   sec.classList.add('is-ready');
   const key = views.map(() => -1);
@@ -64,7 +68,7 @@ export function initVisit(sec) {
       w.style.visibility = inn > 0.001 && out < 0.999 ? 'visible' : 'hidden';
       w.firstElementChild.style.transform = `translate3d(0,${((1 - inn) * 12 - out * 6).toFixed(2)}%,0) scale(${(1.14 - inn * 0.1 + out * 0.03).toFixed(4)})`;
     });
-    sec.style.setProperty('--p', p.toFixed(4));
+    if (line) line.style.setProperty('--p', p.toFixed(4));
   };
   if (reduced) {
     const still = () => {
@@ -78,6 +82,7 @@ export function initVisit(sec) {
     return;
   }
   new IntersectionObserver(([e]) => {
+    sec.classList.toggle('is-off', !e.isIntersecting);
     const v = views[now]?.querySelector('video');
     if (!v) return;
     if (e.isIntersecting) v.play().catch(() => {});

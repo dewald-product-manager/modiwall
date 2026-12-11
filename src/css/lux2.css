@@ -1,7 +1,4 @@
 /* Second finishing layer: the strong face, readable lists, the walk, logos by lamplight, the commission. */
-@font-face { font-family: Jost; src: url(../fonts/jost.woff2) format('woff2'); font-display: swap; }
-:root { --strong: Jost, 'Jost Fallback', 'Century Gothic', sans-serif; }
-
 /* ---- one letter in two weights: light for the big lines, regular wherever something is being said plainly ---- */
 .head h2, .split__head h2, .rows h3, .who h3, .press b, .award__t h3, .evid h3, .pieces h3, .faq summary, .section-cut li b, .sys__steps h3, .cards b, .spec b, .h-page, .sent h2, .compare thead th { font-family: var(--strong); font-weight: 400; letter-spacing: -.012em; }
 .head { border-top: 0; padding-top: 0; align-items: end; }
@@ -44,8 +41,6 @@
 
 /* ---- openings ---- */
 .ph__t { padding-bottom: clamp(5rem, 9vw, 8rem); align-self: end; }
-.ph__img img { animation: settle2 2.6s var(--ease) both, breathe 26s 2.6s ease-in-out infinite alternate; }
-@keyframes breathe { to { transform: scale(1.09) translate(-1.2%, 1%); } }
 .ph__img::after { background: linear-gradient(90deg, var(--night) 0, rgba(6, 37, 28, .8) 22%, rgba(6, 37, 28, .06) 62%), linear-gradient(0deg, rgba(4, 27, 20, .92), transparent 46%), linear-gradient(180deg, rgba(4, 27, 20, .62), transparent 24%); }
 @media (max-width: 800px) { .ph__t { padding-bottom: 7rem; } }
 
@@ -114,7 +109,7 @@
 .ph::after { content: ''; position: absolute; z-index: 3; right: -7rem; bottom: -10rem; width: clamp(18rem, 36vw, 44rem); aspect-ratio: 1; background: url(../img/fore-b.webp) 50% / contain no-repeat; transform: scaleX(-1); translate: calc(var(--px, 0) * -90px) calc(var(--py, 0) * -50px); pointer-events: none; }
 .ph { overflow: clip; }
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .ph::after { animation: nearer linear both; animation-timeline: scroll(); animation-range: 0 100vh; } } }
-@keyframes nearer { from { margin-bottom: 0; transform: scaleX(-1); } to { transform: scaleX(-1) translateY(-16rem) scale(1.25); } }
+@keyframes nearer { from { transform: scaleX(-1); } to { transform: scaleX(-1) translateY(-16rem) scale(1.25); } }
 
 /* ---- the walk ---- */
 .hall { --len: 20; --end: 0; --say: 1; position: relative; color: #fff; height: calc(var(--len) * 74vh + 100vh); background: #060f0c; }

@@ -1,6 +1,6 @@
 # Modiwall website
 
-Static site in plain HTML, CSS and JavaScript. No frameworks, no cookies. Typefaces are Jost (light and regular) (statements and list titles) and Montserrat (text), from Google Fonts, served from this site.
+Static site in plain HTML, CSS and JavaScript. No frameworks, no cookies. Typefaces are Cormorant (statements and list titles) and Montserrat (text), from Google Fonts, served from this site. The font files are cut down to English and the common Western European accents; a letter outside those falls back to a system font.
 
 | Folder | What it holds |
 | --- | --- |
@@ -58,5 +58,13 @@ visitor and for the whole site, and header-injection protection. Visualiser phot
 HSTS is not on the browser preload list. Add `; preload` to the header and submit at hstspreload.org only once every
 subdomain of modiwall.com (mail, webmail, anything else) serves HTTPS, because it is very slow to undo.
 
-Every page shares its opening photo on social media (`img/share-*.jpg`, made by `python tools/images.py og`); the home page
-uses `img/og.jpg`.
+Every page and every story has a picture of its own for shared links (`img/share-*.jpg`, made by `python tools/images.py --shares`);
+a page without a photo uses `img/og.jpg`.
+
+## What the build does for speed
+
+- `tools/css.mjs` drops the styles nothing uses, `tools/js.mjs` packs the scripts. After a change to either, `node tools/csscheck.mjs`
+  compares every element of every page under the whole stylesheet and the packed one.
+- A photo is served at the size the screen needs. `{{img name}}`, `{{eager name}}` (the page's opening), `{{tall name}}` (an upright crop on
+  an upright screen) and `{{phone name}}` (an upright crop on a phone) in a page become the right markup. The crops are in `tools/images.json`.
+- `tools/mesh.py` packs the 3D parts.

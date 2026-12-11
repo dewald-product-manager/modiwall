@@ -54,7 +54,7 @@ RewriteRule \.(php\d?|phtml|phar|cgi|pl)(/|$) - [F,L]
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "accelerometer=(self), gyroscope=(self), magnetometer=(), camera=(), microphone=(), geolocation=(), display-capture=(), payment=(), usb=(), browsing-topics=()"
+  Header always set Permissions-Policy "accelerometer=(), gyroscope=(), magnetometer=(), camera=(), microphone=(), geolocation=(), display-capture=(), payment=(), usb=(), browsing-topics=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Cross-Origin-Resource-Policy "same-site"
   Header always set X-Permitted-Cross-Domain-Policies "none"
@@ -72,9 +72,17 @@ RewriteRule \.(php\d?|phtml|phar|cgi|pl)(/|$) - [F,L]
   <FilesMatch "\.(css|js|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  # photos keep their name when replaced, so refresh them monthly
-  <FilesMatch "\.(avif|webp|jpg|png|svg|ico)$">
+  # photos, films and the 3D parts keep their name when replaced, so refresh them monthly
+  <FilesMatch "\.(avif|webp|jpg|png|svg|ico|mp4|bin)$">
     Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=604800"
+  </FilesMatch>
+  # a picture may be shown elsewhere: in an email signature, a search result, a shared link. Nothing else may
+  <FilesMatch "\.(avif|webp|jpg|png|svg|ico)$">
+    Header always set Cross-Origin-Resource-Policy "cross-origin"
+  </FilesMatch>
+  # what search engines and phones read of the site as a whole
+  <FilesMatch "\.(xml|txt|webmanifest)$">
+    Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
 </IfModule>
 

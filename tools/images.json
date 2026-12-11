@@ -33,7 +33,14 @@
    2250
   ],
   "q": 53,
-  "hero": true
+  "hero": true,
+  "widths": [
+   480,
+   768,
+   960,
+   1200,
+   1440
+  ]
  },
  "courtyard-frame": {
   "src": "courtyard-frame.avif",
@@ -43,6 +50,22 @@
   "src": "home-table.avif",
   "alt": "Trailing living wall beside a timber dining table"
  },
+ "home-table-phone": {
+  "src": "home-table.avif",
+  "alt": "Trailing living wall beside a timber dining table",
+  "crop": [
+   727,
+   0,
+   2153,
+   2161
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
+ },
  "inverroche": {
   "src": "inverroche.avif",
   "alt": "Green wall on the Inverroche stand in a retail concourse"
@@ -51,9 +74,41 @@
   "src": "pool.avif",
   "alt": "Living walls between stone pillars along a swimming pool"
  },
+ "pool-phone": {
+  "src": "pool.avif",
+  "alt": "Living walls between stone pillars along a swimming pool",
+  "crop": [
+   304,
+   0,
+   1424,
+   1697
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
+ },
  "bathroom": {
   "src": "bathroom.avif",
   "alt": "Living wall behind glass in a marble bathroom"
+ },
+ "bathroom-phone": {
+  "src": "bathroom.avif",
+  "alt": "Living wall behind glass in a marble bathroom",
+  "crop": [
+   728,
+   0,
+   2153,
+   2159
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
  },
  "skylight": {
   "src": "skylight.avif",
@@ -75,6 +130,22 @@
   "src": "lounge-art.avif",
   "alt": "Living wall in a lounge with framed portraits and a red rug"
  },
+ "lounge-art-phone": {
+  "src": "lounge-art.avif",
+  "alt": "Living wall in a lounge with framed portraits and a red rug",
+  "crop": [
+   425,
+   0,
+   1851,
+   2161
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
+ },
  "retirement-entrance": {
   "src": "retirement-entrance.avif",
   "alt": "Living wall on a stone plinth at a retirement village entrance"
@@ -89,6 +160,7 @@
  },
  "sofa": {
   "src": "sofa.avif",
+  "share": [0.5, 0.2],
   "alt": "Living wall seen through steel-framed glass behind a curved sofa"
  },
  "spa-pool": {
@@ -131,6 +203,22 @@
   "src": "piano.avif",
   "alt": "Living wall framing a window beside an upright piano"
  },
+ "piano-phone": {
+  "src": "piano.avif",
+  "alt": "Living wall framing a window beside an upright piano",
+  "crop": [
+   678,
+   0,
+   2203,
+   2310
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
+ },
  "billboard": {
   "src": "billboard.avif",
   "alt": "Technician on ropes planting a living billboard"
@@ -155,6 +243,26 @@
  "art-mixed": {
   "src": "art-mixed.avif",
   "alt": "Mixed-foliage artificial green wall with variegated leaves"
+ },
+ "art-mixed-tall": {
+  "src": "art-mixed.avif",
+  "alt": "Mixed-foliage artificial green wall with variegated leaves",
+  "crop": [
+   270,
+   0,
+   1890,
+   2880
+  ],
+  "widths": [
+   480,
+   768,
+   960,
+   1200,
+   1440
+  ],
+  "q": 53,
+  "hero": true,
+  "source": true
  },
  "art-mezzanine": {
   "src": "art-mezzanine.avif",
@@ -206,11 +314,35 @@
    2736
   ],
   "q": 53,
-  "hero": true
+  "hero": true,
+  "widths": [
+   480,
+   768,
+   960,
+   1200,
+   1440,
+   1915
+  ]
  },
  "urns": {
   "src": "urns.avif",
   "alt": "Vertical garden of grasses and silver succulents beside three water urns and a stone wall"
+ },
+ "urns-phone": {
+  "src": "urns.avif",
+  "alt": "Vertical garden of grasses and silver succulents beside three water urns and a stone wall",
+  "crop": [
+   774,
+   0,
+   2107,
+   2020
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
  },
  "water-blade": {
   "src": "water-blade.avif",
@@ -231,6 +363,22 @@
  "glass-doors": {
   "src": "glass-doors.avif",
   "alt": "Living walls in a courtyard, seen from a dining table through folding glass doors"
+ },
+ "glass-doors-phone": {
+  "src": "glass-doors.avif",
+  "alt": "Living walls in a courtyard, seen from a dining table through folding glass doors",
+  "crop": [
+   328,
+   0,
+   1342,
+   1536
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
  },
  "fountain": {
   "src": "fountain.avif",
@@ -260,9 +408,41 @@
   "src": "atrium-water.avif",
   "alt": "Two living walls either side of a water feature in a glazed reception"
  },
+ "atrium-water-phone": {
+  "src": "atrium-water.avif",
+  "alt": "Two living walls either side of a water feature in a glazed reception",
+  "crop": [
+   497,
+   0,
+   1923,
+   2160
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
+ },
  "looking-up": {
   "src": "looking-up.avif",
   "alt": "Looking up along a living wall and a water feature to the ceiling of an atrium"
+ },
+ "looking-up-phone": {
+  "src": "looking-up.avif",
+  "alt": "Looking up along a living wall and a water feature to the ceiling of an atrium",
+  "crop": [
+   1267,
+   0,
+   2534,
+   1920
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true
  },
  "water-base": {
   "hq": true,
@@ -327,25 +507,110 @@
   "hq": true,
   "alt": "The Hollard wall in May 2019, newly planted"
  },
+ "year-2019-05-phone": {
+  "src": "year-2019-05.avif",
+  "alt": "The Hollard wall in May 2019, newly planted",
+  "crop": [
+   806,
+   0,
+   2073,
+   2112
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 48,
+  "source": true,
+  "soft": true
+ },
  "year-2019-08": {
   "src": "year-2019-08.avif",
   "hq": true,
   "alt": "The Hollard wall in August 2019"
+ },
+ "year-2019-08-phone": {
+  "src": "year-2019-08.avif",
+  "alt": "The Hollard wall in August 2019",
+  "crop": [
+   806,
+   0,
+   2073,
+   2112
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 48,
+  "source": true,
+  "soft": true
  },
  "year-2022-01": {
   "src": "year-2022-01.avif",
   "hq": true,
   "alt": "The Hollard wall in January 2022"
  },
+ "year-2022-01-phone": {
+  "src": "year-2022-01.avif",
+  "alt": "The Hollard wall in January 2022",
+  "crop": [
+   806,
+   0,
+   2073,
+   2112
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 48,
+  "source": true,
+  "soft": true
+ },
  "year-2023-04": {
   "src": "year-2023-04.avif",
   "hq": true,
   "alt": "The Hollard wall in April 2023"
  },
+ "year-2023-04-phone": {
+  "src": "year-2023-04.avif",
+  "alt": "The Hollard wall in April 2023",
+  "crop": [
+   806,
+   0,
+   2073,
+   2112
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 48,
+  "source": true,
+  "soft": true
+ },
  "year-2025-02": {
   "src": "year-2025-02.avif",
   "hq": true,
   "alt": "The Hollard wall in February 2025"
+ },
+ "year-2025-02-phone": {
+  "src": "year-2025-02.avif",
+  "alt": "The Hollard wall in February 2025",
+  "crop": [
+   806,
+   0,
+   2073,
+   2112
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 48,
+  "source": true,
+  "soft": true
  },
  "prod-panel": {
   "src": "render-panel.avif",
@@ -418,7 +683,16 @@
  },
  "hero-wall-tall": {
   "src": "hero-wall-tall.avif",
-  "alt": "Modiwall living wall of philodendron and ferns, densely planted in rows of black vessels"
+  "alt": "Modiwall living wall of philodendron and ferns, densely planted in rows of black vessels",
+  "widths": [
+   480,
+   768,
+   960,
+   1200,
+   1440,
+   2048,
+   2592
+  ]
  },
  "close-young": {
   "src": "close-young.avif",
@@ -475,6 +749,23 @@
  "care-corten": {
   "src": "care-corten.avif",
   "alt": "A Modiwall of succulents and silver foliage set into a corten wall in a garden",
+  "lift": 1.0
+ },
+ "care-corten-phone": {
+  "src": "care-corten.avif",
+  "alt": "A Modiwall of succulents and silver foliage set into a corten wall in a garden",
+  "crop": [
+   896,
+   0,
+   2304,
+   2133
+  ],
+  "widths": [
+   480,
+   768
+  ],
+  "q": 53,
+  "source": true,
   "lift": 1.0
  }
 }

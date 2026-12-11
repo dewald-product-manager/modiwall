@@ -22,19 +22,35 @@ function swipe(row, items, after, label) {
   let shown = -1;
   let raf = 0;
   const pics = items.map((it) => it.querySelector('picture, img'));
+  // the picture on show and the two after it are fetched before the hand reaches them
+  const ahead = (k) => items.slice(k, k + 3).forEach((it) => it.querySelectorAll('img[loading=lazy]').forEach((im) => { im.loading = 'eager'; }));
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting && narrow.matches) { o.disconnect(); ahead(0); } }, { rootMargin: '60% 0px' }).observe(row);
+  // where each picture sits in the row: measured when the row changes shape, never while it is being swiped
+  let max = 1;
+  let wide = 1;
+  let mids = [];
+  const measure = () => {
+    if (!narrow.matches) return;
+    wide = Math.max(1, row.clientWidth);
+    max = Math.max(1, row.scrollWidth - wide);
+    mids = items.map((it) => it.offsetLeft + it.offsetWidth / 2);
+  };
   const paint = () => {
     raf = 0;
     if (!narrow.matches) return;
-    const max = Math.max(1, row.scrollWidth - row.clientWidth);
-    const p = clamp(row.scrollLeft / max);
+    const left = row.scrollLeft;
+    const p = clamp(left / max);
     fill.style.transform = `scaleX(${((1 + p * (n - 1)) / n).toFixed(4)})`;
     const k = Math.round(p * (n - 1));
-    if (k !== shown) num.textContent = pad((shown = k) + 1);
+    if (k !== shown) {
+      if (shown >= 0) ahead(k);
+      num.textContent = pad((shown = k) + 1);
+    }
     if (p > 0.02) bar.classList.add('used');
     if (reduced) return;
-    const mid = row.scrollLeft + row.clientWidth / 2;
+    const mid = left + wide / 2;
     items.forEach((it, i) => {
-      const off = (it.offsetLeft + it.offsetWidth / 2 - mid) / row.clientWidth;
+      const off = (mids[i] - mid) / wide;
       if (Math.abs(off) > 1.4 || !pics[i]) return;
       pics[i].style.transform = `translate3d(${(off * -7).toFixed(2)}%,0,0) scale(1.14)`;
     });
@@ -42,11 +58,11 @@ function swipe(row, items, after, label) {
   row.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); }, { passive: true });
   const reset = () => {
     if (!narrow.matches) pics.forEach((pc) => pc && (pc.style.transform = ''));
+    measure();
     paint();
   };
   narrow.addEventListener('change', reset);
-  addEventListener('resize', () => { raf ||= requestAnimationFrame(paint); }, { passive: true });
-  reset();
+  new ResizeObserver(reset).observe(row);
   // the word goes once the row has been moved, or after a while on its own
   setTimeout(() => bar.classList.add('used'), 9000);
 }
@@ -58,6 +74,7 @@ export function rooms(sec) {
   const marks = [...sec.querySelectorAll('[data-room-go]')];
   const names = [...sec.querySelectorAll('[data-room-name]')];
   const line = sec.querySelector('[data-room-line]');
+  const head = sec.querySelector('[data-room-intro]');
   const end = sec.querySelector('[data-room-end]');
   const wide = () => page.w > 800;
   swipe(track, list, track, 'Swipe');
@@ -123,6 +140,13 @@ export function rooms(sec) {
   if (reduced) return;
   sec.classList.add('is-live');
   const cur = { x: -1, v: 0 };
+  // a number is written only where it is used, and only when it has changed
+  const told = new Map();
+  const put = (el, k, v) => {
+    let m = told.get(el);
+    if (!m) told.set(el, (m = {}));
+    if (m[k] !== v) el.style.setProperty(k, (m[k] = v));
+  };
   onScreen(sec, (dt, t, top, h) => {
     if (!wide()) return;
     const hd = hold();
@@ -135,10 +159,10 @@ export function rooms(sec) {
     // the last words come in as the house slows to its end, and stay
     const fin = span(f, 1 - he * 1.5, 1 - he * 0.45);
     const finS = span(f, 1 - he * 1.9, 1 - he * 0.6);
-    sec.style.setProperty('--open', open.toFixed(3));
-    sec.style.setProperty('--open-s', shade.toFixed(3));
-    sec.style.setProperty('--end', fin.toFixed(3));
-    sec.style.setProperty('--end-s', finS.toFixed(3));
+    put(head, '--open', open.toFixed(3));
+    put(head, '--open-s', shade.toFixed(3));
+    put(end, '--end', fin.toFixed(3));
+    put(end, '--end-s', finS.toFixed(3));
     end.classList.toggle('on', fin > 0.5);
     if (cur.x < 0) cur.x = to;
     const p = follow(cur, to, dt, 170);
@@ -156,7 +180,7 @@ export function rooms(sec) {
         best = k;
       }
       list[k].firstElementChild.style.transform = `translate3d(${(off * -7).toFixed(3)}%,0,0) scale(1.16)`; // the room behind its frame
-      list[k].style.setProperty('--in', clamp(1.25 - Math.abs(off) * 1.5).toFixed(3));
+      put(list[k], '--in', clamp(1.25 - Math.abs(off) * 1.5).toFixed(3));
     }
     line.style.transform = `scaleX(${p.toFixed(4)})`;
     // the room's name is not laid over the title or the last words; the list below still marks where you are
@@ -171,8 +195,8 @@ export function rooms(sec) {
   });
 }
 
-/* ---- on the record: each plate is uncovered from its foot as a page is turned, settles, and its caption is set
-   beside it line by line; once shown, it stays ---- */
+/* ---- on the record: each photograph comes clear once it is decoded, settles, and its caption is set beside it line by
+   line; once shown, it stays ---- */
 export function record(sec) {
   if (reduced) return;
   const pieces = [...sec.querySelectorAll('.rcd, .rec')];
@@ -180,10 +204,14 @@ export function record(sec) {
   const io = new IntersectionObserver((seen) => {
     for (const e of seen) {
       if (!e.isIntersecting) continue;
-      e.target.classList.add('is-in');
       io.unobserve(e.target);
+      const show = () => e.target.classList.add('is-in');
+      const img = e.target.querySelector('img');
+      if (!img || img.complete) { show(); continue; }
+      img.addEventListener('load', show, { once: true });
+      setTimeout(show, 1800);
     }
-  }, { rootMargin: '0px 0px -18% 0px', threshold: 0.12 });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
   pieces.forEach((p) => io.observe(p));
 }
 

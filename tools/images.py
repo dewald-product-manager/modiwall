@@ -3,7 +3,11 @@
 Replacing a photo: drop the HD file into src/originals/ with the SAME name, then
     python tools/images.py            (needs Pillow 11.3 or newer)
     node build.mjs
+Only what is not there yet (a new width, a new picture):  python tools/images.py --missing
+One width of everything again (its quality has changed):   python tools/images.py --again=768
+Only the pictures a shared link shows:                     python tools/images.py --shares
 """
+import io
 import json
 import os
 import re
@@ -13,11 +17,14 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src", "originals")
 OUT = os.path.join(ROOT, "public", "img")
-WIDTHS = {"photo": [480, 960, 1440, 2048, 2880], "plant": [320], "logo": [280]}
+WIDTHS = {"photo": [480, 768, 960, 1440, 2048, 2880], "plant": [320], "logo": [280]}
 
 os.makedirs(OUT, exist_ok=True)
 spec = json.load(open(os.path.join(ROOT, "tools", "images.json"), encoding="utf8"))
-only = set(sys.argv[1:])  # optional: names to rebuild
+missing = "--missing" in sys.argv
+again = next((int(a[8:]) for a in sys.argv if a.startswith("--again=")), 0)
+shares = "--shares" in sys.argv
+only = set(a for a in sys.argv[1:] if not a.startswith("--"))  # optional: names to rebuild
 manifest = {}
 
 
@@ -51,49 +58,71 @@ for key, v in spec.items():
     im = lift(im, v.get("lift", LIFT_PRODUCT if v.get("white") else LIFT if kind == "photo" else 1))
     if kind == "logo":
         im = trim(im)
-    widths = [w for w in WIDTHS[kind] if w <= im.width] or [im.width]
+    widths = v.get("widths") or [w for w in WIDTHS[kind] if w <= im.width] or [im.width]
     if v.get("xl") and im.width >= 3840:  # a picture that is crossed into, larger than the screen
         widths.append(3840)
-    if kind == "photo" and im.width < WIDTHS["photo"][-1] and im.width > widths[-1] * 1.12:
+    if kind == "photo" and "widths" not in v and im.width < WIDTHS["photo"][-1] and im.width > widths[-1] * 1.12:
         widths.append(im.width)
     fallback = min(widths, key=lambda w: abs(w - 960))
-    if not only or key in only:
+    if not shares and (not only or key in only):
         for w in widths:
             h = round(im.height * w / im.width)
             # the larger the picture, the closer its pixels stand, and the harder it can be packed
-            q = 60 if kind != "photo" else 66 if w <= 480 else 63 if w <= 960 else 60 if w <= 1440 else 57 if w <= 2048 else 53
-            if v.get("hq"):  # a hero that fills the screen: packed more lightly
+            # (768 is the phone's size, and stands there at twice the screen's own points)
+            q = 60 if kind != "photo" else 66 if w <= 480 else 57 if w == 768 else 63 if w <= 960 else 60 if w <= 1440 else 57 if w <= 2048 else 53
+            if v.get("hq") and w > 960:  # a hero that fills the screen: packed more lightly
                 q = min(80, q + 16)
             # a portrait crop is seen on a phone as closely as the widest size of its photo, so it is packed like that one
             q = v.get("q", q)
+            if (again and w != again) or (missing and os.path.exists(os.path.join(OUT, f"{key}-{w}.avif"))):
+                continue
             o = im.resize((w, h), Image.LANCZOS)
-            if kind == "photo" and w < im.width:
+            if kind == "photo" and w < im.width and not v.get("soft"):
                 o = o.filter(ImageFilter.UnsharpMask(.6, 38, 1))
             o.save(os.path.join(OUT, f"{key}-{w}.avif"), quality=q, speed=4)
-        im.resize((fallback, round(im.height * fallback / im.width)), Image.LANCZOS).save(
-            os.path.join(OUT, f"{key}-{fallback}.jpg"), quality=80, optimize=True, progressive=True)
+        # (a crop that is only ever a <source> of another picture needs no plain JPEG of its own)
+        if not v.get("source") and not again and not (missing and os.path.exists(os.path.join(OUT, f"{key}-{fallback}.jpg"))):
+            im.resize((fallback, round(im.height * fallback / im.width)), Image.LANCZOS).save(
+                os.path.join(OUT, f"{key}-{fallback}.jpg"), quality=80, optimize=True, progressive=True)
     avg = im.resize((1, 1), Image.BOX).getpixel((0, 0))
     manifest[key] = {
-        **{a: b for a, b in v.items() if a not in ("src", "crop", "white", "lift", "q")},
+        **{a: b for a, b in v.items() if a not in ("src", "crop", "white", "lift", "q", "soft", "source", "share")},
         "w": im.width, "h": im.height, "widths": widths, "fallback": fallback,
         "avg": "#%02x%02x%02x" % avg,
     }
 
 json.dump(manifest, open(os.path.join(ROOT, "src", "images.manifest.json"), "w", encoding="utf8"), indent=1)
 
-if not only or "og" in only:  # social share card
-    og = Image.open(os.path.join(SRC, "courtyard-bands.avif"))
-    og = ImageOps.fit(ImageOps.exif_transpose(og).convert("RGB"), (1200, 630), Image.LANCZOS)
-    og.save(os.path.join(OUT, "og.jpg"), quality=82, optimize=True)
 
-# a share card for every photo that opens a page ({{eager name}}), so a shared link shows that page
+def card(key, name):
+    """1200 x 630, as light as the picture on the page, and light enough to download that every app shows it (300 KB).
+    "share" in images.json says which part of the photo: [across, down], 0 to 1"""
+    v = spec[key]
+    im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, v["src"]))).convert("RGB")
+    if "crop" in v:
+        im = im.crop(v["crop"])
+    im = lift(ImageOps.fit(im, (1200, 630), Image.LANCZOS, centering=v.get("share", (.5, .5))), v.get("lift", LIFT))
+    for q in range(82, 50, -4):
+        b = io.BytesIO()
+        im.save(b, "JPEG", quality=q, optimize=True, progressive=True)
+        if b.tell() < 285_000:
+            break
+    open(os.path.join(OUT, name), "wb").write(b.getvalue())
+
+
+if shares or not missing and not again and (not only or "og" in only):  # the picture a link shows when its page has none
+    card("courtyard-bands", "og.jpg")
+
+# and one of its own for every page that opens with a photo ({{eager name}}) and every story (its "image")
 PAGES = os.path.join(ROOT, "src", "pages")
-leads = {n for f in os.listdir(PAGES) if f.endswith(".html")
-         for n in re.findall(r"\{\{eager\s+([\w-]+)", open(os.path.join(PAGES, f), encoding="utf8").read())}
+leads = set()
+for f in os.listdir(PAGES):
+    if f.endswith(".html"):
+        page = open(os.path.join(PAGES, f), encoding="utf8").read()
+        leads |= set(re.findall(r"\{\{eager\s+([\w-]+)", page) or re.findall(r'"image":\s*"([\w-]+)"', page[:page.find("-->")]))
 for key in sorted(leads & set(spec)):
+    if again or (missing and os.path.exists(os.path.join(OUT, f"share-{key}.jpg"))):
+        continue
     if not only or "og" in only or key in only:
-        im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, spec[key]["src"]))).convert("RGB")
-        if "crop" in spec[key]:
-            im = im.crop(spec[key]["crop"])
-        ImageOps.fit(im, (1200, 630), Image.LANCZOS).save(os.path.join(OUT, f"share-{key}.jpg"), quality=80, optimize=True)
+        card(key, f"share-{key}.jpg")
 print(len(manifest), "images ready")

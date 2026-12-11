@@ -1,0 +1,125 @@
+/* ==== Every screen: what a few shapes of screen need of their own (December 2026). Loaded last ==== */
+
+/* ---- a tablet held upright: the system's scene as on a phone, its words above the model and never over it ---- */
+@media (min-width: 801px) and (max-width: 1100px) and (max-aspect-ratio: 19 / 20) {
+  :root .sys__pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: start; gap: 0; padding-top: calc(var(--top) + 2.6rem); }
+  :root .sys h2 { margin-bottom: 1.6rem; }
+  :root .sys__steps { display: grid; max-width: 38rem; padding: 1.2rem 0 0; align-items: start; }
+  :root .sys__steps li { --n: 0; grid-area: 1 / 1; padding: 0; }
+  :root .sys__steps li:nth-child(2) { --n: 1; } :root .sys__steps li:nth-child(3) { --n: 2; } :root .sys__steps li:nth-child(4) { --n: 3; } :root .sys__steps li:nth-child(5) { --n: 4; }
+  :root .sys__steps h3 { position: static; opacity: 1; color: transparent; padding-bottom: .3rem; transition: color .25s; }
+  :root .sys__steps li.on h3 { color: inherit; }
+  :root .sys__steps h3::before, :root .sys__steps h3::after { top: 0; bottom: auto; left: calc(var(--n) * 20%); width: calc(20% - 6px); height: 2px; }
+  :root .sys__steps h3::after { transform: scaleX(var(--p, 0)); transform-origin: left; }
+  :root .sys__steps .more { position: static; height: auto; font-size: 1.1rem; line-height: 1.5; }
+}
+
+/* ---- a phone on its side: each scene a size smaller, so nothing runs under the bar or off the foot ---- */
+@media (max-height: 520px) and (min-width: 561px) and (max-width: 1020px) {
+  /* the system: the list and its words whole, beside the model */
+  :root .sys__pin { align-items: start; padding-top: calc(var(--top) + .4rem); padding-bottom: .6rem; }
+  :root .sys h2 { margin-bottom: .5rem; font-size: 1.7rem; white-space: nowrap; }
+  :root .sys__steps { max-width: 19rem; padding-bottom: 6.4rem; }
+  :root .sys__steps h3 { padding-block: .12rem; font-size: 1.02rem; }
+  :root .sys__steps .more { height: 6rem; font-size: .84rem; line-height: 1.45; }
+  /* the last words over the rooms */
+  :root .rooms2__end { padding-top: var(--top); padding-bottom: 3.4rem; }
+  :root .rooms2__end > div { gap: .7rem; }
+  :root .rooms2__end p { font-size: 1.6rem; }
+  /* the house: the words beside the picture, not above it */
+  :root .has-ch .ch__in, :root.has-ch .ch__in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  :root .ch__img { order: 0; }
+  :root.has-ch .ch__t { align-content: center; padding: calc(var(--top) + .4rem) 1.6rem 1rem var(--gut); gap: .6rem; }
+  :root .ch__t dl { display: none; }
+  /* one wall through the years: the year stands where the paragraph was */
+  :root .years__t .lede { display: none; }
+  :root .years__t h2 { font-size: 1.9rem; }
+  :root .years__d { bottom: 4.4rem; }
+  :root .years__d b { font-size: 1.9rem; }
+}
+
+/* ---- small phones ---- */
+@media (max-width: 400px) {
+  :root .visit__m button { font-size: .78rem; }
+  :root .com .dims { flex-wrap: nowrap; gap: .5rem; }
+  :root .com .dims .f { width: auto; flex: 1 1 5rem; max-width: 8.5rem; min-width: 0; }
+  :root .seg button { padding-inline: .85rem; font-size: .95rem; }
+}
+@media (max-width: 340px) {
+  :root .vis__tools > button { width: 2.6rem; min-width: 2.6rem; }
+  :root .vis__tools > .vis__shoot span { display: none; }
+}
+
+/* ---- the smallest words on the site are never under twelve pixels, and links set close together are given room for a thumb ---- */
+.filters__n { font-size: .75rem; }
+:root .sps .sp .sp__l { font-size: max(.7rem, 12px) !important; letter-spacing: .08em !important; line-height: 1.2; }
+:root .lit .cl__k { font-size: max(.7rem, 12px) !important; letter-spacing: .16em !important; line-height: 1.2; }
+:root .com__sum dt, :root .jy-own figcaption span, :root .jy__lanes { font-size: max(.7rem, 12px); letter-spacing: .18em; line-height: 1.2; }
+@media (max-width: 800px) { :root .swipe { font-size: .75rem; } :root .swipe__hint { font-size: .75rem; letter-spacing: .18em; } }
+@media (pointer: coarse) { :root .sps__cr li { line-height: 2.1; } :root .sps__cr li a { display: inline-block; padding-block: .2rem; } }
+
+/* ---- the floating buttons stand aside wherever the pinned scene's words reach the foot of the screen ---- */
+@media (max-height: 860px) { :root.in-scene :is(.reach-fab, .totop) { opacity: 0 !important; visibility: hidden !important; pointer-events: none; } }
+:root.in-scene .totop { opacity: 0 !important; visibility: hidden !important; pointer-events: none; }
+/* a scene with a row of names along its foot: on a laptop the buttons, which stand over the page's own margin there,
+   step out; on a tablet or a phone WhatsApp rises to stand above the row */
+.reach-fab, .totop { transition: opacity .45s ease, visibility 0s, transform .6s cubic-bezier(.22, 1, .36, 1); }
+@media (min-width: 1021px) and (max-width: 1520px) { :root.in-row :is(.reach-fab, .totop) { opacity: 0 !important; visibility: hidden !important; pointer-events: none; transition: opacity .4s, visibility 0s .4s; } }
+@media (max-width: 1020px) { :root.in-row .reach-fab:not(.away) { transform: translate3d(0, -3.9rem, 0); } }
+@media (max-width: 360px) { :root.in-row .reach-fab { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+/* ---- home on a phone: the three doors, their button clear of the name above it and its words on one line; and the arrow
+   beside "swipe" drawn as an arrow ---- */
+@media (max-width: 800px) {
+  :root .door__m { margin-top: 1rem; }
+  :root .swipe__hint svg { width: .95rem; height: .95rem; fill: currentColor; stroke: none; }
+}
+@media (max-width: 420px) { :root .door__m .btn { letter-spacing: .07em; white-space: nowrap; } }
+@media (max-width: 380px) { :root .door__m .btn { font-size: .72rem; letter-spacing: .05em; gap: .6rem; padding-left: 1rem; padding-right: .8rem; } }
+
+/* ---- see it on your wall, on a tablet: the arrow on to the next section leaves the corner to the button ---- */
+@media (max-width: 1020px) { :root .vis-top .page__next { display: none; } }
+
+/* ---- see it on your wall: nothing is laid out in view before there is something to see ---- */
+.vis:not(.is-ready) .vis__with { visibility: hidden; }
+
+/* ---- the years: the words over the leaves kept easy to read ---- */
+:root .years__vig { background: linear-gradient(90deg, rgba(3, 9, 6, .88), rgba(3, 9, 6, .66) 30%, rgba(3, 9, 6, .3) 48%, transparent 66%), linear-gradient(0deg, rgba(3, 9, 6, .82), transparent 34%), linear-gradient(180deg, rgba(3, 9, 6, .55), transparent 22%); }
+@media (max-width: 800px), (max-aspect-ratio: 1 / 1) { :root .years__vig { background: linear-gradient(0deg, rgba(3, 9, 6, .9), transparent 42%), linear-gradient(180deg, rgba(3, 9, 6, .9) 8%, rgba(3, 9, 6, .72) 30%, transparent 52%); } }
+
+/* ---- the quote on a laptop: the form begins clear of the header ---- */
+@media (min-width: 1021px) { :root .com.com .com__main { padding-top: calc(5.6rem + clamp(1.6rem, 4.6vh, 3.2rem)); } }
+
+/* ---- the footer: every name whole, and nothing beneath the button that goes back to the top ---- */
+@media (min-width: 1101px) and (max-width: 1480px) { :root .foot__soc { grid-template-columns: 1fr; } }
+@media (min-width: 1021px) and (max-width: 1520px) { :root .foot__base { padding-right: max(var(--gut), 6.5rem); } }
+:root .foot__base { align-items: center; }
+@media (min-width: 621px) and (max-width: 900px) {
+  :root .foot__reach { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(10rem, 30%) 1fr; }
+  :root .foot__ph { height: auto; min-height: 100%; }
+}
+/* the quote on a phone: the drawing sits right under the bar */
+@media (max-width: 1000px) { :root .com.is-one { padding-top: 62px; } :root .com.is-one .com__side { top: 62px; } }
+
+/* ---- a phone on its side: the openings, all their words on the first screen ---- */
+@media (max-height: 520px) and (max-width: 1020px) {
+  :root .ph .ph__t { padding-top: calc(var(--top) + 1rem); padding-bottom: 1.6rem; gap: .9rem; }
+  :root .ph.ph--sys .ph__t { padding-bottom: 1.6rem; }
+  :root .ph .ph__t h1 { font-size: clamp(2.1rem, 11.5vh, 3rem); max-width: 14em; }
+  :root .ph .ph__t .lede { max-width: 44ch; line-height: 1.45; }
+  :root .ph.ph--sys .ph__facts { display: none; }
+  :root .ph .open__acts { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
+  :root .ph .open__acts .btn { width: auto; }
+  :root .book.is-flat .book__intro::before { content: none; }
+  /* the drawing beside the quote scrolls with the form, at a size that can be read */
+  :root .com.is-one .com__side { position: relative; top: 0; height: 72svh; }
+}
+
+/* ---- very large screens: one visit's words keep to their own column, clear of the film ---- */
+@media (min-width: 1500px) {
+  :root .visit__t :is(h1, h2) { font-size: clamp(3.8rem, 4.5vw, 4.8rem); line-height: .94; }
+  :root .visit__t .lede { font-size: 1.6rem; }
+  :root .visit__w, :root .visit__l { height: min(74vh, 44rem, 100svh - 14rem); }
+  :root .visit__c li { font-size: 1.08rem; }
+}
+@media (min-width: 1241px) { :root .visit__pin { grid-template-rows: minmax(0, 1fr); } :root .visit__c { padding-block: clamp(1.4rem, 2.6vh, 2.4rem); gap: clamp(.6rem, 1.6vh, 1.2rem); } }

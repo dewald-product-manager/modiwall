@@ -3,7 +3,11 @@
      {{> partial}}                 include src/partials/partial.html
      {{img name | sizes | class}}  responsive <picture> from images.manifest.json
      {{eager name | sizes | class}} same, but high priority (above the fold)
+     {{tall name | sizes | class | its width there}}   same, but upright screens are given its upright sibling, name-tall
+     {{phone name | sizes | class | its width there}}  same, but phones are given the crop cut for them, name-phone
      {{js:expression}}             helper output, see `helpers` below            */
+import { minCss, slim } from './tools/css.mjs';
+import { minJs, said } from './tools/js.mjs';
 import { checkLinks } from './tools/links.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -20,55 +24,7 @@ mkdirSync(OUT, { recursive: true });
 cpSync('src/static', OUT, { recursive: true });
 
 /* ---- css + js ---- */
-const minCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}').trim();
-/* rules for things no page or script mentions are left out of the stylesheet. A selector goes only if it needs a class or
-   id whose name appears nowhere in the pages, partials, scripts or this build; what is inside :not(), :is() and the like
-   is never counted */
-const WORDS = new Set([...['src/pages', 'src/partials', 'src/js'].flatMap((d) => readdirSync(d).map((f) => read(`${d}/${f}`))), read('build.mjs')].join('\n').match(/[\w-]+/g));
-const STEMS = [...WORDS].filter((x) => /\w--?$/.test(x));
-const lives = (sel) => {
-  let s = sel, was;
-  do { was = s; s = s.replace(/:[\w-]+\([^()]*\)/g, ''); } while (s !== was);
-  return [...s.replace(/\[[^\]]*\]/g, '').matchAll(/[.#](-?[_a-zA-Z][\w-]*)/g)].every(([, x]) => WORDS.has(x) || STEMS.some((p) => x.startsWith(p)));
-};
-const split = (s) => {
-  const out = [];
-  let d = 0, from = 0;
-  for (let i = 0; i < s.length; i++) {
-    if ('(['.includes(s[i])) d++;
-    else if (')]'.includes(s[i])) d--;
-    else if (s[i] === ',' && !d) { out.push(s.slice(from, i)); from = i + 1; }
-  }
-  return [...out, s.slice(from)];
-};
-const purge = (s) => {
-  let out = '', i = 0;
-  while (i < s.length) {
-    let j = i, q = '';
-    for (; j < s.length; j++) {
-      const c = s[j];
-      if (q) { if (c === q) q = ''; } else if (c === '"' || c === "'") q = c;
-      else if (c === '{' || c === ';') break;
-    }
-    if (j >= s.length) { out += s.slice(i); break; }
-    if (s[j] === ';') { out += s.slice(i, j + 1); i = j + 1; continue; }
-    const head = s.slice(i, j);
-    let d = 1, k = j + 1;
-    for (q = ''; d && k < s.length; k++) {
-      const c = s[k];
-      if (q) { if (c === q) q = ''; } else if (c === '"' || c === "'") q = c;
-      else if (c === '{') d++;
-      else if (c === '}') d--;
-    }
-    const inner = s.slice(j + 1, k - 1);
-    if (/^\s*@(media|supports|layer|container)/.test(head)) { const p = purge(inner); if (p.trim()) out += `${head}{${p}}`; }
-    else if (/^\s*@/.test(head)) out += `${head}{${inner}}`;
-    else { const keep = split(head).filter(lives); if (keep.length) out += `${keep.join(',')}{${inner}}`; }
-    i = k;
-  }
-  return out;
-};
-const css = purge(minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui'].map((f) => `src/css/${f}.css`).filter(existsSync).map(read).join('\n')));
+const whole = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui', 'fit', 'move'].map((f) => `src/css/${f}.css`).map(read).join('\n'));
 // one bracket too few and everything after it is lost to some visitors, without a word
 for (const f of readdirSync('src/css')) {
   const t = read(`src/css/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '');
@@ -76,9 +32,7 @@ for (const f of readdirSync('src/css')) {
 }
 mkdirSync(`${OUT}/css`, { recursive: true });
 mkdirSync(`${OUT}/js`, { recursive: true });
-writeFileSync(`${OUT}/css/site.css`, css);
-const minJs = (s) => s.replace(/^\s*\/\*[\s\S]*?\*\/\s*$/gm, '').replace(/^\s*\/\/.*$/gm, '').replace(/^[ \t]+/gm, '').replace(/\n{2,}/g, '\n');
-const ver = { 'css/site.css': hash(css) };
+const ver = {};
 // A script's version is the hash of its output, which names the versions of what it imports,
 // so a change to wall.js also renews main.js and no cached copy keeps loading the old one.
 const built = new Set();
@@ -93,10 +47,32 @@ function buildJs(f, chain = []) {
   writeFileSync(`${OUT}/js/${f}`, body);
   built.add(f);
 }
-readdirSync('src/js').filter((f) => f.endsWith('.js')).forEach((f) => buildJs(f));
+// only what a page can come to load: these two, and whatever they import
+['boot.js', 'main.js'].forEach((f) => buildJs(f));
+// and not one of them with a slip in it: a script that cannot be read takes its whole scene with it
+for (const f of built) execFileSync(process.execPath, ['--check', `${OUT}/js/${f}`], { stdio: 'inherit' });
+
+/* ---- what a page asks for at once: the typefaces on its first screen, and the scripts main.js cannot start without ---- */
+// a typeface is kept by the browser for good, so its address carries the hash of what is in it
+const faces = Object.fromEntries(readdirSync('src/static/fonts').filter((f) => f.endsWith('.woff2')).map((f) => [f, hash(readFileSync(`src/static/fonts/${f}`))]));
+const dated = (s) => s.replace(/\bfonts\/([\w-]+\.woff2)(?!\?)/g, (m, f) => `${m}?v=${faces[f]}`);
+const UPRIGHT = ['projects-artificial-walls', 'plants', 'journal', 'privacy-policy', 'thank-you', '404']; // nothing on their first screen is in italics
+const FIRST = { 'get-a-quote': ['form', 'elevation'] }; // what a page is for should not wait for main.js to ask
+const early = (page) => [
+  ...['montserrat-var', 'cormorant-500-normal', ...(UPRIGHT.includes(page) ? [] : ['cormorant-400-italic'])].map((f) => dated(`<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`)),
+  ...['html', 'frame', ...(FIRST[page] ?? [])].map((f) => `<link rel="modulepreload" href="/js/${f}.js?v=${ver[`js/${f}.js`]}">`),
+].join('\n');
 
 /* ---- helpers ---- */
-function picture(name, sizes = '100vw', cls = '', eager = false) {
+// a width, or a list of them by width of screen, as dense screens are given it: the last pixels cost more than they show
+const dense = (list) => [[2.5, .62], [1.5, .8], [0, 1]].flatMap(([d, k]) => list.split(/,\s*/).map((x) => {
+  const [, when = '', size] = x.match(/^(\(.*\))?\s*(\S+)$/);
+  return [[when, d && `(min-resolution: ${d}dppx)`].filter(Boolean).join(' and '), k === 1 ? size : `calc(${size} * ${String(k).replace('0.', '.')})`].filter(Boolean).join(' ');
+})).join(', ');
+// use: "img", or "eager" on the first screen, or "tall" or "phone" where it is shown as an upright picture on an upright screen
+// (as: how wide it is drawn there)
+function picture(name, sizes = '100vw', cls = '', use = 'img', as = '') {
+  const eager = use === 'eager';
   const im = images[name];
   if (!im) throw new Error(`Unknown image: ${name}`);
   const fb = im.widths.includes(im.fallback) ? im.fallback : im.widths[0];
@@ -106,12 +82,15 @@ function picture(name, sizes = '100vw', cls = '', eager = false) {
   // on a phone the last pixels cost more to fetch than they show: dense screens are given about one and a half to the point
   const phone = sizes.split(',').at(-1).trim();
   const sz = `(max-width: 800px) and (min-resolution: 2.5dppx) calc(${phone} * .62), (max-width: 800px) and (min-resolution: 1.5dppx) calc(${phone} * .8), ${sizes}`;
-  // a picture with a portrait sibling (name-tall) gives tall screens that one instead of a crop of the wide one
-  // (a crop made only for an opening, marked hero, is not given to the same photo further down)
-  const t = images[`${name}-tall`]?.hero && !eager ? null : images[`${name}-tall`];
-  // it is drawn as tall as the screen (or as the vh the sizes give tall screens), so as wide as its own shape makes that
-  const tv = Math.round((+(sizes.match(/max-aspect-ratio:\s*4\/5\)\s*(\d+)vh/)?.[1] ?? 100) * (t?.w ?? 0)) / (t?.h || 1));
-  const tall = t ? `<source type="image/avif" media="(max-aspect-ratio: 4/5)" srcset="${t.widths.map((w) => `/img/${name}-tall-${w}.avif ${w}w`).join(', ')}" sizes="(min-resolution: 2.5dppx) calc(${tv}vh * .62), (min-resolution: 1.5dppx) calc(${tv}vh * .8), ${tv}vh">` : '';
+  // an upright screen is given an upright picture, where there is one, rather than a slice of the wide one; only where it
+  // is shown upright there, or it would be fetched as well as the wide one shown elsewhere on the page
+  const kin = use === 'phone' ? 'phone' : 'tall';
+  const t = use === 'img' ? null : images[`${name}-${kin}`];
+  if (!t && (use === 'phone' || use === 'tall')) throw new Error(`No ${name}-${kin} to show`);
+  // an opening is drawn as tall as the screen (or as the vh the sizes give tall screens), so as wide as its own shape makes that
+  const tv = as || `${Math.round((+(sizes.match(/max-aspect-ratio:\s*4\/5\)\s*(\d+)vh/)?.[1] ?? 100) * (t?.w ?? 0)) / (t?.h || 1))}vh`;
+  const on = kin === 'phone' ? '(max-width: 600px) and (orientation: portrait)' : '(max-aspect-ratio: 4/5)';
+  const tall = t ? `<source type="image/avif" media="${on}" srcset="${t.widths.map((w) => `/img/${name}-${kin}-${w}.avif ${w}w`).join(', ')}" sizes="${dense(tv)}">` : '';
   const tone = !im.kind && im.avg ? ` data-tone="${im.avg}"` : '';
   return `<picture${cls ? ` class="${cls}"` : ''}${tone}>${tall}<source type="image/avif" srcset="${set}" sizes="${sz}"><img src="/img/${name}-${fb}.jpg" width="${fb}" height="${h}" alt="${esc(im.alt)}" ${load} decoding="async"></picture>`;
 }
@@ -170,8 +149,28 @@ const ctaOf = (data) => {
   const [say, alt, href, role = CTA_ROLE[slug]] = data.cta ?? (slug ? CTA[CHAPTERS.find((c) => c[3].includes(slug))[0]] : CTA.page);
   return { say, alt, href, q: role ? `?role=${role}` : '' };
 };
+// a page's first heading, a span to each word, so its words can come up one after another with no script at all (see
+// move.css); it is still read out as one line
+const spelled = (inner) => {
+  const all = [];
+  let word = [], it = false;
+  for (const bit of inner.split(/(<\/?em>|\s+)/)) {
+    if (!bit) continue;
+    if (/^</.test(bit)) it = bit === '<em>';
+    else if (/^\s+$/.test(bit)) { if (word.length) all.push(word); word = []; } else word.push(it ? `<em>${bit}</em>` : bit);
+  }
+  if (word.length) all.push(word);
+  return all.map((w) => `<span class="w" aria-hidden="true"><span>${w.join('')}</span></span>`).join(' ');
+};
+const spell = (html) => html.replace(/(<section class="(?:ph|vis-top|wrap lost|open)\b[^"]*"[^>]*>(?:(?!<\/section>)[\s\S])*?)<h1((?: id="[^"]*")?)>([\s\S]*?)<\/h1>/, (_, before, at, inner) => `${before}<h1${at} class="words in" aria-label="${inner.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()}">${spelled(inner.trim())}</h1>`);
+
+// the plants on their own are shown small: each is offered at half the size as well
+const small = (html) => html.replace(/<img src="\/img\/plants\/(\w+)\.avif" width="720" height="720"/g, (_, n) => `<img src="/img/plants/${n}.avif" srcset="/img/plants/${n}-360.avif 360w, /img/plants/${n}.avif 720w" sizes="(max-width: 800px) 30vw, 14vw" width="720" height="720"`);
+
 const helpers = {
   cta: ctaOf,
+  // the small arrow at the foot of a page's opening, on to what follows it
+  onward: (id) => `<a class="mat__next page__next" href="#${id}" aria-label="On to the next section"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></svg></a>`,
   // the stories in their chapters, each carrying what the book sets on its pages
   index: () => CHAPTERS.map(([id, name, sub, slugs]) => `<section class="jg" id="${id}" aria-labelledby="${id}-h"><div class="jg__h"><h3 id="${id}-h">${name}</h3><p>${sub}</p>${id === 'plants' ? `<a class="link" href="/plants.html">Our plants</a><div class="jg__sp" aria-hidden="true">${['marble', 'bulb', 'fern', 'setc'].map((k) => `<img src="/img/plants/${k}.avif" width="720" height="720" alt="" loading="lazy" decoding="async">`).join('')}</div>` : ''}</div><ul class="jg__l">${slugs.map((slug, n) => {
     const p = postOf[slug];
@@ -190,20 +189,22 @@ const helpers = {
   clients: () => [['netcare', 'Netcare', 4.9, 600, 479], ['hollard', 'Hollard', 2.9, 600, 159], ['sun-city', 'Sun City', 3.9, 600, 237], ['virgin-active', 'Virgin Active', 4.2, 600, 286], ['old-mutual', 'Old Mutual', 2.35, 600, 132], ['bidvest', 'Bidvest TopTurf', 4.1, 600, 313], ['nedbank-golf', 'Nedbank Golf Challenge', 5.6, 600, 600], ['torrecid', 'Torrecid', 2.9, 600, 176]]
     .map(([f, name, h, w, hh]) => `<li class="cl cl--${f}"><img src="/img/clients/${f}.svg" width="${w}" height="${hh}" alt="${name}" loading="lazy" decoding="async"><span class="cl__k" aria-hidden="true">${{ netcare: 'Hospitals', hollard: 'Insurance', 'sun-city': 'Resort', 'virgin-active': 'Health clubs', 'old-mutual': 'Financial services', bidvest: 'Landscape partner', 'nedbank-golf': 'Golf', torrecid: 'Ceramics' }[f]}</span></li>`).join(''),
   // every wall, as a card on the living walls page
-  cards: (items) => items.map(([name, place, title, only]) => {
-    const im = images[name];
-    const at = (w) => `/img/${name}-${im.widths.find((x) => x >= w) ?? im.widths.at(-1)}.avif`;
+  cards: (items) => items.map(([name, place, title]) => {
     const where = { home: 'Private home', health: 'Healthcare', work: 'Office', hospitality: 'Hospitality and retail', artificial: 'Artificial green wall' }[place];
-    return `<li data-place="${place}"><a href="${full(name)}" data-lightbox${only ? '' : ' data-frame'} data-cursor="View" data-title="${esc(title)}" data-where="${where}" data-ratio="${(im.w / im.h).toFixed(3)}" data-hang="${at(800)}" data-hang-l="${at(1280)}"><span class="cards__p">${picture(name, '(min-width:1000px) 30vw, (min-width:560px) 46vw, 92vw')}</span><span class="tile__cap2"><b>${title}</b><span>${where}</span></span></a></li>`;
+    return `<li data-place="${place}"><a href="${full(name)}" data-lightbox data-cursor="View" data-title="${esc(title)}"><span class="cards__p">${picture(name, '(min-width:1000px) 30vw, (min-width:560px) 46vw, 92vw')}</span><span class="tile__cap2"><b>${title}</b><span>${where}</span></span></a></li>`;
   }).join('\n'),
   faq: (list) => list.map(([q, a]) => `<details class="faq"><summary>${q}</summary><div class="faq__a"><div><p>${a}</p></div></div></details>`).join('\n'),
 };
 
 const ORG = {
-  '@type': 'HomeAndConstructionBusiness', '@id': `${SITE}/#business`, name: 'Modiwall Vertical Gardens', url: `${SITE}/`,
-  logo: `${SITE}/img/icon-maskable-512.png`, image: `${SITE}/img/og.jpg`, telephone: '+27768740299', email: 'info@modiwall.com', foundingDate: '2012',
+  '@type': 'HomeAndConstructionBusiness', '@id': `${SITE}/#business`, name: 'Modiwall Vertical Gardens', alternateName: 'Modiwall', url: `${SITE}/`,
+  logo: { '@type': 'ImageObject', '@id': `${SITE}/#logo`, url: `${SITE}/img/icon-maskable-512.png`, width: 512, height: 512, caption: 'Modiwall' },
+  image: `${SITE}/img/og.jpg`, telephone: '+27768740299', email: 'info@modiwall.com', foundingDate: '2012',
+  founder: { '@type': 'Person', '@id': `${SITE}/#founder`, name: 'Charl Baker', jobTitle: 'Founder and MD', worksFor: { '@id': `${SITE}/#business` }, url: `${SITE}/journey.html` },
+  award: ['South African Landscapers Institute gold, 2016: Netcare Pinehaven Hospital, built with Modiwall by Bidvest TopTurf', 'South African Landscapers Institute gold, 2017: Sun City, built with Modiwall by Bidvest TopTurf'],
+  contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+27768740299', email: 'info@modiwall.com', areaServed: 'ZA', url: `${SITE}/get-a-quote.html` },
   description: 'Modiwall designs, makes, installs and maintains living vertical gardens and artificial green walls across South Africa.',
-  address: { '@type': 'PostalAddress', addressLocality: 'Centurion', addressRegion: 'Pretoria, Gauteng', addressCountry: 'ZA' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Centurion', addressRegion: 'Gauteng', addressCountry: 'ZA' },
   areaServed: [{ '@type': 'Country', name: 'South Africa' }, { '@type': 'Continent', name: 'Africa' }],
   knowsAbout: ['vertical gardens', 'living walls', 'green walls', 'artificial green walls', 'biophilic design'],
   sameAs: ['https://www.facebook.com/modiwall', 'https://www.instagram.com/modiwall_gardens/', 'https://www.linkedin.com/company/modiwall-vertical-gardens/', 'https://www.youtube.com/@modiwallverticalgardens3531'],
@@ -211,22 +212,29 @@ const ORG = {
 
 const expand = (html, ctx) => html
   .replace(/\{\{>\s*([\w-]+)\s*\}\}/g, (_, n) => expand(read(`src/partials/${n}.html`), ctx))
-  .replace(/\{\{(img|eager)\s+([\w-]+)(?:\s*\|\s*([^|}]*))?(?:\s*\|\s*([^}]*))?\}\}/g, (_, t, n, s, c) => picture(n, (s || '100vw').trim(), (c || '').trim(), t === 'eager'))
+  .replace(/\{\{(img|eager|tall|phone)\s+([\w-]+)((?:\s*\|[^|}]*)*)\}\}/g, (_, use, n, rest) => {
+    const [s, c, as] = rest.split('|').slice(1).map((x) => x.trim());
+    return picture(n, s || '100vw', c || '', use, as || '');
+  })
   .replace(/\{\{js:([\s\S]*?)\}\}/g, (_, code) => new Function(...Object.keys(helpers), 'data', `return ${code}`)(...Object.values(helpers), ctx.data || {}))
   .replace(/\{\{(\w+)\}\}/g, (_, k) => ctx[k] ?? '');
 
 /* ---- pages ---- */
-// the date a page's source last changed in git; search engines only trust lastmod when it is honest
+// the date a page last changed: a story carries its own; any other page's is the day its source last changed in git
+// (today, if it is changed and not yet committed). Search engines only trust the date when it is honest
+const git = (...a) => { try { return execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const lastmod = (file) => {
-  try {
-    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', `src/pages/${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? `<lastmod>${d}</lastmod>` : '';
-  } catch {
-    return '';
-  }
+  const src = `src/pages/${file}`;
+  const d = git('status', '--porcelain', '--', src) ? today() : git('log', '-1', '--format=%cs', '--', src);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
 };
+// the sitemap, most important first: the pages, then the stories in their chapters, then the small print
+const RANK = ['index', 'vertical-garden', 'how-it-works', 'plants', 'projects-artificial-walls', 'journey', 'get-a-quote', 'journal'];
+const rank = (file) => { const n = file.slice(0, -5); const k = RANK.indexOf(n); return k >= 0 ? k : n.startsWith('journal-') ? 100 + ORDER.indexOf(n.slice(8)) : 900; };
 const pages = readdirSync('src/pages').filter((f) => f.endsWith('.html'));
 const sitemap = [];
+const made = [];
 for (const file of pages) {
   const raw = read(`src/pages/${file}`);
   const m = raw.match(/^<!--\s*(\{[\s\S]*?\})\s*-->/);
@@ -238,7 +246,7 @@ for (const file of pages) {
   const share = lead && existsSync(`${OUT}/img/share-${lead}.jpg`)
     ? { src: `${SITE}/img/share-${lead}.jpg`, alt: images[lead].alt }
     : { src: `${SITE}/img/og.jpg`, alt: 'Courtyard living wall planted in bands of fern, lime and burgundy foliage' };
-  const graph = [ORG, { '@type': 'WebSite', '@id': `${SITE}/#site`, url: `${SITE}/`, name: 'Modiwall', inLanguage: 'en-ZA', publisher: { '@id': `${SITE}/#business` } },
+  const graph = [ORG, { '@type': 'WebSite', '@id': `${SITE}/#site`, url: `${SITE}/`, name: 'Modiwall', alternateName: 'Modiwall Vertical Gardens', inLanguage: 'en-ZA', publisher: { '@id': `${SITE}/#business` } },
     { '@type': meta.pageType || 'WebPage', '@id': `${url}#page`, url, name: meta.title, description: meta.description, inLanguage: 'en-ZA', isPartOf: { '@id': `${SITE}/#site` }, about: { '@id': `${SITE}/#business` },
       primaryImageOfPage: { '@type': 'ImageObject', url: share.src, width: 1200, height: 630, caption: share.alt } }];
   if (path !== '/') {
@@ -248,8 +256,8 @@ for (const file of pages) {
   if (meta.post) {
     const p = postOf[file.slice(8, -5)];
     graph.push({ '@type': 'BlogPosting', '@id': `${url}#post`, headline: p.head, description: meta.description, articleSection: p.topic, inLanguage: 'en-ZA', wordCount: p.words, datePublished: p.date, dateModified: p.mod, mainEntityOfPage: { '@id': `${url}#page` },
-      image: { '@type': 'ImageObject', url: share.src }, publisher: { '@id': `${SITE}/#business` }, isPartOf: { '@type': 'Blog', '@id': `${SITE}/journal.html#page`, name: 'Modiwall Journal' },
-      author: p.author === 'Modiwall' ? { '@id': `${SITE}/#business` } : { '@type': 'Person', name: p.author, worksFor: { '@id': `${SITE}/#business` } },
+      image: { '@type': 'ImageObject', url: share.src, width: 1200, height: 630 }, publisher: { '@id': `${SITE}/#business` }, isPartOf: { '@type': 'Blog', '@id': `${SITE}/journal.html#page`, name: 'Modiwall Journal' },
+      author: p.author === 'Modiwall' ? { '@id': `${SITE}/#business` } : { '@id': `${SITE}/#founder` },
       ...(p.sources.length ? { citation: p.sources.map(([name, u]) => ({ '@type': 'CreativeWork', name, url: u })) } : {}) });
   }
   if (path === '/journal.html') graph.push({ '@type': 'ItemList', itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + p.url, name: p.head })) });
@@ -259,7 +267,8 @@ for (const file of pages) {
     data: meta, title: esc(meta.title), description: esc(meta.description), url, crumb: meta.crumb || '', bodyClass: meta.bodyClass || '',
     robots: meta.noindex ? 'noindex' : 'index, follow, max-image-preview:large',
     shareImg: share.src, shareAlt: esc(share.alt),
-    iconv: hash(read('src/static/favicon.svg')), cssv: ver['css/site.css'], jsv: ver['js/main.js'], htmlv: ver['js/html.js'], bootv: ver['js/boot.js'],
+    ogType: meta.post ? [['og:type', 'article'], ['article:published_time', meta.post.date], ['article:modified_time', meta.post.mod], ['article:section', meta.post.topic]].map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`).join('\n') : '<meta property="og:type" content="website">',
+    iconv: hash(read('src/static/favicon.svg')), cssv: '%CSS%', jsv: ver['js/main.js'], early: early(file.slice(0, -5)), bootv: ver['js/boot.js'],
     jsonld: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c'),
     year: '2026',
   };
@@ -268,10 +277,10 @@ for (const file of pages) {
     const p = postOf[file.slice(8, -5)];
     const by = `${p.author === 'Modiwall' ? 'By Modiwall' : `Words by ${p.author}, edited for this journal`}. <time datetime="${p.date}">${longDate(p.date)}</time>. ${p.minutes} minute read.`;
     const refs = p.sources.length ? `<aside class="art__src" aria-label="Sources"><h2>Sources</h2><ol>${p.sources.map(([n, u]) => `<li><a href="${u}" rel="noopener">${n}</a></li>`).join('')}</ol></aside>` : '';
-    const parts = { no: String(ORDER.indexOf(p.slug) + 1).padStart(2, '0'), topic: p.topic, head: p.head, stand: p.stand, by, lead: picture(p.image, '(min-width:900px) 50vw, 100vw', '', true), sources: refs, more: helpers.stories(p.related) };
+    const parts = { no: String(ORDER.indexOf(p.slug) + 1).padStart(2, '0'), topic: p.topic, head: p.head, stand: p.stand, by, lead: picture(p.image, '(min-width:900px) 50vw, 100vw', '', 'eager', images[`${p.image}-tall`] ? '100vw' : ''), sources: refs, more: helpers.stories(p.related) };
     source = read('src/partials/article.html').replace(/\{\{(no|topic|head|stand|by|lead|sources|more)\}\}/g, (_, k) => parts[k]).replace('{{BODY}}', () => source.trim().replace('<p>', '<p class="art__first">'));
   }
-  let body = expand(source, ctx).replace(/\/img\/([\w-]+)-full\.avif/g, (_, n) => full(n));
+  let body = small(spell(expand(source, ctx))).replace(/\/img\/([\w-]+)-full\.avif/g, (_, n) => full(n));
   let html = expand(read('src/partials/shell.html'), ctx).replace('<!--BODY-->', () => body);
   // each drawing of the mark on a page gets masks of its own
   let marks = 0;
@@ -280,18 +289,24 @@ for (const file of pages) {
   // Every page sits in one folder, so relative links work on modiwall.com, GitHub Pages or any subfolder.
   // 404.html can be served from any depth and stays absolute.
   if (file !== '404.html') {
-    html = html.replace(/\b(href|src|action|poster|data-peek|data-img|data-hang|data-hang-l|data-poster)=(["'])\/(?!\/)(.*?)\2/g, (_, k, q, v) => `${k}=${q}${v || './'}${q}`)
+    html = html.replace(/\b(href|src|action|poster|data-peek|data-img|data-poster)=(["'])\/(?!\/)(.*?)\2/g, (_, k, q, v) => `${k}=${q}${v || './'}${q}`)
       .replace(/\bsrcset="([^"]+)"/g, (_, v) => `srcset="${v.replace(/(^|, )\//g, '$1')}"`);
   }
-  writeFileSync(`${OUT}/${file}`, html);
+  made.push([file, html]);
   if (!meta.noindex) {
     const imgs = [...new Set([...body.matchAll(/<img src="(\/img\/(?!plant|client|part)[^"]+)"[^>]*alt="([^"]*)"/g)].map((x) => `<image:image><image:loc>${SITE}${x[1]}</image:loc></image:image>`))];
-    sitemap.push(`<url><loc>${url}</loc>${lastmod(file)}${imgs.join('')}</url>`);
+    const on = meta.post ? postOf[file.slice(8, -5)].mod : path === '/journal.html' ? [lastmod(file), ...posts.map((p) => p.mod)].sort().at(-1) : lastmod(file);
+    sitemap.push([rank(file), `<url><loc>${url}</loc>${on ? `<lastmod>${on}</lastmod>` : ''}${imgs.join('')}</url>`]);
   }
 }
+// the stylesheet, once every page is known: only what they use of it (see tools/css.mjs)
+const css = dated(slim(whole, made.map(([, html]) => html), [...built].map((f) => read(`src/js/${f}`))).css);
+writeFileSync(`${OUT}/css/site.css`, css);
+for (const [file, html] of made) writeFileSync(`${OUT}/${file}`, html.replace('%CSS%', hash(css)));
+
 const feed = [...posts].sort((a, b) => b.mod.localeCompare(a.mod));
-writeFileSync(`${OUT}/feed.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Modiwall Journal</title><link>${SITE}/journal.html</link><atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/><description>Short reads on living walls and vertical gardens in South Africa.</description><language>en-za</language>${feed.map((p) => `<item><title>${esc(p.head)}</title><link>${SITE}${p.url}</link><guid>${SITE}${p.url}</guid><pubDate>${new Date(`${p.date}T08:00:00Z`).toUTCString()}</pubDate><description>${esc(p.description)}</description></item>`).join('')}</channel></rss>\n`);
-writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemap.join('\n')}\n</urlset>\n`);
+writeFileSync(`${OUT}/feed.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Modiwall Journal</title><link>${SITE}/journal.html</link><atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/><description>Short reads on living walls and vertical gardens in South Africa.</description><language>en-za</language><lastBuildDate>${new Date(`${feed[0].mod}T08:00:00Z`).toUTCString()}</lastBuildDate><image><url>${SITE}/img/icon-192.png</url><title>Modiwall Journal</title><link>${SITE}/journal.html</link></image>${feed.map((p) => `<item><title>${esc(p.head)}</title><link>${SITE}${p.url}</link><guid>${SITE}${p.url}</guid><pubDate>${new Date(`${p.date}T08:00:00Z`).toUTCString()}</pubDate><category>${esc(p.topic)}</category><description>${esc(p.description)}</description></item>`).join('')}</channel></rss>\n`);
+writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemap.sort((a, b) => a[0] - b[0]).map((x) => x[1]).join('\n')}\n</urlset>\n`);
 
 /* ---- GitHub Pages serves the repository root: send visitors to the built site ---- */
 writeFileSync('index.html', `<!doctype html>
@@ -315,7 +330,7 @@ writeFileSync('404.html', read(`${OUT}/404.html`)
   .replace(/\b(href|src|action|poster|data-img)=(["'])\/(?!\/)(.*?)\2/g, (_, k, q, v) => `${k}=${q}${PAGES}${v}${q}`)
   .replace(/\bsrcset="([^"]+)"/g, (_, v) => `srcset="${v.replace(/(^|, )\//g, `$1${PAGES}`)}"`));
 writeFileSync('.nojekyll', '');
-console.log(`${pages.length} pages, css ${(css.length / 1024).toFixed(1)} KB`);
+console.log(`${pages.length} pages, css ${(css.length / 1024).toFixed(1)} KB of ${(whole.length / 1024).toFixed(1)}`);
 
 /* ---- nothing leaves here with a broken link ---- */
 const { n: checked, bad } = checkLinks(OUT);

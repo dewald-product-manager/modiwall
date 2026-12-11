@@ -1,0 +1,70 @@
+/* ---- how things move. One hand throughout: what is on the screen when a page opens is simply there; what is reached
+   comes in once, quickly, and rests. Only opacity and transform are ever moved, so the browser carries it without
+   laying the page out again: no blur, no mask, nothing that goes on for ever ---- */
+
+/* words, each in a span of its own (by the build for a page's first heading, by main.js for the rest) */
+.words .w, .words .w > span { display: inline-block; vertical-align: top; }
+.pieces article > picture, .record .ad__i picture, .prov li > picture, section[aria-labelledby="all-h"] a > picture { display: block; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* a heading below: its words come up one after another, then the line under it */
+  .words .w > span { transition: transform .9s cubic-bezier(.22, 1, .36, 1), opacity .6s cubic-bezier(.3, 0, .3, 1); transition-delay: calc(var(--i, 0) * 40ms); }
+  .words:not(.in) .w > span { opacity: 0; transform: translate3d(0, .28em, 0); }
+  .words + .lede { transition: opacity .8s .2s cubic-bezier(.3, 0, .3, 1), transform .9s .2s cubic-bezier(.22, 1, .36, 1); }
+  .words:not(.in) + .lede { opacity: 0; transform: translate3d(0, 1rem, 0); }
+
+  /* a row of things, one after another */
+  [data-slot] { transition: transform .9s cubic-bezier(.22, 1, .36, 1), opacity .6s cubic-bezier(.3, 0, .3, 1); transition-delay: calc(var(--i, 0) * 60ms); }
+  [data-slot]:not(.in) { opacity: 0; transform: translate3d(0, 1.1rem, 0); }
+
+  /* a page's opening: the photograph is there at once and settles by a little (or comes clear, if it is still on its
+     way); what is there to read is never kept back: it is on the screen from the first moment and only rises into its
+     place, while the heading comes up word by word */
+  :root .ph .ph__img img { transform: scale(1.04); animation: op-settle 2.6s cubic-bezier(.16, 1, .3, 1) backwards; transition: opacity .6s cubic-bezier(.3, 0, .2, 1); }
+  :root .ph .ph__img.is-late img { opacity: 0; transition: none; }
+  @keyframes op-settle { from { transform: scale(1.1); } }
+  h1.words .w > span { transition: none; animation: op-word .75s calc(var(--i, 0) * 50ms) cubic-bezier(.22, 1, .36, 1) backwards; }
+  h1 .w:nth-child(2) { --i: 1; } h1 .w:nth-child(3) { --i: 2; } h1 .w:nth-child(4) { --i: 3; } h1 .w:nth-child(5) { --i: 4; } h1 .w:nth-child(6) { --i: 5; } h1 .w:nth-child(n + 7) { --i: 6; }
+  @keyframes op-word { from { opacity: 0; transform: translate3d(0, .3em, 0); } }
+  :is(.ph__t, .vis-top__h, .lost) > :is(.kick, .lede, .open__acts, .btn), .ph__facts > div { animation: op-rise 1s cubic-bezier(.22, 1, .36, 1) backwards; }
+  @keyframes op-rise { from { transform: translate3d(0, .9rem, 0); } }
+
+  /* pictures further down (see main.js): the frame drifts up a little as it comes clear, the photograph in it settles */
+  :root .plate { opacity: 0; transform: translate3d(0, 1.1rem, 0); transition: opacity .7s var(--pd, 0s) cubic-bezier(.3, 0, .3, 1), transform .9s var(--pd, 0s) cubic-bezier(.22, 1, .36, 1); }
+  :root .plate img { transform: scale(1.04); transition: transform 1.2s var(--pd, 0s) cubic-bezier(.22, 1, .36, 1); }
+  :root .plate.plate--in { opacity: 1; transform: none; }
+  :root .plate.plate--in img { transform: none; }
+  :root img.rv { opacity: 0; transition: opacity .7s cubic-bezier(.3, 0, .3, 1); }
+  :root img.rv.rv-in { opacity: 1; }
+
+  /* the quote's drawing: nothing of it is shown until it has been drawn, and its planting comes clear when it arrives */
+  .js .el > * { transition: opacity .6s cubic-bezier(.3, 0, .3, 1); }
+  .js .el:not(.is-drawn) > *, .js .el:not(.is-grown) > .el__wall { opacity: 0; }
+
+  /* the visit: a still that is not the one being shown does not move; its sheet is ticked as each thing is done */
+  .visit__v:not(.is-now) img, .visit.is-off .visit__v img { animation-play-state: paused; }
+  .visit__c li svg { transition: opacity .5s ease, transform .7s cubic-bezier(.22, 1, .36, 1); }
+  .visit__c li span { transition: opacity .5s ease; }
+  .visit.is-ready li:not(.done) > svg { opacity: .16; transform: scale(.82); }
+  .visit.is-ready li:not(.done) > span { opacity: .72; }
+
+  /* the water in the section drawing runs only while it is on the screen, the loading mark only while something loads */
+  .sect.is-off :is(.sect__damp, .sect__surf, .sect__drip) { animation-play-state: paused; }
+  :root :is(.is-ready, .is-off) .vis__wait use { animation: none; }
+}
+
+/* from page to page: the new one is laid over the old, so there is never a blink of white between two dark pages */
+::view-transition-old(root) { animation: vt-hold .35s both; }
+::view-transition-new(root) { animation: vt-in .35s cubic-bezier(.3, 0, .2, 1) both; mix-blend-mode: normal; }
+@keyframes vt-hold { from, to { opacity: 1; } }
+@keyframes vt-in { from { opacity: 0; } }
+
+/* the bars are solid: what passes under them need not be blurred on every frame, and never shows through */
+@media (min-width: 1021px) {
+  :root .top.is-stuck { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root body:not(:has(main > .com)) .top.top.is-stuck { background: #fff; }
+}
+@media (max-width: 1020px) {
+  :root .filters.is-stuck { background: rgba(6, 14, 11, .96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root .filters--light.is-stuck { background: rgba(250, 248, 243, .97); }
+}

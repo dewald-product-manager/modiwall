@@ -78,16 +78,6 @@
   :root section.sec.jy-pro.potted--pep { --pot-h: 30rem; --pot-side: right; --pot-x: 3rem; padding-bottom: calc(30rem + var(--pot-lift) + 2rem); }
 }
 
-/* ---- reveals: begun a breath before they arrive, quicker, and on the compositor only (no blur), so they keep up with
-   the hand on any phone ---- */
-@media (prefers-reduced-motion: no-preference) {
-.js [data-slot], .js .lede[data-watch] { transform: translate3d(0, 1.1rem, 0); transition: transform .9s cubic-bezier(.22, 1, .36, 1), opacity .7s cubic-bezier(.3, 0, .3, 1); transition-delay: calc(var(--i, 0) * 70ms); }
-.js [data-slot].in { transform: none; }
-.words .w > span { transform: translate3d(0, .28em, 0); filter: none; transition: transform 1s cubic-bezier(.22, 1, .36, 1), opacity .7s cubic-bezier(.3, 0, .3, 1); transition-delay: calc(var(--i) * 40ms); }
-.plate { transition: opacity .9s var(--pd, 0s) cubic-bezier(.3, 0, .2, 1), -webkit-mask-position 1.5s var(--pd, 0s) cubic-bezier(.3, 0, .15, 1), mask-position 1.5s var(--pd, 0s) cubic-bezier(.3, 0, .15, 1); }
-.plate img { transform: scale(1.04) translate3d(0, .8%, 0); transition: transform 2s var(--pd, 0s) cubic-bezier(.16, 1, .3, 1), filter 1.4s var(--pd, 0s) cubic-bezier(.3, 0, .2, 1); }
-}
-
 /* ---- phones and tablets: one dark bar at the top. The foot tab bar below is retired (hidden further down, in favour of
    the menu); its rules stay for the bar's colours and height ---- */
 .tabs, .top__quote { display: none; }
@@ -125,7 +115,7 @@
 /* ---- the journal on a phone: no book, a picture. One of our walls the height of the screen, the title over its foot,
    and the way on to every story ---- */
 .book__all { display: none; }
-@media (max-width: 800px) {
+@media (max-width: 800px), (max-height: 520px) {
   :root .book.is-flat, :root .book.is-flat .book__pin { height: auto; max-height: none; overflow: visible; }
   :root .book.is-flat .book__pin { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 4.1rem - env(safe-area-inset-bottom)); padding: 3.9rem 0 0;
     background: linear-gradient(180deg, rgba(5, 18, 13, .15) 0%, rgba(5, 18, 13, 0) 30%, rgba(5, 18, 13, .55) 62%, rgba(5, 18, 13, .94) 100%), url(../img/stairs-tall-960.avif) 50% 40% / cover #0b2b22; }
@@ -293,12 +283,8 @@
 :root .cta__by a:hover { background: rgba(178, 234, 36, .1); box-shadow: inset 0 0 0 1px rgba(178, 234, 36, .55); color: #fff; }
 :root .cta__by svg { width: 1rem; height: 1rem; fill: none; stroke: var(--lime); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* pictures arrive (see main.js): a tone first, then the photo */
+/* pictures arrive (see main.js and move.css): a tone first, then the photo */
 picture[data-tone] { background-color: var(--tone, transparent); }
-.rv-box { overflow: clip; }
-.js img.rv { opacity: 0; transform: scale(1.045); transition: opacity .9s cubic-bezier(.33, 0, .2, 1), transform 1.8s cubic-bezier(.16, .84, .24, 1); }
-.js img.rv.rv-in { opacity: 1; transform: none; }
-.js picture:not(.rv-box) > img.rv { transform: none; }
 
 .jx .jg[hidden] { display: none; }
 :root .jx .jg { padding-top: clamp(2.6rem, 5vw, 5rem); }
@@ -403,56 +389,40 @@ picture[data-tone] { background-color: var(--tone, transparent); }
 @media (max-width: 1000px) { .sps__g > .sps__cr { grid-column: 1; } }
 
 /* ---- the logo, in motion: one hand throughout. Slow ease-outs, no bounce, nothing that blinks or resets.
-   Arrival: the m and the w come up out of a soft focus one after the other, the sprig opens from the w, and the name
-   settles in beside them. Hover: the sprig leans into the light and back, a breath, never a regrow. Press: the mark
-   gives a little. Scroll: the name dissolves into the mark as the mark glides to the centre, and comes back the same way.
-   Footer: the mark draws as before, then the name rises out of focus beneath it ---- */
-@keyframes lgx-up { from { opacity: 0; transform: translate3d(0, 7%, 0); filter: blur(5px); } 60% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes lgx-sprig { from { opacity: 0; transform: scale(.6) rotate(-6deg); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
-@keyframes lgx-name { from { opacity: 0; transform: translate3d(-1.6%, 0, 0); filter: blur(6px); } 55% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
+   Arrival, once, on the first page of a visit: the m and the w come up one after the other, the sprig opens from the w,
+   and the name settles in beside them; on every page after that the logo is simply there. Hover: the sprig leans into
+   the light and back, a breath, never a regrow. Press: the mark gives a little. Scroll: the name dissolves into the
+   mark as the mark glides to the centre, and comes back the same way. Footer: the mark draws, then the name comes up
+   beneath it ---- */
+@keyframes lgx-up { from { opacity: 0; transform: translate3d(0, 7%, 0); } }
+@keyframes lgx-sprig { from { opacity: 0; transform: scale(.6) rotate(-6deg); } 40% { opacity: 1; } }
+@keyframes lgx-name { from { opacity: 0; transform: translate3d(-1.6%, 0, 0); } }
 @keyframes lgx-lean { 0% { transform: none; } 45% { transform: rotate(-5deg) scale(1.03); } 100% { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .top .lg-in { transform-box: fill-box; transform-origin: 50% 100%; animation: lgx-up 1.5s cubic-bezier(.16, 1, .3, 1) backwards; }
-  .top .lg-in--m { animation-delay: .1s; } .top .lg-in--w { animation-delay: .28s; }
-  .top .lg-spr { animation: lgx-sprig 1.6s .7s cubic-bezier(.16, 1, .3, 1) backwards; }
-  .top .lg-name { animation: lgx-name 1.8s .5s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .top .lg-in { transform-box: fill-box; transform-origin: 50% 100%; }
+  .first .top .lg-in { animation: lgx-up .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .first .top .lg-in--w { animation-delay: .12s; }
+  .first .top .lg-name { animation: lgx-name 1s .25s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .first .top .lg-spr { animation: lgx-sprig 1s .4s cubic-bezier(.16, 1, .3, 1) backwards; }
   /* hover: no traced outline, no regrowing; the sprig leans and returns */
   :root .top__logo:hover .lg-line { display: none; }
   :root .top__logo:hover .lg-fill { mask: none; }
   @media (hover: hover) {
-    :root .top__logo:hover .lg-spr { animation: lgx-sprig 1.6s .7s cubic-bezier(.16, 1, .3, 1) backwards; }   /* the same as on arrival, so it never restarts */
+    :root .top__logo:hover .lg-spr { animation: none; }
+    :root.first .top__logo:hover .lg-spr { animation: lgx-sprig 1s .4s cubic-bezier(.16, 1, .3, 1) backwards; }   /* the same as on arrival, so it never restarts */
     .top .lg-spr > path { transform-box: view-box; transform-origin: 584px 483px; }
     :root .top__logo:hover .lg-spr > path { animation: lgx-lean 1.6s cubic-bezier(.45, 0, .2, 1) both; }
   }
   .top__logo .logo { transition: transform 1.15s .05s cubic-bezier(.65, 0, .35, 1), scale .5s cubic-bezier(.22, 1, .36, 1); }
   .top__logo:active .logo { scale: .97; transition-duration: 1.15s, .15s; }
-  /* the name leaves and returns through a soft focus, in step with the mark */
-  @media (min-width: 1021px) {
-    .top .lg-name { transition: opacity .9s .55s cubic-bezier(.37, 0, .63, 1), transform 1.2s .45s cubic-bezier(.22, 1, .36, 1), filter .9s .5s cubic-bezier(.37, 0, .63, 1); }
-    .top.is-stuck .lg-name, .top.is-stuck .top__logo:hover .lg-name { filter: blur(4px); transition: opacity .45s cubic-bezier(.37, 0, .63, 1), transform .6s cubic-bezier(.55, 0, .45, 1), filter .45s cubic-bezier(.37, 0, .63, 1); }
-  }
-  /* the footer: the name beneath the mark rises out of focus once the mark has drawn */
+  /* the footer: the name beneath the mark comes up once the mark has drawn */
   .js .foot__word { transition: none; }
   .js .foot__word:not(.in) { opacity: 0; }
-  .foot__word.in { animation: lgx-name 1.8s .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .foot__word.in { animation: lgx-name 1.6s .9s cubic-bezier(.16, 1, .3, 1) backwards; }
 }
 .top__logo { border-radius: .5rem; outline-offset: .5rem; }
 .top__logo:focus-visible { outline: 1.5px solid var(--lime); }
 .lg-spr, .lg-in, .lg-name { will-change: auto; }
-
-/* ---- pictures on scroll, smoother: every reveal now runs on the compositor alone (opacity and transform, no mask, no
-   filter), so it never stutters under the hand. The frame drifts up a little as it comes clear, and the photograph
-   inside settles back from close over a longer, softer ease. Each waits for its photograph to be decoded ---- */
-@media (prefers-reduced-motion: no-preference) {
-  :root .plate { -webkit-mask: none; mask: none; opacity: 0; transform: translate3d(0, 1.6rem, 0);
-    transition: opacity 1.5s var(--pd, 0s) cubic-bezier(.25, .1, .25, 1), transform 2.2s var(--pd, 0s) cubic-bezier(.16, 1, .3, 1); }
-  :root .plate img { filter: none; transform-origin: 50% 60%; transform: scale(1.07); transition: transform 2.8s var(--pd, 0s) cubic-bezier(.16, 1, .3, 1); }
-  :root .plate.plate--in { opacity: 1; transform: none; }
-  :root .plate.plate--in img { transform: none; }
-  :root .js img.rv { opacity: 0; transform: scale(1.06); transition: opacity 1.5s cubic-bezier(.25, .1, .25, 1), transform 2.6s cubic-bezier(.16, 1, .3, 1); }
-  :root .js img.rv.rv-in { opacity: 1; transform: none; }
-  :root .js picture:not(.rv-box) > img.rv { transform: none; }
-}
 
 /* ---- the record's rows: the hover band ends exactly where the rules end, and the text sits a little in from the edge
    so it never touches the band ---- */
@@ -578,8 +548,9 @@ picture[data-tone] { background-color: var(--tone, transparent); }
   :root .com .com__main { height: auto; overflow: visible; padding-bottom: clamp(3rem, 6vw, 5rem); }
   :root .com .com__side { position: sticky; top: 0; height: 100vh; }
 }
-:root .com .com__nav { position: static; display: grid; justify-items: start; gap: 1rem; margin-top: clamp(2rem, 4vw, 3rem); padding: 0; background: none; box-shadow: none; border: 0; }
+:root .com .com__nav { position: static; display: grid; grid-template: none; justify-items: start; gap: 1rem; margin-top: clamp(2rem, 4vw, 3rem); padding: 0; background: none; box-shadow: none; border: 0; }
 :root .com .com__nav::before, :root .com .com__nav::after { content: none; }
+@media (max-width: 620px) { :root .com .com__nav { justify-items: stretch; } :root .com .com__nav .btn { width: 100%; justify-content: space-between; } }
 .com__alt { margin: 0; font-size: .92rem; color: rgba(15, 42, 32, .7); }
 .com__alt a { color: var(--deep, #0f2a20); text-underline-offset: .2em; text-decoration-color: rgba(15, 42, 32, .3); }
 body:has(.com) .reach-fab { display: none; }

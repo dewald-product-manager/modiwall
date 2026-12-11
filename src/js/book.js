@@ -617,6 +617,7 @@ export async function initBook(sec) {
     try {
       c = await s[k](s[`${k}Pg`]);
     } catch {
+      s[`${k}F`] = true;
       return;
     }
     await slot();
@@ -1213,5 +1214,7 @@ export async function initBook(sec) {
     const to = clamp(-top / Math.max(1, h - page.h));
     if (turn.x < 0) turn.x = to;
     draw(t, dt, follow(turn, to, dt, 200));
+    // still coming up: the lamp, the ribbon, or a page being printed
+    return lamp < 0.995 || rib2.dir !== 0 || ribTo !== ribAt || sheets.some((s) => ['a', 'b'].some((f) => (s[`${f}T`] ? s[`${f}On`] < 0.995 : s[`${f}B`] && !s[`${f}F`])));
   });
 }

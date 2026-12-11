@@ -1,10 +1,8 @@
 /* The finishing layer: typefaces, navigation, buttons, logo, pointer and the cinematic sections.
-   Jost, a geometric letter cut from the same circles as the wordmark, sets every heading; Montserrat sets everything that is read. */
+   Montserrat sets everything that is read; the headings' serif is in edit.css. */
 /* From Google Fonts (SIL Open Font License), served from this site so nothing waits on another server. */
-@font-face { font-family: 'Jost Light'; src: url(../fonts/jost-light.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: Montserrat; src: url(../fonts/montserrat-var.woff2) format('woff2'); font-weight: 200 700; font-display: swap; }
-@font-face { font-family: 'Jost Fallback'; src: local('Century Gothic'), local('Arial'); size-adjust: 92%; ascent-override: 107%; descent-override: 37.5%; line-gap-override: 0%; }
-:root { --disp: 'Jost Light', 'Jost Fallback', 'Century Gothic', sans-serif; --font: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; --lg-m: var(--forest); --lg-w: #a1e815; --hair: color-mix(in srgb, currentColor 22%, transparent); }
+@font-face { font-family: Montserrat; src: url(../fonts/montserrat-var.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
+:root { --font: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; --lg-m: var(--forest); --lg-w: #a1e815; --hair: color-mix(in srgb, currentColor 22%, transparent); }
 body { font-weight: 400; font-size: 1.0625rem; }
 h1, h2, .hero__big, .hero__say, .say__p, .rooms__head h2, .rooms__end strong, .sys h2, .vows h3, .rows h3, .who h3, .award__t h3, .open h1, .quote h1, .h-page, .lost h1, .cta h2, .room p, .compare thead th, .sent h2, .pieces h3, .evid h3, .menu nav a { font-family: var(--disp); font-weight: 400; letter-spacing: -.022em; }
 h2 { font-size: clamp(2.7rem, 6.6vw, 6.6rem); line-height: 1; }
@@ -87,10 +85,7 @@ body:has(main > .ph) .top:not(.is-stuck), body:has(main > .hall) .top:not(.is-st
 .ph__img { position: absolute; inset: 0 0 0 34%; z-index: -1; }
 .ph__img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--night) 0, rgba(6, 37, 28, .72) 26%, rgba(6, 37, 28, 0) 62%), linear-gradient(0deg, rgba(4, 27, 20, .85), transparent 38%), linear-gradient(180deg, rgba(4, 27, 20, .6), transparent 22%); }
 .ph__img picture, .ph__img img { width: 100%; height: 100%; object-fit: cover; }
-.ph__img picture { overflow: hidden; animation: unveil 1.7s var(--ease) both; }
-.ph__img img { animation: settle2 2.6s var(--ease) both; }
-@keyframes unveil { from { clip-path: polygon(62% 0, 100% 0, 100% 100%, 100% 100%, 100% 75%, 88% 75%, 88% 50%, 75% 50%, 75% 25%, 62% 25%); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 75%, 0 75%, 0 50%, 0 50%, 0 25%, 0 25%); } }
-@keyframes settle2 { from { transform: scale(1.16); } }
+.ph__img picture { overflow: hidden; }
 .ph__t { align-self: center; width: 100%; max-width: var(--max); margin-inline: auto; padding: calc(var(--top) + 3rem) var(--gut) clamp(9rem, 17vw, 14rem); display: grid; gap: 2rem; justify-items: start; }
 .ph__t h1 { font-size: clamp(3.6rem, 10.8vw, 11.6rem); line-height: .92; max-width: 5.4em; margin-left: -.03em; text-wrap: balance; }
 .ph__t .lede { max-width: 30em; color: #dbe7e0; }

@@ -85,24 +85,71 @@ const PITCH = 5.2; // one panel to the next, when the rails are home
 let early;
 export const prime = () => (early ??= moulded());
 async function moulded() {
-  const res = await fetch(new URL('../img/system/parts.bin', import.meta.url).href);
+  const res = await fetch(new URL('../img/system/parts.bin?v=2', import.meta.url).href);
   if (!res.ok) throw new Error('parts');
   const buf = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   let at = 0;
-  // a column at a time, each kept as steps from the last
   const column = (T, n) => {
     const a = new T(buf, at, n);
     at += (n * T.BYTES_PER_ELEMENT + 3) & ~3;
-    for (let k = 1; k < n; k++) a[k] += a[k - 1];
     return a;
   };
-  const part = () => {
-    const [n, ni] = new Uint32Array(buf, at, 2);
-    at += 8;
-    const p = [column(Int16Array, n), column(Int16Array, n), column(Int16Array, n)];
-    const o = [column(Int8Array, n), column(Int8Array, n)];
-    const c = column(Uint8Array, n);
-    const i = new Uint32Array(column(Uint16Array, ni));
+  // how a part is packed is set out in tools/mesh.py: a code to each triangle, saying which edge just drawn it stands on
+  // and which corner completes it, and each corner kept as a step from the one it grew from
+  const part = async () => {
+    await slot();
+    const [n, nt, nf] = column(Uint32Array, 3);
+    const cols = [Int16Array, Int16Array, Int16Array, Int8Array, Int8Array, Int8Array].map((T) => column(T, n));
+    const codes = column(Uint8Array, nt);
+    const steps = column(Uint8Array, nf);
+    const i = new Uint32Array(nt * 3);
+    const root = new Int32Array(n);
+    const ea = new Uint32Array(16); // the last edges, and the last corners, each in a ring
+    const eb = new Uint32Array(16);
+    const rc = new Uint32Array(16);
+    let e = 0;
+    let r = 0;
+    let made = 0;
+    let last = 0;
+    let s = 0;
+    const far = () => {
+      let x = 0;
+      let k = 0;
+      let y;
+      do { y = steps[s++]; x |= (y & 127) << k; k += 7; } while (y > 127);
+      return (last += x & 1 ? -((x + 1) >> 1) : x >> 1);
+    };
+    for (let t = 0, w = 0; t < nt; t++) {
+      const k = codes[t];
+      let a, b, c;
+      if (k < 240) {
+        const q = (e - 1 - (k >> 4)) & 15;
+        const v = k & 15;
+        a = ea[q];
+        b = eb[q];
+        if (!v) root[c = made++] = a;
+        else c = v < 15 ? rc[(r - v) & 15] : far();
+        if (!v || v > 14) rc[r++ & 15] = c;
+      } else {
+        const corner = (j) => {
+          let x;
+          if ((k >> j) & 1) root[x = made++] = j ? a : x - 1;
+          else x = far();
+          rc[r++ & 15] = x;
+          return x;
+        };
+        a = corner(0);
+        b = corner(1);
+        c = corner(2);
+        ea[e & 15] = b; eb[e++ & 15] = a;
+      }
+      ea[e & 15] = c; eb[e++ & 15] = b;
+      ea[e & 15] = a; eb[e++ & 15] = c;
+      i[w++] = a; i[w++] = b; i[w++] = c;
+    }
+    for (const a of cols) for (let k = 1; k < n; k++) a[k] += a[root[k]];
+    await slot();
+    const [p, o, c] = [cols.slice(0, 3), cols.slice(3, 5), cols[5]];
     const v = new Float32Array(n * 8);
     for (let k = 0; k < n; k++) {
       let x = o[0][k] / 127;
@@ -110,11 +157,15 @@ async function moulded() {
       const z = 1 - Math.abs(x) - Math.abs(y);
       if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
       const l = Math.hypot(x, y, z);
-      v.set([p[0][k] / 5000, p[1][k] / 5000, p[2][k] / 5000, x / l, y / l, z / l, c[k] / 255, 0], k * 8);
+      const w = k * 8;
+      v[w] = p[0][k] / 1000; v[w + 1] = p[1][k] / 1000; v[w + 2] = p[2][k] / 1000;
+      v[w + 3] = x / l; v[w + 4] = y / l; v[w + 5] = z / l; v[w + 6] = c[k] / 63;
     }
     return { v, i };
   };
-  const [panel, grid, vessel] = [part(), part(), part()];
+  const panel = await part();
+  const grid = await part();
+  const vessel = await part();
   const rim = new Float32Array(buf, at + 4, new Uint32Array(buf, at, 1)[0] * 2);
   return { panel, grid, vessel, rim: Array.from({ length: rim.length / 2 }, (_, k) => [rim[k * 2], rim[k * 2 + 1]]) };
 }
@@ -1183,11 +1234,14 @@ export async function initSystem(sec) {
       o.n.style.visibility = 'visible';
       o.n.style.opacity = k.toFixed(2);
       o.n.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
-      if (!o.set) {
-        o.set = true;
-        o.i.style.width = `${Math.hypot(o.dx, o.dy)}px`;
-        o.i.style.rotate = `${Math.atan2(o.dy, o.dx)}rad`;
-        o.t.style.translate = `${o.dx < 0 ? 'calc(-100% + ' + (o.dx - 8) + 'px)' : `${o.dx + 8}px`} calc(-50% + ${o.dy}px)`;
+      // the line is shortened if its words would otherwise run off the side of the screen
+      o.wide ??= o.t.offsetWidth + 24;
+      const dx = Math.round(o.dx < 0 ? Math.max(o.dx, Math.min(-24, o.wide - x)) : Math.min(o.dx, Math.max(24, size.w - o.wide - x)));
+      if (o.set !== dx) {
+        o.set = dx;
+        o.i.style.width = `${Math.hypot(dx, o.dy).toFixed(1)}px`;
+        o.i.style.rotate = `${Math.atan2(o.dy, dx).toFixed(4)}rad`;
+        o.t.style.translate = `${dx < 0 ? 'calc(-100% + ' + (dx - 8) + 'px)' : `${dx + 8}px`} calc(-50% + ${o.dy}px)`;
       }
     }
   }
@@ -1274,8 +1328,10 @@ export async function initSystem(sec) {
     gl.drawElementsInstanced(gl.TRIANGLES, 3, gl.UNSIGNED_INT, 0, 1);
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  let odd = false;
   onScreen(sec, (dt, now, top, h) => {
     if (lost) return;
+    if (page.still && cur.x > 0.6 && (odd = !odd)) return true;
     // the wall is whole a little before the scene lets go, and holds there for the last stretch (longer on a phone,
     // where a hand moves quickly), so it is seen finished rather than glimpsed as the page moves on
     const p = clamp(-top / Math.max(1, h - page.h) / (innerWidth <= 800 ? 0.8 : 0.88));
@@ -1292,6 +1348,7 @@ export async function initSystem(sec) {
     follow(cur, p, dt, 170);
     progress(cur.x);
     render(cur.x, (now - t0) / 1000);
+    return cur.x > 0.6; // the water runs and the leaves stir whether or not the page moves
   });
   canvas.addEventListener('webglcontextlost', () => {
     lost = true;

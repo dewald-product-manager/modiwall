@@ -1,6 +1,6 @@
 /* Modiwall site behaviour. No dependencies, no third-party requests. */
 import { html } from './html.js';
-import { page, box, scene, quiet, follow, clamp, smooth, hush, weak } from './frame.js';
+import { page, box, scene, quiet, follow, clamp, smooth, weak } from './frame.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -14,35 +14,44 @@ if (location.hostname.endsWith('.github.io')) {
   if (tag) tag.content = 'noindex';
 }
 
-/* ---- header: always there, settling into its compact bar once the page moves ---- */
+/* ---- one ear for the scroll. The header settles into its compact bar once the page moves, the floating buttons come in
+   once the opening is behind, the way back to the top once the first screen is. Read once a frame; how long the page is,
+   and where the header changes, are measured only when the page changes shape ---- */
 const top = $('[data-top]');
-// the commission scrolls inside its own column, so moving that column settles the header as well
-const pane = $('.com__main');
-// on a phone, the plants' and the journal's scenes keep the bar clear (the menu alone, top right) until they are passed
-const clearOver = $('main > :is(.pl, .book)');
+const fab = $('.reach-fab');
+const totop = $('.totop');
+// on a phone the journal's opening keeps the bar clear (the menu alone, top right) until it is passed
+const clearOver = $('main > .book');
 const phone = matchMedia('(max-width: 1020px)');
-let ticking = false;
-function onScroll() {
+const clear = () => !!clearOver && phone.matches;
+let turns = 40;
+let length = 1;
+let tall = innerHeight;
+let asked = false;
+const onScroll = () => {
+  asked = false;
   const y = page.y = scrollY;
-  const past = clearOver && phone.matches ? clearOver.offsetTop + clearOver.offsetHeight - top.offsetHeight : 40;
-  top.classList.toggle('is-stuck', y > past || (pane?.scrollTop ?? 0) > 40);
-  top.classList.toggle('is-clear', !!clearOver && phone.matches && y <= past);
-  // the header stays: fixed at the top of every page, whichever way the page is moving
-  ticking = false;
-}
-addEventListener('scroll', () => {
-  if (!ticking) {
-    ticking = true;
-    requestAnimationFrame(onScroll);
-  }
-}, { passive: true });
-pane?.addEventListener('scroll', () => {
-  if (!ticking) {
-    ticking = true;
-    requestAnimationFrame(onScroll);
-  }
-}, { passive: true });
-onScroll();
+  top.classList.toggle('is-stuck', y > turns);
+  top.classList.toggle('is-clear', clear() && y <= turns);
+  fab?.classList.toggle('is-in', y > tall * 0.5);
+  if (!totop) return;
+  totop.classList.toggle('on', y > tall * 0.9);
+  if (y > tall * 0.9) totop.style.setProperty('--p', Math.min(1, y / length).toFixed(3));
+};
+const gauge = () => {
+  tall = innerHeight;
+  length = Math.max(1, root.scrollHeight - tall);
+  turns = clear() ? clearOver.offsetTop + clearOver.offsetHeight - top.offsetHeight : 40;
+  onScroll();
+};
+if (clear()) top.classList.add('is-clear');
+addEventListener('scroll', () => { if (!asked) { asked = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener('resize', gauge, { passive: true });
+new ResizeObserver(gauge).observe(document.body);
+totop?.addEventListener('click', () => {
+  scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  $('a, button', top)?.focus({ preventScroll: true });
+});
 
 /* ---- an address that names a section lands on it: scenes above go on growing while the page loads, so the page is put
    back on its mark until it holds still, or until the visitor moves it ---- */
@@ -86,10 +95,20 @@ matchMedia('(min-width: 1021px)').addEventListener('change', (e) => {
   if (e.matches && !menu.hidden) setMenu(false);
 });
 
-/* ---- headings: words come into focus one after another ---- */
-if (!reduced) $$('h2, .open h1, .ph h1, .vis-top h1, .quote h1, .lost h1').forEach((h) => {
-  if (h.closest('.foot, .lightbox') || h.matches('.vh')) return;
-  // words, each a run of pieces that keep their italics: "one <em>wall</em>." is two words, the second partly italic
+/* ---- things come in once, as they are reached. What is on the screen when the page opens is simply there: nothing is
+   hidden in order to be shown again. Where things are is asked of the browser's own watch, never measured ---- */
+const io = new IntersectionObserver((es) => {
+  for (const e of es) {
+    if (!e.isIntersecting) continue;
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+  }
+}, { rootMargin: '0px 0px 2% 0px', threshold: 0 });
+$$('[data-watchall]').forEach((g) => [...g.children].forEach((c) => io.observe(c)));
+
+// a heading taken apart into its words, each a run of pieces that keep their italics: "one <em>wall</em>." is two words,
+// the second partly italic. (A page's first heading is taken apart by the build, so it needs no script: see build.mjs)
+const apart = (h) => {
   const words = [];
   let word = [];
   h.childNodes.forEach((c) => {
@@ -100,8 +119,7 @@ if (!reduced) $$('h2, .open h1, .ph h1, .vis-top h1, .quote h1, .lost h1').forEa
     }
   });
   if (word.length) words.push(word);
-  h.setAttribute('aria-label', words.map((w) => w.map(([t]) => t).join('')).join(' '));
-  h.textContent = '';
+  const made = document.createDocumentFragment();
   words.forEach((w, i) => {
     const o = document.createElement('span');
     const n = document.createElement('span');
@@ -110,60 +128,58 @@ if (!reduced) $$('h2, .open h1, .ph h1, .vis-top h1, .quote h1, .lost h1').forEa
     w.forEach(([t, it]) => { if (!it) { n.append(t); return; } const e = document.createElement('em'); e.textContent = t; n.append(e); });
     n.style.setProperty('--i', i);
     o.append(n);
-    h.append(o, ' ');
+    made.append(o, ' ');
   });
+  h.setAttribute('aria-label', words.map((w) => w.map(([t]) => t).join('')).join(' '));
+  h.replaceChildren(made);
   h.classList.add('words');
-  h.dataset.watch = '';
-});
-
-/* ---- slot-in reveals ---- */
-const io = new IntersectionObserver((es) => {
-  for (const e of es) {
-    if (!e.isIntersecting) continue;
-    e.target.classList.add('in');
-    io.unobserve(e.target);
-  }
-}, { rootMargin: '0px 0px 2% 0px', threshold: 0 });
-$$('[data-watchall]').forEach((g) => [...g.children].forEach((c) => { c.dataset.watch = ''; }));
-$$('[data-slots]').forEach((g) => [...g.children].forEach((c, i) => {
-  c.dataset.slot = '';
-  c.style.setProperty('--i', i % 4);
-}));
-$$('[data-slot], [data-watch]').forEach((el) => io.observe(el));
-
-$$('.lume').forEach((l) => l.addEventListener('transitionend', (e) => {
-  if (e.target.matches('picture') && l.classList.contains('in')) l.classList.add('done');
-}));
+};
+if (!reduced) {
+  // set out of sight a little before it is reached, so a heading is never seen whole and then taken away
+  const near = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      const n = e.target;
+      near.unobserve(n);
+      if (e.boundingClientRect.top < tall) continue; // seen already, or passed
+      if (n.tagName === 'H2') apart(n); else n.dataset.slot = '';
+      io.observe(n);
+    }
+  }, { rootMargin: '0px 0px 60% 0px' });
+  $$('main h2').forEach((h) => { if (!h.matches('.vh') && !h.closest('[data-visit-t]')) near.observe(h); });
+  $$('[data-slots]').forEach((g) => [...g.children].forEach((c, i) => { c.style.setProperty('--i', i % 4); near.observe(c); }));
+}
 
 /* ---- the journey's line: it fills to where the reader is (46% down the screen), each stage it passes fills its ring,
-   and the one being read glows. Works the same in every browser; nothing is drawn while it is off screen ---- */
+   and the one being read glows. Measured when the page changes shape; while it scrolls nothing is measured ---- */
 const jyl = $('.jy__l');
 if (jyl) {
   const steps = [...jyl.children];
-  let raf = 0, on = false, lastP = -1, lastK = -2;
+  let raf = 0, on = false, lastP = -1, lastK = -2, from = 0, size = 1, rings = [];
   const draw = () => {
     raf = 0;
-    const r = jyl.getBoundingClientRect();
-    const at = innerHeight * 0.46;
-    const p = Math.max(0, Math.min(1, (at - r.top) / r.height));
-    if (Math.abs(p - lastP) > 0.0004) { jyl.style.setProperty('--jy-p', p.toFixed(4)); lastP = p; }
+    const eye = scrollY + tall * 0.46 - from;
+    const p = clamp(eye / size);
+    if (Math.abs(p - lastP) > 0.0002) { jyl.style.setProperty('--jy-p', p.toFixed(5)); lastP = p; }
     jyl.classList.toggle('is-done', p <= 0 || p >= 1);
     let k = -1;
-    steps.forEach((s, i) => {
-      const y = s.querySelector('.jy__y');
-      const past = (y || s).getBoundingClientRect().top + 22 <= at || p >= 1; // its ring, 1.7rem down its year
-      s.classList.toggle('is-past', past);
-      if (past) k = i;
-    });
-    if (k !== lastK) { steps.forEach((s, i) => s.classList.toggle('is-on', i === k)); lastK = k; }
+    rings.forEach((y, i) => { if (y <= eye || p >= 1) k = i; });
+    if (k === lastK) return;
+    lastK = k;
+    steps.forEach((s, i) => { s.classList.toggle('is-past', i <= k); s.classList.toggle('is-on', i === k); });
   };
   const ask = () => { if (on && !raf) raf = requestAnimationFrame(draw); };
+  const measure = () => {
+    from = jyl.getBoundingClientRect().top + scrollY;
+    size = Math.max(1, jyl.offsetHeight);
+    jyl.style.setProperty('--jy-h', `${size}px`);
+    rings = steps.map((s) => s.offsetTop + parseFloat(getComputedStyle(s).paddingTop) + 22); // its ring, 1.7rem down its year
+    ask();
+  };
+  jyl.classList.add('is-live');
+  new ResizeObserver(measure).observe(document.body);
   new IntersectionObserver(([e]) => { on = e.isIntersecting; ask(); }, { rootMargin: '20% 0px' }).observe(jyl);
   addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', ask, { passive: true });
-  jyl.classList.add('is-live');
-  on = true;
-  draw();
 }
 
 /* ---- visualiser ---- */
@@ -202,20 +218,25 @@ if (vis) {
 /* ---- scroll scenes ---- */
 const system = $('[data-system]');
 if (system) {
+  const small = matchMedia('(max-width: 900px)').matches;
   const near = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     near.disconnect();
     // on a phone its parts (over a megabyte) wait until the page itself has arrived
-    const here = matchMedia('(max-width: 900px)').matches && document.readyState !== 'complete' ? new Promise((r) => addEventListener('load', () => setTimeout(r, 600), { once: true })) : Promise.resolve();
+    const here = small && document.readyState !== 'complete' ? new Promise((r) => addEventListener('load', () => setTimeout(r, 600), { once: true })) : Promise.resolve();
     here.then(() => quiet(system, 1.1)).then(() => import('./system.js')).then((m) => m.initSystem(system));
-  }, { rootMargin: matchMedia('(max-width: 900px)').matches ? '120% 0px' : '220% 0px' });
+  }, { rootMargin: small ? '120% 0px' : '220% 0px' });
   near.observe(system);
   // where the scene follows the opening picture, its parts start on their way once the page itself has loaded:
   // only on a large screen and a quick line, never on a phone or a slow connection
-  const quick = !weak && !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '') && matchMedia('(min-width: 900px)').matches;
-  if (quick && system.getBoundingClientRect().top < innerHeight * 2.2) {
-    const go = () => import('./system.js').then((m) => m.prime().catch(() => {}));
-    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  if (!small && !weak && !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '')) {
+    const first = new IntersectionObserver(([e]) => {
+      first.disconnect();
+      if (!e.isIntersecting) return;
+      const go = () => import('./system.js').then((m) => m.prime().catch(() => {}));
+      if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+    }, { rootMargin: '120% 0px' });
+    first.observe(system);
   }
 }
 
@@ -223,54 +244,6 @@ if (system) {
 for (const [sel, fn] of [['[data-rooms]', 'rooms'], ['[data-record]', 'record'], ['[data-who]', 'who']]) {
   const el = $(sel);
   if (el) import('./home.js').then((m) => m[fn](el));
-}
-
-/* ---- lists that show a photo beside the pointer ---- */
-const peek = $('[data-peeks]');
-if (peek && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const card = document.createElement('div');
-  card.className = 'peek';
-  card.setAttribute('aria-hidden', 'true');
-  const pics = $$('[data-peek]', peek).map((a) => {
-    const i = new Image();
-    i.alt = '';
-    i.dataset.src = a.dataset.peek;
-    card.append(i);
-    return i;
-  });
-  document.body.append(card);
-  let x = 0;
-  let y = 0;
-  let tx = 0;
-  let ty = 0;
-  let raf = 0;
-  let then = 0;
-  const run = (t) => {
-    const k = 1 - Math.exp(-Math.min(50, t - then || 16) / 120);
-    then = t;
-    const vx = (tx - x) * k;
-    x += vx;
-    y += (ty - y) * k;
-    card.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${Math.max(-6, Math.min(6, vx * 0.35)).toFixed(2)}deg)`;
-    raf = card.classList.contains('on') || Math.abs(tx - x) > 0.3 ? requestAnimationFrame(run) : 0;
-  };
-  peek.addEventListener('pointerenter', (e) => {
-    pics.forEach((p) => { p.src ||= p.dataset.src; });
-    x = tx = e.clientX;
-    y = ty = e.clientY;
-  });
-  peek.addEventListener('pointermove', (e) => {
-    tx = Math.max(e.clientX, innerWidth * 0.62); // never over the words
-    ty = e.clientY;
-    const a = e.target.closest('[data-peek]');
-    card.classList.toggle('on', !!a);
-    if (a) pics.forEach((p, i) => p.classList.toggle('on', i === [...$$('[data-peek]', peek)].indexOf(a)));
-    if (!raf) {
-      then = 0;
-      raf = requestAnimationFrame(run);
-    }
-  }, { passive: true });
-  peek.addEventListener('pointerleave', () => card.classList.remove('on'));
 }
 
 /* ---- the mark draws itself whenever it arrives ---- */
@@ -284,27 +257,8 @@ if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   import('./pointer.js').then((m) => m.initPointer());
 }
 
-/* ---- stone, timber, light ---- */
-const mat = $('[data-mat]');
-if (mat) {
-  let begun = false;
-  const begin = () => {
-    if (begun) return;
-    begun = true;
-    import('./materials.js').then((m) => m.initMaterials(mat)).catch(() => mat.classList.add('is-flat'));
-  };
-  // fetched ahead only where it costs nothing: a large screen on a fast line; phones fetch it on the way down
-  if (!navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '') && matchMedia('(min-width: 900px) and (hover: hover)').matches) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(begin), 3600));
-  const near = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    near.disconnect();
-    begin();
-  }, { rootMargin: '120% 0px' });
-  near.observe(mat);
-}
-
 /* ---- depth: page openings answer the pointer in layers ---- */
-if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) $$('[data-depth], .ph').forEach((sec) => {
+if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) $$('.ph').forEach((sec) => {
   const x = { x: 0, v: 0 };
   const y = { x: 0, v: 0 };
   let tx = 0;
@@ -355,8 +309,6 @@ if (chapters.length && !reduced) {
 /* ---- client names: set in quietly, one after another across the grid, as a list of patrons is printed ---- */
 $$('[data-lit]').forEach((sec) => {
   const wall = $('[data-lit-wall]', sec);
-  $('.lit__on', wall)?.remove();
-  $('[data-lit-glow]', sec)?.remove();
   if (reduced) { sec.classList.add('is-bright'); return; }
   $$('.logos li', wall).forEach((li, i) => li.style.setProperty('--i', (i % 4) + Math.floor(i / 4)));
   wall.classList.add('is-set');
@@ -400,7 +352,7 @@ $$('[data-lit]').forEach((sec) => {
     };
     if (reduced) return arrive();
     // out of a pinned scene the glide would drag its stage loose on the way: there the page dissolves instead
-    const pinned = a.matches('.mat__next, .page__next') && a.closest('.cut, .sys, .mat, .visit, .book, .years, .rooms2, .names');
+    const pinned = a.matches('.mat__next, .page__next') && a.closest('.sys, .visit, .book, .years, .rooms2');
     if (!pinned && Math.abs(y - scrollY) < innerHeight * 1.6) {
       // near: the page glides there on one long, even curve, slow to leave and slow to settle, and a hand on the wheel
       // or the screen takes it back at once
@@ -437,67 +389,6 @@ $$('[data-lit]').forEach((sec) => {
       }));
     }, 560);
   });
-}
-
-
-/* ---- every photograph is uncovered the same way, on its own time once it is in view (see .plate in edit.css). Those
-   that come into view together open one after another, a breath apart; pictures the page draws later are found too ---- */
-if (!reduced && 'IntersectionObserver' in window) {
-  const PLATES = '.im figure > a, .pieces article > picture, .jy-yr__l picture, .story__p, .record .ad__i picture, .case__i, .sp__i, .rcd__i, .art__img, .cards__p, .prov li > picture, section[aria-labelledby="all-h"] a > picture';
-  const io = new IntersectionObserver((es) => {
-    let k = 0;
-    for (const e of es) {
-      if (!e.isIntersecting) continue;
-      const p = e.target, img = p.querySelector('img');
-      p.style.setProperty('--pd', `${Math.min(k++, 5) * 0.09}s`);
-      io.unobserve(p);
-      // it opens only once its photograph is decoded, so a picture never pops in after its frame has opened
-      const go = () => requestAnimationFrame(() => p.classList.add('plate--in'));
-      if (!img || (img.complete && img.naturalWidth)) { go(); continue; }
-      let done = false; const once = () => { if (!done) { done = true; go(); } };
-      img.addEventListener('load', () => img.decode().then(once, once), { once: true });
-      img.addEventListener('error', once, { once: true });
-      setTimeout(once, 2500);
-    }
-  }, { rootMargin: '0px 0px 12% 0px', threshold: 0 }); // a breath before it arrives, so it is already opening as it is seen
-  const seen = new WeakSet();
-  const take = (p) => {
-    if (seen.has(p)) return;
-    seen.add(p);
-    // already on screen as the page opens: it is simply there
-    if (p.getBoundingClientRect().top < innerHeight * 0.85 && document.readyState !== 'complete') return p.classList.add('plate--in');
-    p.classList.add('plate');
-    io.observe(p);
-  };
-  $$(PLATES).forEach(take);
-  const main = $('main');
-  if (main) new MutationObserver(() => $$(PLATES, main).forEach(take)).observe(main, { childList: true, subtree: true });
-}
-
-/* ---- every page's opening has a small arrow on to what follows it; a pinned opening keeps it on its pinned frame ---- */
-{
-  const first = $('main > section:first-of-type:is(.ph, .names, .visit, .book, .pl, .vis-top)');
-  let next = first?.nextElementSibling;
-  while (next && next.tagName !== 'SECTION') next = next.nextElementSibling;
-  if (first && next && !$('.mat__next', first)) {
-    if (!next.id) next.id = 'next';
-    const host = first.querySelector(':scope > [class$="__pin"], :scope > [data-names-pin]') || first;
-    const a = document.createElement('a');
-    a.className = 'mat__next page__next';
-    a.href = `#${next.id}`;
-    a.setAttribute('aria-label', 'On to the next section');
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 256 256');
-    svg.setAttribute('class', 'ico');
-    svg.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', 'M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z');
-    svg.append(path);
-    a.append(svg);
-    if (getComputedStyle(host).position === 'static') host.classList.add('has-next');
-    host.append(a);
-  }
 }
 
 /* ---- questions: animated open and close ---- */
@@ -565,8 +456,8 @@ const sieve = (bar, rows, keyOf, word, hashes) => {
     pick($(`[value=${h}]`, bar), true);
     if (fresh) settle(bar.closest('section'));
   } else mark($('[aria-pressed=true]', bar), true);
-  // the bar lifts off the page once it is carried down over what it sorts
-  new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) * 16 + 14}px 0px 0px 0px`, threshold: 1 }).observe(bar);
+  // the bar lifts off the page once it is carried down over what it sorts (0 as well as 1: a page can open with it carried already)
+  new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${(parseFloat(getComputedStyle(bar).top) || 0) + 2}px 0px 0px 0px`, threshold: [0, 1] }).observe(bar);
 };
 const wallBar = $('[data-filters=w]');
 if (wallBar) sieve(wallBar, $$('.cards li'), (li) => li.dataset.place, 'walls', ['health', 'work', 'hospitality', 'home']);
@@ -737,7 +628,7 @@ if (shots.length) {
 const book = $('[data-book]');
 if (book) {
   // on a phone the journal opens on a picture instead (see ui.css): the book is a large screen's pleasure, and heavy
-  if (reduced || matchMedia('(max-width: 800px)').matches) book.classList.add('is-flat');
+  if (reduced || matchMedia('(max-width: 800px), (max-height: 520px)').matches) book.classList.add('is-flat');
   else import('./book.js').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
 
@@ -780,119 +671,90 @@ if (provs) provs.addEventListener('click', (e) => {
   $$('[data-prov]', provs).forEach((x) => x.classList.toggle('on', x.dataset.prov === b.dataset.provAt));
 });
 
-/* ---- the film, and one wall through the years ---- */
-for (const [sel, fn] of [['[data-reel]', 'reel'], ['[data-years]', 'years'], ['[data-timelapse]', 'timelapse']]) {
-  const el = $(sel);
-  if (el) import('./reel.js').then((m) => m[fn](el));
-}
+/* ---- one wall through the years ---- */
+const yrs = $('[data-years]');
+if (yrs) import('./reel.js').then((m) => m.years(yrs));
 
 /* ---- quote form ---- */
 const form = $('[data-form]');
 if (form) import('./form.js').then((m) => m.initForm(form));
 
-/* ---- phones: a quiet way to act, once the hero has passed ---- */
-// call and WhatsApp step aside while the footer, which lists every way to reach us, is on screen
-const fab = $('.reach-fab'), foot = $('footer');
-if (fab && foot) new IntersectionObserver(([e]) => fab.classList.toggle('away', e.isIntersecting)).observe(foot);
-const dock = $('[data-dock]');
-if (dock && ($('[data-form]') || vis)) {
-  dock.remove(); // these pages already end in an action
-} else if (dock) {
-  addEventListener('scroll', () => dock.classList.toggle('on', scrollY > 320), { passive: true });
-}
-const end = $('.cta');
-if (dock && end) new IntersectionObserver(([e]) => dock.classList.toggle('away', e.isIntersecting)).observe(end);
-// read downward, the dock steps aside; turn up the page and it comes back
-if (dock) {
-  let last = scrollY;
-  addEventListener('scroll', () => {
-    const y = scrollY;
-    if (Math.abs(y - last) < 8) return;
-    dock.classList.toggle('down', y > last && y > 320);
-    last = y;
-  }, { passive: true });
+/* ---- the floating buttons stand aside: for the footer, which lists every way to reach us, and for the scenes that hold
+   the foot of the screen themselves (the journal's book, the three pieces, the rows of rooms and of years) ---- */
+const seen = (el, part, fn) => { if (el) new IntersectionObserver((es) => { const e = es[es.length - 1]; fn(e.isIntersecting && e.intersectionRatio >= part); }, { threshold: part ? [0, part, 0.9] : 0 }).observe(el); };
+if (fab) seen($('footer'), 0, (on) => fab.classList.toggle('away', on));
+seen($('.book__pin') || $('[data-book]'), 0.25, (on) => root.classList.toggle('in-book', on));
+seen($('.sys__stage'), 0.6, (on) => root.classList.toggle('in-scene', on));
+for (const s of $$('.sect')) seen(s, 0, (on) => s.classList.toggle('is-off', !on));
+for (const pin of $$('.rooms2__pin, .years__pin')) seen(pin, 0.6, (on) => root.classList.toggle('in-row', on && getComputedStyle(pin).position === 'sticky'));
+
+/* ---- fetch the next page while the visitor is still hovering the link, where the browser is not doing so itself (see
+   the speculation rules in shell.html) ---- */
+if (!HTMLScriptElement.supports?.('speculationrules')) {
+  const fetched = new Set([location.pathname]);
+  const warm = (e) => {
+    const a = e.target.closest?.('a[href*=".html"]:not([href^="http"])');
+    if (!a || a.matches('[data-lightbox]') || navigator.connection?.saveData) return;
+    const path = new URL(a.href).pathname;
+    if (fetched.has(path)) return;
+    fetched.add(path);
+    const l = document.createElement('link');
+    l.rel = 'prefetch';
+    l.href = path;
+    document.head.append(l);
+  };
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('touchstart', warm, { passive: true });
 }
 
-/* ---- fetch the next page while the visitor is still hovering the link ---- */
-const fetched = new Set([location.pathname]);
-const warm = (e) => {
-  const a = e.target.closest?.('a[href*=".html"]:not([href^="http"])');
-  if (!a || a.matches('[data-lightbox]') || navigator.connection?.saveData) return;
-  const path = new URL(a.href).pathname;
-  if (fetched.has(path)) return;
-  fetched.add(path);
-  const l = document.createElement('link');
-  l.rel = 'prefetch';
-  l.href = path;
-  document.head.append(l);
-};
-document.addEventListener('pointerover', warm, { passive: true });
-document.addEventListener('touchstart', warm, { passive: true });
-
-/* ---- pictures arrive: while one loads its place holds the photo's own average colour; once it is decoded and near
-   the screen it fades in and settles from a slight zoom. Pictures already on screen at load, and those another effect
-   already brings in, are left alone ---- */
+/* ---- pictures come in once, as they are reached: the frame drifts up a little as it comes clear and the photograph in it
+   settles (.plate), or a photograph simply comes clear (.rv). Each waits until it is decoded, so nothing pops; those that
+   are reached together open one after another. What is on the screen as the page opens is left alone, unless it is
+   still on its way ---- */
 // each photo's own colour, held in its place until it arrives (set from script: the page's policy allows no inline style)
 $$('picture[data-tone]').forEach((p) => p.style.setProperty('--tone', p.dataset.tone));
 if (!reduced) {
-  const own = '[data-slot], .lume, .hall, .book, .tl, .el, .ph, .hero, .vis, .sys, .top';
-  const rise = new IntersectionObserver((es) => {
-    for (const e of es) {
-      if (!e.isIntersecting) continue;
-      rise.unobserve(e.target);
-      const img = e.target;
-      // once in, the picture is handed back to its own styles (hover zooms and the like)
-      const done = () => setTimeout(() => img.classList.remove('rv', 'rv-in'), 2800);
-      const go = () => requestAnimationFrame(() => { img.classList.add('rv-in'); done(); });
-      (img.complete ? img.decode().catch(() => {}) : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })).then(go);
-    }
-  }, { rootMargin: '0px 0px 8% 0px' });
-  const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  later(() => $$('main picture > img[loading=lazy]').forEach((img) => {
-    if (img.closest(own)) return;
-    const r = img.getBoundingClientRect();
-    if (img.complete && r.top < innerHeight && r.bottom > 0) return;
-    const pic = img.parentElement;
-    if (getComputedStyle(pic).display !== 'inline') pic.classList.add('rv-box');
-    img.classList.add('rv');
-    rise.observe(img);
-  }), { timeout: 600 });
-}
-
-/* ---- back to the top: it comes in once the first screen is behind, its ring filling as the page is read ---- */
-const totop = $('.totop');
-if (totop) {
-  let tick = 0;
-  const upd = () => {
-    tick = 0;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    totop.classList.toggle('on', scrollY > innerHeight * 0.9);
-    totop.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+  const PLATES = '.pieces article > picture, .story__p, .record .ad__i picture, .case__i, .sp__i, .art__img, .cards__p, .prov li > picture, section[aria-labelledby="all-h"] a > picture';
+  const OWN = '[data-slot], .book, .ph, .vis, .sys, .top, .rooms2, .doors, .rcd';
+  const here = (img) => !img || (img.complete && img.naturalWidth > 0);
+  const whenHere = (img, f, most) => {
+    if (here(img)) return f();
+    let done = false;
+    const once = () => { if (!done) { done = true; f(); } };
+    img.addEventListener('load', () => img.decode().then(once, once), { once: true });
+    img.addEventListener('error', once, { once: true });
+    if (most) setTimeout(once, most);
   };
-  addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(upd); }, { passive: true });
-  upd();
-  totop.addEventListener('click', () => {
-    scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    $('a, button', $('.top'))?.focus({ preventScroll: true });
+  // the opening photograph, where it has not come yet
+  const lead = $('.ph__img');
+  const photo = lead && $('img', lead);
+  if (photo && !here(photo)) {
+    lead.classList.add('is-late');
+    whenHere(photo, () => requestAnimationFrame(() => lead.classList.remove('is-late')));
+  }
+  const arrive = (el, how) => requestAnimationFrame(() => {
+    el.classList.add(how === 'plate' ? 'plate--in' : 'rv-in');
+    setTimeout(() => el.classList.remove(how), 2200); // then it is handed back to its own styles (hover zooms and the like)
   });
-}
-
-/* ---- the floating buttons give way: on desktop WhatsApp and email come in once the opening is behind (so they never
-   sit on a page's first words), and every floating button stands aside while the journal's book is on screen, where
-   the book's own controls hold the foot of the screen. ---- */
-{
-  const fab = $('.reach-fab');
-  const book = $('.book__pin') || $('[data-book]');
-  let inBook = false;
-  // the three pieces, pinned: on a phone its scene holds the screen, so the floating buttons stand aside there too
-  const scene = $('.sys__stage');
-  if (scene) new IntersectionObserver(([e]) => document.documentElement.classList.toggle('in-scene', e.isIntersecting && e.intersectionRatio > 0.6), { threshold: [0, 0.6, 0.9] }).observe(scene);
-  if (book) new IntersectionObserver(([e]) => { inBook = e.isIntersecting && e.intersectionRatio > 0.25; document.documentElement.classList.toggle('in-book', inBook); }, { threshold: [0, 0.25, 0.5] }).observe(book);
-  let t = 0;
-  const upd = () => {
-    t = 0;
-    fab?.classList.toggle('is-in', scrollY > innerHeight * 0.5);
-  };
-  addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(upd); }, { passive: true });
-  upd();
+  const met = new WeakSet();
+  const watch = new IntersectionObserver((es) => {
+    let k = 0;
+    for (const e of es) {
+      const el = e.target;
+      const img = el.tagName === 'IMG' ? el : $('img', el);
+      const how = el === img ? 'rv' : 'plate';
+      if (!met.has(el)) {
+        met.add(el);
+        if (!e.isIntersecting && e.boundingClientRect.bottom >= 0) { el.classList.add(how); continue; }
+        watch.unobserve(el);
+        if (e.isIntersecting && !here(img)) { img.classList.add('rv'); whenHere(img, () => arrive(img, 'rv'), 2500); }
+      } else if (e.isIntersecting) {
+        watch.unobserve(el);
+        if (how === 'plate') el.style.setProperty('--pd', `${Math.min(k++, 5) * 0.08}s`);
+        whenHere(img, () => arrive(el, how), 2500);
+      }
+    }
+  }, { rootMargin: '0px 0px 10% 0px' }); // a breath before it arrives, so it is already opening as it is seen
+  $$(PLATES).forEach((p) => watch.observe(p));
+  $$('main picture > img[loading=lazy]').forEach((img) => { if (!img.closest(OWN) && !img.closest(PLATES)) watch.observe(img); });
 }

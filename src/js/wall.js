@@ -3,7 +3,7 @@
    with the air and shifts in true perspective. The whole planting was traced as one wall, and every leaf wears the light
    and shade it has in that wall from the moment it opens. One draw call per wall; no libraries. */
 
-import { page, scene, box, follow, clamp, smooth } from './frame.js';
+import { page, scene, follow, clamp, weak } from './frame.js';
 import { programs, picture, texture } from './gl.js';
 
 const MAX_CELLS = 900;
@@ -245,9 +245,10 @@ const url = (f) => new URL(`../img/wall/${f}`, import.meta.url).href;
 const plates = {};
 let plants;
 const OWN = 600; // pixels to a metre in the plants drawn on their own
+const S = weak || matchMedia('(max-width: 800px)').matches ? '-s' : ''; // a small screen, or a modest machine, is sent the colours and the light at half the size: it could not show more
 async function plate(name) {
   const get = (f) => fetch(url(f)).then((r) => r.arrayBuffer());
-  const [bin, lit, light, own] = await Promise.all([get(`${name}.bin`), get(`${name}-lit.bin`), picture(url(`${name}-light.avif`)), (plants ??= Promise.all([picture(url('plants.avif')), picture(url('plants-aux.avif')), picture(url('plants-id.webp'), true), get('plants.bin'), get('plants-hull.bin'), get('plants-shape.bin')]))]);
+  const [bin, lit, light, own] = await Promise.all([get(`${name}.bin`), get(`${name}-lit.bin`), picture(url(`${name}-light${S}.avif`)), (plants ??= Promise.all([picture(url(`plants${S}.avif`)), picture(url('plants-aux.avif')), picture(url('plants-id.webp'), true), get('plants.bin'), get('plants-hull.bin'), get('plants-shape.bin')]))]);
   const t = new Int16Array(bin);
   const [n, np] = t;
   const b = new Int16Array(own[3]);
@@ -436,6 +437,7 @@ export async function createWall(canvas, { style = 0, shadow = false, anchor = [
       ripAt = (ripAt + 1) % 4;
     },
     draw() {
+      if (!built) return; // no grid has been asked for yet
       const { L } = W;
       const dpr = Math.min(devicePixelRatio || 1, page.cap) * page.sharp;
       const cw = Math.round(L.w * dpr);
@@ -641,9 +643,10 @@ export async function createWall(canvas, { style = 0, shadow = false, anchor = [
         const busy = !settled || restock || P.s > 0.01 || Math.abs(W.gust) > 0.03 || W.water.s > 0.01 || W.lamp.on > 0.01 || Math.abs(W.px.v) + Math.abs(W.py.v) > 1e-5 || key !== mapped || W.now() - Math.max(rip[2], rip[5], rip[8], rip[11]) < 3;
         mapped = key;
         calm = busy ? 0 : calm + 1;
-        if (calm > 8 && (page.slow || page.hz > 100) && calm % 2) return;
         if (page.slow && calm > 2) return;
+        if (calm > 8 && (page.still || page.slow || page.hz > 100) && calm % 2) return true;
         W.draw();
+        return true; // the air is always moving
       });
     },
     snapshot() {
@@ -773,165 +776,6 @@ export async function createWall(canvas, { style = 0, shadow = false, anchor = [
     gl.bufferData(gl.ARRAY_BUFFER, pack, gl.DYNAMIC_DRAW, 0, n);
   }
   return W;
-}
-
-function pointer(W, area, frame) {
-  const P = W.ptr;
-  let cx = null;
-  let cy = 0;
-  P.seek = () => {
-    if (cx === null) return;
-    const r = frame.getBoundingClientRect();
-    P.tx = cx - r.left;
-    P.ty = cy - r.top;
-    W.parTo = { x: 0.5 - P.tx / r.width, y: 0.5 - P.ty / r.height };
-    cx = null;
-  };
-  const at = (e) => {
-    cx = e.clientX;
-    cy = e.clientY;
-  };
-  area.addEventListener('pointermove', (e) => {
-    at(e);
-    P.target = 1;
-  }, { passive: true });
-  area.addEventListener('pointerleave', () => {
-    P.target = 0;
-    W.parTo = { x: 0, y: 0 };
-  });
-  area.addEventListener('pointercancel', () => { P.target = 0; });
-  area.addEventListener('pointerdown', (e) => {
-    at(e);
-    P.seek();
-    W.ripple(P.tx, P.ty);
-    if (e.pointerType !== 'mouse') {
-      P.target = 1;
-      setTimeout(() => { P.target = 0; }, 900);
-    }
-  }, { passive: true });
-}
-
-/* phones: the leaves lean as the phone is tilted (only where no permission prompt is needed) */
-function tilt(W) {
-  if (reduced || !matchMedia('(pointer: coarse)').matches || typeof DeviceOrientationEvent === 'undefined' || DeviceOrientationEvent.requestPermission) return;
-  addEventListener('deviceorientation', (e) => {
-    W.tiltTo = Math.max(-0.22, Math.min(0.22, (e.gamma || 0) / 130));
-  }, { passive: true });
-}
-
-/* ------------------------------------------------------------------ hero */
-export async function heroWall(hero) {
-  const canvas = hero.querySelector('[data-wall]');
-  const stage = hero.querySelector('[data-stage]');
-  const pin = hero.closest('[data-pin]');
-  const copy = hero.querySelector('[data-copy]');
-  const veil = hero.querySelector('.hero__veil');
-  const dusk = document.createElement('i');
-  veil.append(dusk);
-  const say = [...hero.querySelectorAll('.hero__say span')];
-  const at = { x: -1, v: 0 };
-  let W;
-  try {
-    W = await createWall(canvas, { anchor: [1.15, 1.05] });
-  } catch {
-    hero.classList.add('no-webgl');
-    return;
-  }
-  let spread = [];
-  let grown = -1;
-  let shownP = -1;
-  const auto = new Set(); // planted by scrolling, so scrolling back removes them
-
-  function layout() {
-    const hr = hero.getBoundingClientRect();
-    const sr = stage.getBoundingClientRect();
-    const small = hr.width < 700;
-    const inRows = Math.max(5, Math.round(sr.height / (small ? 62 : 84)));
-    const m = sr.height / inRows;
-    const bottom = sr.bottom - hr.top;
-    const out = 2; // cells standing off screen, so no edge of the planting is ever seen cut
-    const rows = Math.ceil(bottom / m - 0.02) + out;
-    const cols = Math.min(Math.floor(MAX_CELLS / rows), Math.ceil(hr.width / m - 0.02) + out * 2);
-    const fresh = W.place({ w: hr.width, h: hr.height, cols, rows, m, ox: hr.width + out * m - cols * m, oy: bottom + out * m - rows * m });
-    shownP = -1;
-    if (!fresh) return;
-    const c0 = cols - out - Math.round(sr.width / m);
-    const r0 = rows - out - inRows;
-    const col = (i) => i % cols;
-    const row = (i) => Math.floor(i / cols);
-    const cost = (i) => cols - 1 - col(i) + (rows - 1 - row(i)) * 0.85 + Math.sin((col(i) - c0) * 1.05 + (row(i) - r0) * 0.8) * 0.9 + Math.sin(i * 12.9898) * 0.35;
-    const all = [...Array(cols * rows).keys()].sort((a, b) => cost(a) - cost(b));
-    const inside = all.filter((i) => col(i) >= c0 && row(i) >= r0);
-    const first = new Set(inside.slice(0, Math.round(inside.length * (small ? 0.9 : 0.87))));
-    auto.clear();
-    grown = -1;
-    spread = all.filter((i) => !first.has(i));
-    [...first].forEach((i, k) => W.plant(i, true, 0.1 + (k / first.size) * 1.9));
-  }
-
-  function grow(dt) {
-    const b = box(pin);
-    const to = clamp((page.y - b.top) / Math.max(1, b.height - page.h));
-    if (at.x < 0) at.x = to;
-    const p = follow(at, to, dt, 95);
-    if (p === shownP) return p;
-    shownP = p;
-    const goal = Math.round(clamp((p - 0.03) / 0.5) * spread.length);
-    if (goal !== grown) {
-      grown = goal;
-      spread.forEach((i, k) => {
-        if (k < goal && !W.planted[i]) {
-          auto.add(i);
-          W.plant(i, true);
-        } else if (k >= goal && auto.has(i)) {
-          auto.delete(i);
-          W.plant(i, false);
-        }
-      });
-    }
-    const away = smooth(clamp((p - 0.012) / 0.12));
-    copy.style.opacity = 1 - away;
-    copy.style.transform = `translate3d(0,${(away * -2.4).toFixed(3)}rem,0)`;
-    veil.style.opacity = smooth(clamp((p - 0.48) / 0.4));
-    dusk.style.opacity = smooth(clamp((p - 0.85) / 0.14));
-    say.forEach((n, i) => {
-      const k = smooth(clamp((p - 0.58 - i * 0.07) / 0.19));
-      n.style.opacity = k;
-      n.style.transform = `translate3d(0,${((1 - k) * 0.34).toFixed(4)}em,0)`;
-      n.style.filter = k > 0 && k < 1 ? `blur(${((1 - k) * 12).toFixed(2)}px)` : '';
-    });
-    hero.classList.toggle('is-grown', p > 0.1);
-    // the camera leans in, and the afternoon goes
-    W.zoom = 1 + 0.16 * Math.max(0, p - 0.3) ** 1.5;
-    W.amb = 1 - 0.3 * smooth(clamp((p - 0.45) / 0.5));
-    return p;
-  }
-
-  W.lost(() => hero.classList.add('no-webgl'));
-  pointer(W, hero, hero);
-  tilt(W);
-  // links under the grown wall: bring them back into view if someone tabs to them
-  hero.querySelector('[data-copy]').addEventListener('focusin', () => {
-    if (hero.classList.contains('is-grown')) scrollTo({ top: pin.offsetTop, behavior: 'instant' });
-  });
-  layout();
-  let timer;
-  let seenW = innerWidth;
-  new ResizeObserver(() => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      // phone address bars change the height while scrolling: only a change of width replants
-      if (innerWidth !== seenW || !matchMedia('(pointer: coarse)').matches) layout();
-      seenW = innerWidth;
-      if (reduced) W.draw();
-    }, 120);
-  }).observe(stage);
-  W.run(hero, (dt) => {
-    W.gust += (Math.min(1.6, Math.abs(page.v) * 0.45) - W.gust) * (1 - Math.exp(-dt / 220));
-    W.tilt += ((W.tiltTo ?? 0) - W.tilt) * (1 - Math.exp(-dt / 220));
-    return grow(dt) < 0.995; // behind the dark there is nothing to draw
-  });
-  hero.classList.add('wall-ready');
 }
 
 /* ------------------------------------------------------------------ a wall for the visualiser */

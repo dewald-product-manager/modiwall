@@ -66,32 +66,16 @@ p { text-wrap: pretty; max-width: 62ch; }
 .logo__m, .logo__t { fill: var(--forest); }
 .logo__w { fill: var(--lime); }
 
-/* Brand motion: things slot in sideways, like one panel into the next. */
-.words .w { display: inline-block; overflow: clip; overflow-clip-margin: .18em; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
-.words .w > span { display: inline-block; transform: translateX(.9em); opacity: 0; clip-path: inset(-20% 0 -20% 60%); transition: transform 1.3s var(--ease), opacity .5s, clip-path 1.3s var(--ease); transition-delay: calc(var(--i) * 75ms); }
-.words.in .w > span { transform: none; opacity: 1; clip-path: inset(-20% -20%); }
-.js [data-slot] { opacity: 0; transform: translateX(3.5rem); clip-path: inset(0 0 0 38%); transition: opacity .3s linear, transform 1.4s var(--ease), clip-path 1.4s var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
-.js [data-slot].in { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
-
 @view-transition { navigation: auto; }
 @keyframes slot-in { from { transform: translateX(2.5rem); opacity: 0; } }
-/* page change: the next page is wiped on in steps, from the right */
-@keyframes step-wipe {
-  from { clip-path: polygon(130% 0, 100% 0, 100% 100%, 100% 100%, 100% 75%, 109% 75%, 109% 50%, 118% 50%, 118% 25%, 130% 25%); }
-  to { clip-path: polygon(0 0, 100% 0, 100% 100%, -30% 100%, -30% 75%, -21% 75%, -21% 50%, -12% 50%, -12% 25%, 0 25%); }
-}
-@keyframes hold { from, to { opacity: 1; } }
 .morph::view-transition-group(shot) { animation-duration: .75s; animation-timing-function: var(--ease); }
 .morph::view-transition-old(root), .morph::view-transition-new(root) { animation: none !important; }
 .morph::view-transition-new(root) { animation: fade .5s both !important; }
 @keyframes fade { from { opacity: 0; } }
-::view-transition-old(root) { animation: hold .95s both; }
-::view-transition-new(root) { animation: step-wipe .95s cubic-bezier(.65, 0, .2, 1) both; mix-blend-mode: normal; }
 .top { view-transition-name: top; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
-  .js [data-slot] { opacity: 1; transform: none; clip-path: none; }
   @view-transition { navigation: none; }
 }
 

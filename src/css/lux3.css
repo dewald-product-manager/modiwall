@@ -13,19 +13,12 @@
 .pt-ring[data-s=away], .pt[data-s=away] { opacity: 0 !important; }
 .pt-ring.down i { transform: scale(.4); transition-duration: .18s; }
 
-/* ---- words: each line settles into focus, quietly ---- */
-.words .w { overflow: visible; padding-bottom: 0; margin-bottom: 0; }
-.words .w > span { transform: translateY(.32em); opacity: 0; filter: blur(7px); clip-path: none; transition: transform 1.5s cubic-bezier(.19, .8, .22, 1), opacity 1.1s cubic-bezier(.3, 0, .3, 1), filter 1.2s cubic-bezier(.2, .6, .2, 1); transition-delay: calc(var(--i) * 62ms); }
-.words.in .w > span { transform: none; opacity: 1; filter: none; clip-path: none; }
 .hero__line { overflow: visible; }
 .hero__line > span { animation: focus-in 1.9s cubic-bezier(.19, .8, .22, 1) both; }
 .hero__line + .hero__line > span { animation-delay: .16s; }
 @keyframes focus-in { from { opacity: .001; transform: translateY(.22em); filter: blur(9px); } }
 .hero__small, .hero__acts { animation: focus-soft 1.6s .42s cubic-bezier(.19, .8, .22, 1) both; } .hero__acts { animation-delay: .56s; }
 @keyframes focus-soft { from { opacity: .001; transform: translateY(1.1rem); } }
-.js [data-slot], .js .lede[data-watch] { transition: transform 1.4s cubic-bezier(.19, .8, .22, 1), opacity 1.2s; }
-.js .head > .lede, .js .night__t > .lede, .js .split__head > .link { transition: opacity 1.3s .35s, transform 1.5s .35s cubic-bezier(.19, .8, .22, 1); }
-.js .words:not(.in) + .lede { opacity: 0; transform: translateY(1.2rem); }
 
 /* ---- pictures: light comes up across them ---- */
 .lume { position: relative; overflow: clip; }
@@ -35,12 +28,6 @@
 .js .lume.in picture { transform: none; } .js .lume.in img { transform: none; }
 .js .lume.done picture { width: 100%; -webkit-mask: none; mask: none; transition: none; } .js .lume.done img { width: 100%; transition: none; }
 @media (prefers-reduced-motion: reduce) { .js .lume picture { width: 100%; -webkit-mask: none; mask: none; transform: none; } .js .lume img { width: 100%; transform: none; } }
-
-/* ---- from page to page ---- */
-::view-transition-old(root) { animation: vt-out .5s cubic-bezier(.4, 0, .6, 1) both; }
-::view-transition-new(root) { animation: vt-in .95s .12s cubic-bezier(.19, .7, .22, 1) both; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
 
 /* ---- hero: the words give way before the leaves reach them ---- */
 .hero__copy, .hero__say span { will-change: transform, opacity; }
@@ -157,8 +144,8 @@ body:has(main > .com) .top { background: #fbfaf7; }
 @media (max-width: 800px) { .hall__title { font-size: clamp(2.3rem, 10.6vw, 3.8rem); } .hall__line2 { max-width: calc(100vw - var(--gut) * 2); } .hall__words { min-height: 6.6rem; } }
 
 /* ---- the system: words change places softly ---- */
-.sys__steps .more { transform: translateY(1rem); filter: blur(5px); transition: opacity .45s, filter .45s, transform .9s cubic-bezier(.19, .8, .22, 1); }
-.sys__steps li.on .more { transform: none; filter: none; transition: opacity .9s .22s, filter .9s .22s, transform 1.3s .22s cubic-bezier(.19, .8, .22, 1); }
+.sys__steps .more { transform: translate3d(0, .8rem, 0); transition: opacity .3s, transform .6s cubic-bezier(.22, 1, .36, 1); }
+.sys__steps li.on .more { transform: none; transition: opacity .7s .16s, transform .9s .16s cubic-bezier(.22, 1, .36, 1); }
 .sys__steps h3 { transition: opacity .8s, color .6s; }
 
 /* ---- softer, lighter motion: only what the graphics card can move on its own ---- */
@@ -170,14 +157,6 @@ body:has(main > .com) .top { background: #fbfaf7; }
 .lit__spot { position: absolute; left: 0; top: 0; width: 44rem; height: 44rem; overflow: hidden; pointer-events: none; will-change: transform; -webkit-mask: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, .55) 46%, transparent 72%); mask: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, .55) 46%, transparent 72%); }
 .lit__spot .lit__on { inset: 0 auto auto 0; -webkit-mask: none; mask: none; will-change: transform; }
 @media (max-width: 800px) { .lit__spot { width: 28rem; height: 28rem; } }
-.js [data-slot] { clip-path: none; transform: translate3d(0, 1.8rem, 0); } .js [data-slot].in { clip-path: none; }
-.ph__img picture { animation: none; } .ph__img { animation: up-light 1.9s var(--glide) both; }
-@keyframes up-light { from { opacity: 0; } }
-/* one unbroken drift: a long ease-out from slightly near, then a slow breath that starts and ends at rest, so the turn is never felt */
-@keyframes settle2 { from { transform: scale(1.14); } to { transform: scale(1.04); } }
-@keyframes breathe { from { transform: scale(1.04); } to { transform: scale(1.085) translate(-.9%, .7%); } }
-.ph__img img { animation: settle2 14s cubic-bezier(.22, .61, .36, 1) both, breathe 44s 14s cubic-bezier(.45, 0, .55, 1) infinite alternate; will-change: transform; backface-visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .ph__img img { animation: none; transform: scale(1.04); } }
 .first .loader { animation: lift 1.1s 1.6s cubic-bezier(.45, 0, .2, 1) forwards; }
 @keyframes lift { to { opacity: 0; visibility: hidden; } }
 .peek { clip-path: none; transition: opacity .5s; } .peek img { clip-path: none; opacity: 0; transform: scale(1.08); transition: opacity .7s cubic-bezier(.3, 0, .3, 1), transform 1.6s var(--glide); } .peek.on, .peek img.on { clip-path: none; } .peek img.on { opacity: 1; }

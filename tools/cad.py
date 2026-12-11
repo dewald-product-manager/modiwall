@@ -15,6 +15,8 @@ import os
 import sys
 
 import numpy as np
+
+import mesh
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
@@ -223,14 +225,7 @@ if __name__ == '__main__':
         back = np.zeros(len(W), int)
         back[o] = np.arange(len(o))
         A = back[A]
-        assert len(o) < 65536
-        # a column at a time, each as steps from the last: it packs to a third
-        step = lambda c, t: np.diff(c.astype(np.int64), prepend=0).astype(t).tobytes()
-        pos = np.rint(W[o] * 50)  # fiftieths of a millimetre
-        nor = oct8(N[o])
-        pad = lambda b: b + b'\0' * (-len(b) % 4)
-        blob += [np.array([len(o), A.size], '<u4').tobytes()] + [pad(step(pos[:, k], '<i2')) for k in range(3)]
-        blob += [pad(step(nor[:, k], 'i1')) for k in range(2)] + [pad(step(np.rint(np.clip(ao[o], 0, 1) * 255), 'i1')), pad(step(A.reshape(-1), '<i2'))]
+        blob.append(mesh.part(W[o], oct8(N[o]), ao[o], A))  # see mesh.py
         keep.update({name + 'P': W[o], name + 'N': N[o], name + 'F': A})
     r = inside(T, tray[1], -5.)
     keep['soil'] = r

@@ -7,6 +7,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function createElevation(host) {
   const canvas = host.querySelector('[data-el-wall]');
   const photo = host.querySelector('[data-el-photo]');
+  const sum = host.parentElement.querySelector('.com__sum');
   const tank = host.querySelector('[data-el-tank]');
   const person = host.querySelector('[data-el-person]');
   const dimW = host.querySelector('[data-el-w]');
@@ -21,6 +22,8 @@ export function createElevation(host) {
   let s = 100; // px to a metre
   let cx = 0;
   let fy = 0;
+  let head = 44; // what the drawing keeps clear above it: the summary, where there is one, and the measure across the top
+  let beside = 40; // and to its right: the measure up the side
   let raf = 0;
   let then = 0;
   const text = (v) => `${(Math.round(v * 10) / 10).toString()} m`;
@@ -28,6 +31,9 @@ export function createElevation(host) {
     const r = host.getBoundingClientRect();
     W = r.width;
     H = r.height;
+    const inside = innerWidth <= 1000; // on phones the height is written on the wall itself
+    beside = inside ? 40 : 108;
+    head = inside || !sum?.offsetHeight ? 44 : sum.offsetTop + sum.offsetHeight + 82;
     // the photo is only ever drawn into the wall, so it is fetched no larger than the wall can be drawn
     if (!photo.getAttribute('src') && photo.dataset.src && W > 1) {
       const need = W * Math.min(devicePixelRatio || 1, 2) * 0.9;
@@ -38,8 +44,11 @@ export function createElevation(host) {
   function draw(dt) {
     if (W < 2) return false;
     const narrow = W < 620;
-    const side = narrow ? 1.5 : 2.6;
-    const to = Math.min((W * (narrow ? 0.94 : 0.86)) / (want.w + side), (H * (narrow ? 0.66 : 0.62)) / (Math.max(want.h, 2) + 0.25));
+    const phone = beside === 40;
+    cx = W * (phone ? 0.56 : narrow ? 0.5 : 0.57);
+    fy = H * (narrow ? 0.80 : 0.78);
+    // as large as it can be with the person whole on the left, the measure whole on the right and the top clear
+    const to = Math.min((cx - 10) / (want.w / 2 + 1.25), (W - beside - cx) / (want.w / 2), (fy - head) / Math.max(want.h + 0.2, 1.9), (H * (narrow ? 0.66 : 0.62)) / (Math.max(want.h, 2) + 0.25), narrow ? Infinity : (W * 0.86) / (want.w + 2.6));
     if (reduced || !now.s.x) {
       now.w.x = want.w;
       now.h.x = want.h;
@@ -50,8 +59,6 @@ export function createElevation(host) {
     s = follow(now.s, to, dt, 420);
     const w = now.w.x * s;
     const h = now.h.x * s;
-    cx = W * (narrow ? 0.56 : 0.57);
-    fy = H * (narrow ? 0.80 : 0.78);
     const left = cx - w / 2;
     const top = fy - h - 0.2 * s;
     const dpr = Math.min(2, devicePixelRatio || 1);
@@ -67,7 +74,9 @@ export function createElevation(host) {
     tank.style.transform = `translate3d(${(left - 0.02 * s).toFixed(1)}px,${(fy - 0.21 * s).toFixed(1)}px,0)`; // the reservoir, as wide as the wall
     tank.style.width = `${(w + 0.04 * s).toFixed(1)}px`;
     tank.style.height = `${(0.21 * s).toFixed(1)}px`;
+    host.classList.add('is-drawn');
     if (photo.complete && photo.naturalWidth) {
+      host.classList.add('is-grown');
       const k = Math.max(cw / photo.naturalWidth, ch / photo.naturalHeight);
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(photo, (cw - photo.naturalWidth * k) / 2, (ch - photo.naturalHeight * k) * 0.45, photo.naturalWidth * k, photo.naturalHeight * k);

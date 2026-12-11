@@ -66,27 +66,36 @@ export async function initVisualiser(root) {
   const CY = 2.6;
   const D_ROOM = 16; // the rooms' camera, this far from the wall
   const scenes = {};
-  const scene = (k) => (scenes[k] ??= picture(new URL(`../img/room/${k}-0.avif`, import.meta.url).href));
+  const scene = (f) => (scenes[f] ??= picture(new URL(`../img/room/${f}.avif`, import.meta.url).href));
   const fronts = {};
   const front = (k) => (fronts[k] ??= picture(new URL(`../img/room/${k}-fg.webp`, import.meta.url).href).catch(() => null));
   let fg = null;
   let seen = { x: -4.4, y: -1.3, w: 8.8, h: 5 }; // metres of the scene on show
   let place = 'in';
-  function look() {
-    const asp = box.w / box.h;
+  const view = (b) => {
+    const asp = b.w / b.h;
     const w = Math.min(13.6, Math.max(state.cols * STEP + 3.4, (state.rows * STEP + 2.2) * asp, 4.6));
     const h = w / asp;
-    seen = { x: -w / 2, y: Math.max(-4.4, -h * 0.2), w, h };
-  }
+    return { x: -w / 2, y: Math.max(-4.4, -h * 0.2), w, h };
+  };
+  const look = () => { seen = view(box); };
   let bg = null;
+  // each room is kept in three sizes: the one sent for is the first with a pixel for (nearly) every pixel it will be shown in
+  const CUTS = [['-s', 1320], ['-m', 2200], ['', 4400]];
+  const fitting = () => {
+    const r = stage.getBoundingClientRect();
+    const b = { w: r.width || 1, h: r.height || 1 };
+    const need = (b.w * Math.min(page.cap, devicePixelRatio || 1) * F) / view(b).w;
+    return CUTS.find(([, px]) => px > need * 0.88) ?? CUTS[2];
+  };
   async function stand(k) {
     place = k;
     try {
-      const [img, f] = await Promise.all([scene(k), front(k)]);
+      const [img, f] = await Promise.all([scene(`${k}-0${fitting()[0]}`), front(k)]);
       if (place !== k || state.source) return;
       bg = img;
       fg = f;
-      paint();
+      if (state.touched) paint(); // (size() paints the room itself, as long as the wall stands where it was put)
       size();
     } catch { /* the plain wall stays */ }
   }
@@ -167,6 +176,7 @@ export async function initVisualiser(root) {
 
   function size() {
     if (!state.source && bg && !state.touched) paint();
+    if (!state.source && bg && bg.width < fitting()[1]) stand(place); // the window has grown, or the wall has shrunk: the next size up
     centre();
     const target = Math.min(1000, Math.max(560, box.w * 0.8));
     m = Math.round(Math.min(150, Math.max(70, target / Math.max(state.cols, state.rows))));
@@ -519,10 +529,13 @@ export async function initVisualiser(root) {
   }));
 
   await stand('in');
-  paint();
-  size();
+  if (!bg) {
+    paint();
+    size();
+  }
   let timer;
-  new ResizeObserver(() => {
+  new ResizeObserver(([e]) => {
+    if (Math.abs(e.contentRect.width - box.w) < 1 && Math.abs(e.contentRect.height - box.h) < 1) return; // the size it was drawn at
     clearTimeout(timer);
     timer = setTimeout(() => {
       paint();
