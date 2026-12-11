@@ -201,7 +201,7 @@ const helpers = {
 
 const ORG = {
   '@type': 'HomeAndConstructionBusiness', '@id': `${SITE}/#business`, name: 'Modiwall Vertical Gardens', url: `${SITE}/`,
-  logo: `${SITE}/img/icon-512.png`, image: `${SITE}/img/og.jpg`, telephone: '+27768740299', email: 'info@modiwall.com', foundingDate: '2012',
+  logo: `${SITE}/img/icon-maskable-512.png`, image: `${SITE}/img/og.jpg`, telephone: '+27768740299', email: 'info@modiwall.com', foundingDate: '2012',
   description: 'Modiwall designs, makes, installs and maintains living vertical gardens and artificial green walls across South Africa.',
   address: { '@type': 'PostalAddress', addressLocality: 'Centurion', addressRegion: 'Pretoria, Gauteng', addressCountry: 'ZA' },
   areaServed: [{ '@type': 'Country', name: 'South Africa' }, { '@type': 'Continent', name: 'Africa' }],
@@ -259,7 +259,7 @@ for (const file of pages) {
     data: meta, title: esc(meta.title), description: esc(meta.description), url, crumb: meta.crumb || '', bodyClass: meta.bodyClass || '',
     robots: meta.noindex ? 'noindex' : 'index, follow, max-image-preview:large',
     shareImg: share.src, shareAlt: esc(share.alt),
-    cssv: ver['css/site.css'], jsv: ver['js/main.js'], htmlv: ver['js/html.js'], bootv: ver['js/boot.js'],
+    iconv: hash(read('src/static/favicon.svg')), cssv: ver['css/site.css'], jsv: ver['js/main.js'], htmlv: ver['js/html.js'], bootv: ver['js/boot.js'],
     jsonld: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c'),
     year: '2026',
   };
@@ -301,6 +301,9 @@ writeFileSync('index.html', `<!doctype html>
 <title>Modiwall</title>
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=public/">
+<link rel="icon" href="public/favicon.ico?v=${hash(read('src/static/favicon.svg'))}" sizes="32x32">
+<link rel="icon" href="public/favicon.svg?v=${hash(read('src/static/favicon.svg'))}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="public/apple-touch-icon.png">
 <link rel="canonical" href="${SITE}/">
 </head>
 <body><p><a href="public/">Open the Modiwall website</a></p></body>

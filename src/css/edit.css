@@ -552,7 +552,7 @@ body:has(.art) { background: var(--cream); }
    top the order turns round: the mark returns first and the wordmark comes out from behind it */
 @media (min-width: 1021px) {
   .top .logo { transform-origin: 17.23% 50%; transition: transform 1.15s .05s cubic-bezier(.65, 0, .35, 1); }
-  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(32.77%) scale(1.2); transition: transform 1.15s .12s cubic-bezier(.65, 0, .35, 1); }
+  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(32.15%) scale(1.2); transition: transform 1.15s .12s cubic-bezier(.65, 0, .35, 1); }
   .top .lg-name { transform-box: fill-box; transform-origin: 0 50%; transition: opacity .9s .55s cubic-bezier(.37, 0, .63, 1), transform 1.2s .45s cubic-bezier(.22, 1, .36, 1); }
   .top.is-stuck .lg-name, .top.is-stuck .top__logo:hover .lg-name { opacity: 0; transform: translateX(-3%) scale(.97); transition: opacity .45s cubic-bezier(.37, 0, .63, 1), transform .6s cubic-bezier(.55, 0, .45, 1); }
 }
@@ -1539,14 +1539,14 @@ img { color: transparent; font-size: 0; }
 .foot__ic svg { width: 1rem; height: 1rem; fill: none; stroke: #0f2a20; stroke-width: 1.5; stroke-linejoin: round; }
 .foot__reach small, .foot__tel small { font: 500 .7rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: rgba(15, 42, 32, .62) !important; }
 .foot__ar { position: absolute; right: 0; top: calc(50% - .5rem); width: 1rem; height: 1rem; fill: none; stroke: #0f2a20; stroke-width: 1.6; opacity: 0; transform: translateX(-.4rem); transition: opacity .4s ease, transform .4s cubic-bezier(.22, 1, .36, 1); }
-.foot__reach a:not(.foot__go):hover .foot__ic { background: #b2ea24; border-color: #b2ea24; }
+.foot__reach a:not(.foot__go):hover .foot__ic { background: #a1e815; border-color: #a1e815; }
 .foot__reach a:not(.foot__go):hover .foot__ar { opacity: 1; transform: none; }
 .foot__reach .foot__go { margin-top: 1rem; }
 .reach-band .head h2 { color: #fff; }
 .reach-band .reach { border-color: rgba(255, 255, 255, .16); }
 .reach-band .reach a { color: #fff; border-color: rgba(255, 255, 255, .16); }
-.reach-band .reach span { color: #b2ea24; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
-.reach-band .reach a:hover { background: #b2ea24; color: #0b231a; }
+.reach-band .reach span { color: #a1e815; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+.reach-band .reach a:hover { background: #a1e815; color: #0b231a; }
 .reach-band .reach a:hover span { color: #0b231a; }
 /* ---- openings: words always readable over a photograph ---- */
 .ph__t :is(h1, .lede, .ph__kick) { text-shadow: 0 1px 2px rgba(3, 20, 15, .55), 0 2px 28px rgba(3, 20, 15, .6); }
