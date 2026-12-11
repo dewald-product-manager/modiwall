@@ -4,6 +4,7 @@
      {{img name | sizes | class}}  responsive <picture> from images.manifest.json
      {{eager name | sizes | class}} same, but high priority (above the fold)
      {{js:expression}}             helper output, see `helpers` below            */
+import { checkLinks } from './tools/links.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -20,7 +21,59 @@ cpSync('src/static', OUT, { recursive: true });
 
 /* ---- css + js ---- */
 const minCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}').trim();
-const css = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui'].map((f) => `src/css/${f}.css`).filter(existsSync).map(read).join('\n'));
+/* rules for things no page or script mentions are left out of the stylesheet. A selector goes only if it needs a class or
+   id whose name appears nowhere in the pages, partials, scripts or this build; what is inside :not(), :is() and the like
+   is never counted */
+const WORDS = new Set([...['src/pages', 'src/partials', 'src/js'].flatMap((d) => readdirSync(d).map((f) => read(`${d}/${f}`))), read('build.mjs')].join('\n').match(/[\w-]+/g));
+const STEMS = [...WORDS].filter((x) => /\w--?$/.test(x));
+const lives = (sel) => {
+  let s = sel, was;
+  do { was = s; s = s.replace(/:[\w-]+\([^()]*\)/g, ''); } while (s !== was);
+  return [...s.replace(/\[[^\]]*\]/g, '').matchAll(/[.#](-?[_a-zA-Z][\w-]*)/g)].every(([, x]) => WORDS.has(x) || STEMS.some((p) => x.startsWith(p)));
+};
+const split = (s) => {
+  const out = [];
+  let d = 0, from = 0;
+  for (let i = 0; i < s.length; i++) {
+    if ('(['.includes(s[i])) d++;
+    else if (')]'.includes(s[i])) d--;
+    else if (s[i] === ',' && !d) { out.push(s.slice(from, i)); from = i + 1; }
+  }
+  return [...out, s.slice(from)];
+};
+const purge = (s) => {
+  let out = '', i = 0;
+  while (i < s.length) {
+    let j = i, q = '';
+    for (; j < s.length; j++) {
+      const c = s[j];
+      if (q) { if (c === q) q = ''; } else if (c === '"' || c === "'") q = c;
+      else if (c === '{' || c === ';') break;
+    }
+    if (j >= s.length) { out += s.slice(i); break; }
+    if (s[j] === ';') { out += s.slice(i, j + 1); i = j + 1; continue; }
+    const head = s.slice(i, j);
+    let d = 1, k = j + 1;
+    for (q = ''; d && k < s.length; k++) {
+      const c = s[k];
+      if (q) { if (c === q) q = ''; } else if (c === '"' || c === "'") q = c;
+      else if (c === '{') d++;
+      else if (c === '}') d--;
+    }
+    const inner = s.slice(j + 1, k - 1);
+    if (/^\s*@(media|supports|layer|container)/.test(head)) { const p = purge(inner); if (p.trim()) out += `${head}{${p}}`; }
+    else if (/^\s*@/.test(head)) out += `${head}{${inner}}`;
+    else { const keep = split(head).filter(lives); if (keep.length) out += `${keep.join(',')}{${inner}}`; }
+    i = k;
+  }
+  return out;
+};
+const css = purge(minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui'].map((f) => `src/css/${f}.css`).filter(existsSync).map(read).join('\n')));
+// one bracket too few and everything after it is lost to some visitors, without a word
+for (const f of readdirSync('src/css')) {
+  const t = read(`src/css/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '');
+  if (t.split('{').length !== t.split('}').length) throw new Error(`src/css/${f}: its brackets do not match`);
+}
 mkdirSync(`${OUT}/css`, { recursive: true });
 mkdirSync(`${OUT}/js`, { recursive: true });
 writeFileSync(`${OUT}/css/site.css`, css);
@@ -227,7 +280,7 @@ for (const file of pages) {
   // Every page sits in one folder, so relative links work on modiwall.com, GitHub Pages or any subfolder.
   // 404.html can be served from any depth and stays absolute.
   if (file !== '404.html') {
-    html = html.replace(/\b(href|src|action|poster|data-peek|data-img|data-hang|data-hang-l)="\/(?!\/)([^"]*)"/g, (_, k, v) => `${k}="${v || './'}"`)
+    html = html.replace(/\b(href|src|action|poster|data-peek|data-img|data-hang|data-hang-l|data-poster)=(["'])\/(?!\/)(.*?)\2/g, (_, k, q, v) => `${k}=${q}${v || './'}${q}`)
       .replace(/\bsrcset="([^"]+)"/g, (_, v) => `srcset="${v.replace(/(^|, )\//g, '$1')}"`);
   }
   writeFileSync(`${OUT}/${file}`, html);
@@ -253,5 +306,15 @@ writeFileSync('index.html', `<!doctype html>
 <body><p><a href="public/">Open the Modiwall website</a></p></body>
 </html>
 `);
+/* ---- and a page that is not there gets ours, its links pointing into the built site's folder ---- */
+const PAGES = '/modiwall/public/';
+writeFileSync('404.html', read(`${OUT}/404.html`)
+  .replace(/\b(href|src|action|poster|data-img)=(["'])\/(?!\/)(.*?)\2/g, (_, k, q, v) => `${k}=${q}${PAGES}${v}${q}`)
+  .replace(/\bsrcset="([^"]+)"/g, (_, v) => `srcset="${v.replace(/(^|, )\//g, `$1${PAGES}`)}"`));
 writeFileSync('.nojekyll', '');
 console.log(`${pages.length} pages, css ${(css.length / 1024).toFixed(1)} KB`);
+
+/* ---- nothing leaves here with a broken link ---- */
+const { n: checked, bad } = checkLinks(OUT);
+console.log(bad.length ? `Broken links:\n  ${bad.join('\n  ')}` : `${checked} links and files checked, none broken`);
+if (bad.length) process.exitCode = 1;

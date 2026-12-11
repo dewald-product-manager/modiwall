@@ -59,11 +59,11 @@
     background-repeat: no-repeat;
     background-size: auto var(--pot-h), calc(var(--pot-h) * var(--pot-k) * var(--pot-foot) * 1.1) 2.2rem;
     background-position: var(--pot-side) var(--pot-x) bottom var(--pot-lift), var(--pot-side) calc(var(--pot-x) + var(--pot-h) * var(--pot-k) * (1 - var(--pot-foot) * 1.1) / 2) bottom calc(var(--pot-lift) - 1.1rem); }
-  :root section.sec.potted--heart { --pot-img: url(../img/potted/heart-stand.webp); --pot-foot: .735; }
-  :root section.sec.potted--monstera { --pot-img: url(../img/potted/monstera-stand.webp); --pot-foot: .634; }
-  :root section.sec.potted--fern { --pot-img: url(../img/potted/fern-stand.webp); --pot-foot: .712; }
-  :root section.sec.potted--sche { --pot-img: url(../img/potted/sche-stand.webp); --pot-foot: .672; }
-  :root section.sec.potted--pep { --pot-img: url(../img/potted/pep-stand.webp); --pot-foot: .846; }
+  :root section.sec.potted--heart { --pot-img: url(../img/potted/heart-stand.avif); --pot-foot: .735; }
+  :root section.sec.potted--monstera { --pot-img: url(../img/potted/monstera-stand.avif); --pot-foot: .634; }
+  :root section.sec.potted--fern { --pot-img: url(../img/potted/fern-stand.avif); --pot-foot: .712; }
+  :root section.sec.potted--sche { --pot-img: url(../img/potted/sche-stand.avif); --pot-foot: .672; }
+  :root section.sec.potted--pep { --pot-img: url(../img/potted/pep-stand.avif); --pot-foot: .846; }
   :root section.sec.band.potted--sche::before { content: none; }
 
   /* the species list: the heart-leaf at the foot of its column, the column's words coming to rest above it */
@@ -753,7 +753,7 @@ body:has(.com) .reach-fab { display: none; }
   .reach-fab.is-in a:nth-child(2) { transition-delay: .06s, .06s, 0s, 0s; }
 }
 :root.in-book :is(.reach-fab, .totop) { opacity: 0 !important; visibility: hidden !important; pointer-events: none; transition: opacity .4s, visibility 0s .4s; }
-@media (prefers-reduced-motion: no-preference) { .top > 
+
 /* ---- the plants in the backgrounds, made one set: every one on the same low slab of stone (the heart-leaf's tall
    block cut down to match), and each shown so that its pot is the same size on every page, the same pot it is. The
    room made for each follows its own height ---- */
@@ -923,3 +923,25 @@ body:has(.com) .reach-fab { display: none; }
 @media (hover: hover) {
   :root :is(.mat__next, .page__next):hover { background: var(--lime) !important; color: var(--deep) !important; box-shadow: inset 0 0 0 1px var(--lime) !important; }
 }
+
+/* the journal's way to every story can be pressed: its words lie over the book and let the hand through, the link does not */
+:root .book__intro a { pointer-events: auto; }
+
+/* ---- phones, 2026-12-11: a solid bar, so no heading shows through it (and nothing is blurred again on every frame of a
+   scroll); the swipe hint clear of WhatsApp; nothing under the bar; every target big enough for a thumb ---- */
+@media (max-width: 1020px) {
+  :root:not(.x) .top.top.top.top.top:not(.y) { background: #070f0c; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root .swipe { padding-right: calc(var(--gut) + 3.6rem); }
+  :root .swipe__hint { right: calc(var(--gut) + 3.6rem); }
+  :root .book.is-flat .page__next { display: none; }
+  :root .vis__side, :root .vis__side .btn { width: 100%; }
+  :root .vis__side .btn { justify-content: space-between; letter-spacing: .14em; padding-left: 1.1rem; }
+  :root .foot a[href*="privacy"], :root .sps__cr summary, :root .crumbs a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  :root .el__h b { padding: .3rem .5rem; border-radius: 3px; background: rgba(6, 30, 22, .82); }
+}
+/* on a large screen the way up and the way on never sit on each other, and the gaps between the contact circles let a press through */
+@media (min-width: 1021px) { :root body:has(.totop.on) .rooms2__next { opacity: 0; pointer-events: none; transition: opacity .4s; } }
+.reach-fab { pointer-events: none; }
+.reach-fab.is-in:not(.away) a, .reach-fab:not(.away) a { pointer-events: auto; }
+@media (min-width: 1021px) { .reach-fab:not(.is-in) a { pointer-events: none !important; } }
+:root.in-visit :is(.reach-fab, .totop) { opacity: 0 !important; visibility: hidden !important; transition: opacity .4s, visibility 0s .4s; }

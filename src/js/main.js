@@ -44,6 +44,28 @@ pane?.addEventListener('scroll', () => {
 }, { passive: true });
 onScroll();
 
+/* ---- an address that names a section lands on it: scenes above go on growing while the page loads, so the page is put
+   back on its mark until it holds still, or until the visitor moves it ---- */
+const stopPad = () => parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+const settle = (el, ms = 4500) => {
+  const until = performance.now() + ms;
+  const stops = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  let raf = 0;
+  const end = () => { cancelAnimationFrame(raf); stops.forEach((k) => removeEventListener(k, end, true)); };
+  stops.forEach((k) => addEventListener(k, end, { capture: true, passive: true }));
+  const put = () => {
+    const to = Math.min(Math.max(0, el.getBoundingClientRect().top + scrollY - stopPad()), root.scrollHeight - innerHeight);
+    if (Math.abs(to - scrollY) > 2) scrollTo({ top: to, behavior: 'instant' });
+    if (performance.now() < until) raf = requestAnimationFrame(put); else end();
+  };
+  put();
+};
+const named = (hash) => { try { return hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch { return null; } };
+// on a fresh visit only: going back, or reloading, returns to where the visitor was
+const fresh = performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+if (fresh && named(location.hash) && !$('[data-filters=j]')) settle(named(location.hash));
+else if (fresh && location.hash === '#ix-h') settle(named('#ix-h'));
+
 /* ---- mobile menu ---- */
 const burger = $('[data-burger]');
 const menu = $('[data-menu]');
@@ -183,7 +205,9 @@ if (system) {
   const near = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     near.disconnect();
-    quiet(system, 1.1).then(() => import('./system.js')).then((m) => m.initSystem(system));
+    // on a phone its parts (over a megabyte) wait until the page itself has arrived
+    const here = matchMedia('(max-width: 900px)').matches && document.readyState !== 'complete' ? new Promise((r) => addEventListener('load', () => setTimeout(r, 600), { once: true })) : Promise.resolve();
+    here.then(() => quiet(system, 1.1)).then(() => import('./system.js')).then((m) => m.initSystem(system));
   }, { rootMargin: matchMedia('(max-width: 900px)').matches ? '120% 0px' : '220% 0px' });
   near.observe(system);
   // where the scene follows the opening picture, its parts start on their way once the page itself has loaded:
@@ -355,7 +379,6 @@ $$('[data-lit]').forEach((sec) => {
     }
     return getComputedStyle(document.body).backgroundColor;
   };
-  const pad = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   let busy = false;
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href*="#"]');
@@ -364,13 +387,16 @@ $$('[data-lit]').forEach((sec) => {
     if (url.pathname !== location.pathname || url.search !== location.search || url.hash.length < 2) return;
     const to = document.getElementById(decodeURIComponent(url.hash.slice(1)));
     if (!to) return;
-    const y = Math.max(0, to.getBoundingClientRect().top + scrollY - pad());
+    const pad = stopPad();
+    const mark = () => Math.max(0, to.getBoundingClientRect().top + scrollY - pad);
+    const y = mark();
     e.preventDefault();
     const arrive = () => {
-      scrollTo({ top: y, behavior: 'instant' });
+      scrollTo({ top: mark(), behavior: 'instant' });
       history.pushState(null, '', url.hash);
       if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
       to.focus({ preventScroll: true });
+      settle(to, 900); // what it passed may have grown on the way
     };
     if (reduced) return arrive();
     // out of a pinned scene the glide would drag its stage loose on the way: there the page dissolves instead
@@ -378,7 +404,7 @@ $$('[data-lit]').forEach((sec) => {
     if (!pinned && Math.abs(y - scrollY) < innerHeight * 1.6) {
       // near: the page glides there on one long, even curve, slow to leave and slow to settle, and a hand on the wheel
       // or the screen takes it back at once
-      const y0 = scrollY, d = y - y0, T = Math.min(1500, 700 + Math.abs(d) * .45), t0 = performance.now(), html = document.documentElement;
+      const y0 = scrollY, d0 = y - y0, T = Math.min(1500, 700 + Math.abs(d0) * .45), t0 = performance.now(), html = document.documentElement;
       let live = true;
       const stop = () => { live = false; html.style.scrollBehavior = ''; };
       addEventListener('wheel', stop, { once: true, passive: true });
@@ -388,7 +414,7 @@ $$('[data-lit]').forEach((sec) => {
       const step = (now) => {
         if (!live) { busy = false; return; }
         const k = Math.min(1, (now - t0) / T);
-        scrollTo(0, y0 + d * (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2));
+        scrollTo(0, y0 + (mark() - y0) * (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2));
         if (k < 1) return requestAnimationFrame(step);
         stop(); busy = false; arrive();
       };
@@ -537,7 +563,7 @@ const sieve = (bar, rows, keyOf, word, hashes) => {
   const h = location.hash.slice(1);
   if (hashes.includes(h)) {
     pick($(`[value=${h}]`, bar), true);
-    requestAnimationFrame(() => bar.closest('section').scrollIntoView());
+    if (fresh) settle(bar.closest('section'));
   } else mark($('[aria-pressed=true]', bar), true);
   // the bar lifts off the page once it is carried down over what it sorts
   new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) * 16 + 14}px 0px 0px 0px`, threshold: 1 }).observe(bar);
@@ -715,9 +741,18 @@ if (book) {
   else import('./book.js').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
 
+/* ---- a film's poster is fetched as it comes near, not with the page ---- */
+$$('video[data-poster]').forEach((v) => new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return;
+  o.disconnect();
+  v.poster = v.dataset.poster;
+}, { rootMargin: '180% 0px' }).observe(v.closest('section') ?? v));
+
 /* ---- a visit, and the plants ---- */
 const visit = $('[data-visit]');
 if (visit) import('./visit.js').then((x) => x.initVisit(visit));
+// its words run to the foot of the screen, so the contact circles stand aside while it plays
+if (visit) new IntersectionObserver(([e]) => root.classList.toggle('in-visit', e.isIntersecting), { rootMargin: '-45% 0px -45% 0px' }).observe(visit);
 
 /* ---- the artificial palette: every range at once, or one at a time ---- */
 const pals = $('[data-pals]');

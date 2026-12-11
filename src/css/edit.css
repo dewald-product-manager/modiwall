@@ -842,10 +842,10 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
   section.sec.potted { background-repeat: no-repeat; }
   /* each stands whole on its stone, with room on every side, and its shade fades out before the picture ends: so it can
      stand at either side of a page and is never cut by the page's edge */
-  section.sec.potted--heart { background-image: url(../img/potted/heart-shelf.webp); }
-  section.sec.potted--monstera { background-image: url(../img/potted/monstera-shelf.webp); }
-  section.sec.potted--fern { background-image: url(../img/potted/fern-shelf.webp); }
-  section.sec.potted--sche { background-image: url(../img/potted/sche-shelf.webp); }
+  section.sec.potted--heart { background-image: url(../img/potted/heart-shelf.avif); }
+  section.sec.potted--monstera { background-image: url(../img/potted/monstera-shelf.avif); }
+  section.sec.potted--fern { background-image: url(../img/potted/fern-shelf.avif); }
+  section.sec.potted--sche { background-image: url(../img/potted/sche-shelf.avif); }
   /* the species: a heart-leaf at the foot of the column beside the list, trailing over its stone */
   section.sec.sps.potted { background-position: left 0 bottom -1px; background-size: auto 30rem; }
   /* the column's words travel with the list only as far as the plant: they come to rest just above its leaves (which
@@ -861,7 +861,7 @@ body:has(main > .com) .top:not(.is-stuck) .top__logo { --lg-m: #fff; }
   section.sec.band.potted--sche { padding-bottom: calc(var(--sec) + 18rem); background-position: left 0 bottom -1px; background-size: auto 26rem; }
   section.sec.fail.potted--fern { padding-bottom: calc(var(--sec) + 18rem); background-position: right 1rem bottom -1px; background-size: auto 26rem; }
   /* the founding: a round-leaf peperomia beneath the four numbers */
-  section.sec.potted--pep { background-image: url(../img/potted/pep-shelf.webp); }
+  section.sec.potted--pep { background-image: url(../img/potted/pep-shelf.avif); }
   section.sec.jy-pro.potted--pep { padding-bottom: calc(var(--sec) + 13rem); background-position: right 1rem bottom -1px; background-size: auto 28rem; }
 }
 
@@ -1073,7 +1073,7 @@ section.sec.band.potted--monstera .split__head h2 { font-size: clamp(3.4rem, 5vw
    of the section fades it into the ground ---- */
 @media (min-width: 1100px) {
   section.sec.band.potted--sche { background-image: none; }
-  section.sec.band.potted--sche::before { content: ''; position: absolute; inset: auto auto 0 0; width: calc(26rem * 1400 / 1640); height: 26rem; z-index: -1; pointer-events: none; background: url(../img/potted/sche-shelf.webp) left bottom / 100% 100% no-repeat; -webkit-mask: linear-gradient(#000 52%, rgba(0, 0, 0, .55) 72%, transparent 96%); mask: linear-gradient(#000 52%, rgba(0, 0, 0, .55) 72%, transparent 96%); animation: none; }
+  section.sec.band.potted--sche::before { content: ''; position: absolute; inset: auto auto 0 0; width: calc(26rem * 1400 / 1640); height: 26rem; z-index: -1; pointer-events: none; background: url(../img/potted/sche-shelf.avif) left bottom / 100% 100% no-repeat; -webkit-mask: linear-gradient(#000 52%, rgba(0, 0, 0, .55) 72%, transparent 96%); mask: linear-gradient(#000 52%, rgba(0, 0, 0, .55) 72%, transparent 96%); animation: none; }
 }
 
 /* ---- the footer's socials, set as a line of their own: a fine drawn mark in a hairline ring, the network, and its name

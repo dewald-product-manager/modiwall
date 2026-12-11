@@ -35,6 +35,24 @@ requestAnimationFrame(onScroll);
 }
 }, { passive: true });
 onScroll();
+const stopPad = () => parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+const settle = (el, ms = 4500) => {
+const until = performance.now() + ms;
+const stops = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+let raf = 0;
+const end = () => { cancelAnimationFrame(raf); stops.forEach((k) => removeEventListener(k, end, true)); };
+stops.forEach((k) => addEventListener(k, end, { capture: true, passive: true }));
+const put = () => {
+const to = Math.min(Math.max(0, el.getBoundingClientRect().top + scrollY - stopPad()), root.scrollHeight - innerHeight);
+if (Math.abs(to - scrollY) > 2) scrollTo({ top: to, behavior: 'instant' });
+if (performance.now() < until) raf = requestAnimationFrame(put); else end();
+};
+put();
+};
+const named = (hash) => { try { return hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch { return null; } };
+const fresh = performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+if (fresh && named(location.hash) && !$('[data-filters=j]')) settle(named(location.hash));
+else if (fresh && location.hash === '#ix-h') settle(named('#ix-h'));
 const burger = $('[data-burger]');
 const menu = $('[data-menu]');
 function setMenu(open) {
@@ -156,7 +174,8 @@ if (system) {
 const near = new IntersectionObserver(([e]) => {
 if (!e.isIntersecting) return;
 near.disconnect();
-quiet(system, 1.1).then(() => import('./system.js?v=45d4c61b')).then((m) => m.initSystem(system));
+const here = matchMedia('(max-width: 900px)').matches && document.readyState !== 'complete' ? new Promise((r) => addEventListener('load', () => setTimeout(r, 600), { once: true })) : Promise.resolve();
+here.then(() => quiet(system, 1.1)).then(() => import('./system.js?v=45d4c61b')).then((m) => m.initSystem(system));
 }, { rootMargin: matchMedia('(max-width: 900px)').matches ? '120% 0px' : '220% 0px' });
 near.observe(system);
 const quick = !weak && !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType ?? '') && matchMedia('(min-width: 900px)').matches;
@@ -305,7 +324,6 @@ if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transpa
 }
 return getComputedStyle(document.body).backgroundColor;
 };
-const pad = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
 let busy = false;
 document.addEventListener('click', (e) => {
 const a = e.target.closest('a[href*="#"]');
@@ -314,18 +332,21 @@ const url = new URL(a.href, location.href);
 if (url.pathname !== location.pathname || url.search !== location.search || url.hash.length < 2) return;
 const to = document.getElementById(decodeURIComponent(url.hash.slice(1)));
 if (!to) return;
-const y = Math.max(0, to.getBoundingClientRect().top + scrollY - pad());
+const pad = stopPad();
+const mark = () => Math.max(0, to.getBoundingClientRect().top + scrollY - pad);
+const y = mark();
 e.preventDefault();
 const arrive = () => {
-scrollTo({ top: y, behavior: 'instant' });
+scrollTo({ top: mark(), behavior: 'instant' });
 history.pushState(null, '', url.hash);
 if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
 to.focus({ preventScroll: true });
+settle(to, 900); // what it passed may have grown on the way
 };
 if (reduced) return arrive();
 const pinned = a.matches('.mat__next, .page__next') && a.closest('.cut, .sys, .mat, .visit, .book, .years, .rooms2, .names');
 if (!pinned && Math.abs(y - scrollY) < innerHeight * 1.6) {
-const y0 = scrollY, d = y - y0, T = Math.min(1500, 700 + Math.abs(d) * .45), t0 = performance.now(), html = document.documentElement;
+const y0 = scrollY, d0 = y - y0, T = Math.min(1500, 700 + Math.abs(d0) * .45), t0 = performance.now(), html = document.documentElement;
 let live = true;
 const stop = () => { live = false; html.style.scrollBehavior = ''; };
 addEventListener('wheel', stop, { once: true, passive: true });
@@ -335,7 +356,7 @@ busy = true;
 const step = (now) => {
 if (!live) { busy = false; return; }
 const k = Math.min(1, (now - t0) / T);
-scrollTo(0, y0 + d * (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2));
+scrollTo(0, y0 + (mark() - y0) * (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2));
 if (k < 1) return requestAnimationFrame(step);
 stop(); busy = false; arrive();
 };
@@ -470,7 +491,7 @@ document.fonts?.ready.then(() => mark($('[aria-pressed=true]', bar), true));
 const h = location.hash.slice(1);
 if (hashes.includes(h)) {
 pick($(`[value=${h}]`, bar), true);
-requestAnimationFrame(() => bar.closest('section').scrollIntoView());
+if (fresh) settle(bar.closest('section'));
 } else mark($('[aria-pressed=true]', bar), true);
 new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) * 16 + 14}px 0px 0px 0px`, threshold: 1 }).observe(bar);
 };
@@ -635,8 +656,14 @@ if (book) {
 if (reduced || matchMedia('(max-width: 800px)').matches) book.classList.add('is-flat');
 else import('./book.js?v=f6e01d8c').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
+$$('video[data-poster]').forEach((v) => new IntersectionObserver(([e], o) => {
+if (!e.isIntersecting) return;
+o.disconnect();
+v.poster = v.dataset.poster;
+}, { rootMargin: '180% 0px' }).observe(v.closest('section') ?? v));
 const visit = $('[data-visit]');
 if (visit) import('./visit.js?v=a354e9d1').then((x) => x.initVisit(visit));
+if (visit) new IntersectionObserver(([e]) => root.classList.toggle('in-visit', e.isIntersecting), { rootMargin: '-45% 0px -45% 0px' }).observe(visit);
 const pals = $('[data-pals]');
 if (pals) {
 const show = (b) => {
