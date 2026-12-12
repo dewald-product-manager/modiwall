@@ -28,6 +28,13 @@ export function createElevation(host) {
   let beside = 40; // and to its right: the measure up the side
   let raf = 0;
   let then = 0;
+  let scratch = null;
+  const seam = (w, h) => {
+    scratch ??= document.createElement('canvas');
+    if (scratch.width < w) scratch.width = Math.ceil(w);
+    if (scratch.height !== h) scratch.height = h;
+    return scratch;
+  };
   const text = (v) => `${(Math.round(v * 10) / 10).toString()} m`;
   const fit = () => {
     const r = host.getBoundingClientRect();
@@ -39,7 +46,7 @@ export function createElevation(host) {
     // the photo is only ever drawn into the wall, so it is fetched no larger than the wall can be drawn
     if (!photo.getAttribute('src') && photo.dataset.src && W > 1) {
       const need = W * Math.min(devicePixelRatio || 1, 2) * 0.9;
-      photo.src = photo.dataset.src.replace('{w}', [480, 960, 1440].find((x) => x >= need) ?? 2048);
+      photo.src = photo.dataset.src.replace('{w}', need > 1100 ? 2048 : 1440); // the planted part is under two thirds of the photograph
     }
     go();
   };
@@ -79,10 +86,39 @@ export function createElevation(host) {
     host.classList.add('is-drawn');
     if (photo.complete && photo.naturalWidth) {
       host.classList.add('is-grown');
-      // a little closer than the frame, so no edge of the room in the photograph shows at the wall's sides
-      const k = Math.max(cw / photo.naturalWidth, ch / photo.naturalHeight) * 1.12;
+      // the planted face of one of our walls, drawn at its true size, so the leaves keep their scale
+      // beside the person. A wider wall is made of metre-wide strips, each taken from a different part of the photograph,
+      // as the planting runs in blocks on a real wall; a taller one draws it larger
+      const sx = photo.naturalWidth * 0.29, sy = photo.naturalHeight * 0.16;
+      const sw = photo.naturalWidth * 0.5, sh = photo.naturalHeight * 0.665;
+      const k = Math.max((s * dpr * 1.62) / sw, ch / sh); // the crop is about 1.6 m of planting across
+      const strip = s * dpr; // a metre
+      const across = [0.5, 0.95, 0.25, 0.75, 0.4, 0.85, 0.6];
+      const down = [0.6, 0.1, 0.9, 0.35, 0.75, 0, 0.5];
+      const n = Math.max(1, Math.ceil(cw / strip - 0.001));
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(photo, (cw - photo.naturalWidth * k) / 2, (ch - photo.naturalHeight * k) * 0.45, photo.naturalWidth * k, photo.naturalHeight * k);
+      for (let j = 0; j < n; j++) {
+        const dx = n === 1 ? 0 : Math.round((j * cw) / n);
+        const dw = n === 1 ? cw : Math.round(((j + 1) * cw) / n) - dx;
+        const uw = Math.min(sw, dw / k), uh = Math.min(sh, ch / k);
+        const ux = sx + (sw - uw) * (n === 1 ? 0.5 : across[j % 7]);
+        const uy = sy + (sh - uh) * (n === 1 ? 0.7 : down[j % 7]);
+        if (!j) { ctx.drawImage(photo, ux, uy, uw, uh, dx, 0, dw, ch); continue; }
+        // each strip after the first fades in over the one before, so no hard seam shows
+        const o = Math.min(Math.round(strip * 0.12), dx), uo = o / k;
+        const t = seam(dw + o, ch);
+        const tc = t.getContext('2d');
+        tc.globalCompositeOperation = 'source-over';
+        tc.clearRect(0, 0, t.width, t.height);
+        tc.drawImage(photo, Math.max(sx, ux - uo), uy, uw + uo, uh, 0, 0, dw + o, ch);
+        const fade = tc.createLinearGradient(0, 0, o, 0);
+        fade.addColorStop(0, 'rgba(0,0,0,0)');
+        fade.addColorStop(1, 'rgba(0,0,0,1)');
+        tc.globalCompositeOperation = 'destination-in';
+        tc.fillStyle = fade;
+        tc.fillRect(0, 0, dw + o, ch); // the whole strip: outside the fill, this mode would clear it
+        ctx.drawImage(t, 0, 0, dw + o, ch, dx - o, 0, dw + o, ch);
+      }
       // shade where the leaves meet the reservoir, and a breath of it at the top, so it reads as planting and not a print
       const g = ctx.createLinearGradient(0, 0, 0, ch);
       g.addColorStop(0, 'rgba(4, 17, 12, .26)');

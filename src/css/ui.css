@@ -936,3 +936,4 @@ body:has(.com) .reach-fab { display: none; }
 :root .el__foot b { position: static; translate: none; font-variant-numeric: lining-nums; font: 400 clamp(1.2rem, 1.5vw, 1.55rem)/1 var(--disp); color: #f3eee4; }
 :root .el__foot b:empty { display: none; }
 .el__foot span { font: 500 .66rem/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: rgba(243, 238, 228, .62); }
+:root .el__person { fill: #e4e8e5; }
