@@ -1,0 +1,150 @@
+/* ==== In the hand (December 2026): the site on a phone. Pictures two abreast, lists as rows, long things swiped through
+   side to side, the scenes a little shorter, the foot of the page on one screen ==== */
+
+/* ---- a touch is answered at once ---- */
+@media (hover: none) {
+  :is(a, button, summary):active { opacity: .7; transition-duration: .08s; }
+  /* no finger hovers: the photographs are at full light to begin with */
+  :root .dusk .cards__p::after { opacity: .35; }
+}
+
+@media (max-width: 800px) {
+  /* ---- every wall: one the width of the screen, then two abreast and two abreast, and again ---- */
+  :root .cards { display: grid; columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem .7rem; }
+  :root .cards li { margin: 0; }
+  :root .cards a { gap: .7rem; }
+  :root .cards__p { aspect-ratio: 4 / 5; }
+  :root .cards__p :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  :root .cards b { font-size: 1.18rem; line-height: 1.16; letter-spacing: -.005em; }
+  :root .tile__cap2 { padding-bottom: 0; }
+  :root .dusk .cards .tile__cap2 > span { display: none; }
+  :root .cards li:nth-child(5n + 1 of :not([hidden])) { grid-column: 1 / -1; }
+  :root .cards li:nth-child(5n + 1 of :not([hidden])) .cards__p { aspect-ratio: 5 / 4; }
+  :root .cards li:nth-child(5n + 1 of :not([hidden])) b { font-size: 1.45rem; }
+  /* the last of them, if it would stand alone */
+  :root .cards li:is(:nth-child(5n + 2 of :not([hidden])), :nth-child(5n + 4 of :not([hidden]))):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; }
+  :root .cards li:is(:nth-child(5n + 2 of :not([hidden])), :nth-child(5n + 4 of :not([hidden]))):nth-last-child(1 of :not([hidden])) .cards__p { aspect-ratio: 5 / 4; }
+
+  /* ---- more of the filter than the screen holds: it fades off at the edge it goes on past (into its own ground, once it is
+     carried down over the pictures) ---- */
+  :root .filters.has-more.is-stuck::after { content: ''; position: sticky; z-index: 2; right: -.35rem; flex: none; align-self: stretch; width: 3.4rem; margin-left: -3.4rem; border-radius: 0 99px 99px 0; background: linear-gradient(90deg, rgba(6, 14, 11, 0), rgb(6, 14, 11) 82%); pointer-events: none; }
+  :root .filters--light.has-more.is-stuck::after { background: linear-gradient(90deg, rgba(250, 248, 243, 0), rgb(250, 248, 243) 82%); }
+  :root .filters.has-more:not(.is-stuck) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3.2rem), transparent calc(100% - .2rem)); mask-image: linear-gradient(90deg, #000 calc(100% - 3.2rem), transparent calc(100% - .2rem)); }
+
+  /* ---- a row to swipe, wherever a page asks for one ---- */
+  :root [data-swipe] { display: flex; gap: .8rem; margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); overscroll-behavior-x: contain; scrollbar-width: none; }
+  :root [data-swipe]::-webkit-scrollbar { display: none; }
+  :root [data-swipe] > * { flex: 0 0 76vw; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  :root [data-swipe] :is(picture, img) { height: auto; min-height: 0; }
+  :root [data-swipe] img { aspect-ratio: 4 / 5; object-fit: cover; }
+  :root [data-swipe] + .swipe { margin-right: 0; padding-inline: 0 3.6rem; color: rgba(15, 42, 32, .72); }
+  :root [data-swipe] + .swipe .swipe__n { color: var(--ink); }
+  :root [data-swipe] + .swipe .swipe__l { background: rgba(15, 42, 32, .18); }
+  :root [data-swipe] + .swipe .swipe__l i { background: #6f9a1e; }
+  :root [data-swipe] + .swipe .swipe__hint { position: static; padding: 0; background: none; color: var(--ink); }
+  :root [data-swipe] + .swipe:not(.used) .swipe__t, :root [data-swipe] + .swipe.used .swipe__hint { display: none; }
+
+  /* ---- the three pieces: each beside its name ---- */
+  :root #pieces .pieces { gap: 0; }
+  :root #pieces .pieces article { display: grid; grid-template-columns: 36vw minmax(0, 1fr); gap: 1.3rem; align-items: center; padding-block: 1.2rem; border-top: 1px solid rgba(15, 42, 32, .14); }
+  :root #pieces .pieces img { aspect-ratio: 1; }
+  :root #pieces .pieces__cap { margin: 0; }
+  :root #pieces .pieces__n { margin-bottom: .6rem; }
+  :root #pieces .pieces__n::before { width: 1.2rem; }
+  :root #pieces .pieces .pieces__cap.pieces__cap h3 { font-size: 1.9rem; }
+  :root #pieces .pieces__cap p { font-size: 1.08rem; line-height: 1.32; }
+
+  /* ---- the two long scenes: less road between one part and the next ---- */
+  :root .visit { height: 540vh; }
+  :root .years { height: 420vh; }
+
+  /* the artificial palette, three to a row */
+  :root #palette .sps__l { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem .6rem; }
+  :root #palette .sp__i { margin-bottom: .4rem; }
+  :root #palette .sp b { font-size: 1.06rem; line-height: 1.14; }
+  :root #palette .sp[data-pal]::after { font-size: .75rem; letter-spacing: .02em; text-transform: none; }
+
+  /* ---- what went wrong in the form, said plainly ---- */
+  :root .com .f > .f__e { margin-top: .5rem; font: 500 .92rem/1.4 var(--font); }
+
+  /* ---- the last word, and the foot of the page: one screen between them and the end ---- */
+  :root .cta .cta__by { display: none; }
+  :root .foot { padding-block: 3.4rem calc(1.3rem + env(safe-area-inset-bottom)); }
+  :root .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 1.2rem; }
+  :root .foot__brand { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .42rem; }
+  :root .foot__brand p { flex: 1 0 100%; max-width: 34ch; margin: 0; }
+  :root .foot__mark { width: 4.2rem; margin: 0; }
+  :root .foot__word { width: 7.33rem; margin: .46rem 0 0; }
+  :root .foot__brand .lede { margin-top: 1.2rem; }
+  :root .foot__grid > nav .foot__h { margin-bottom: .35rem; }
+  :root .foot__grid > nav a { padding: .56rem 0; line-height: 1.35; }
+  :root .foot__reach { grid-column: 1 / -1; display: block; }
+  :root .foot__ph { height: 5.5rem; min-height: 0; }
+  :root .foot__reach a:not(.foot__go) { grid-template-columns: 2.4rem minmax(0, 1fr) !important; padding: .7rem 0; }
+  :root .foot__reach a:not(.foot__go) .foot__ic { display: grid; }
+  :root .foot__soc { grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-top: 1.8rem; padding-top: 1.3rem; }
+  :root .foot__soc ul { display: flex; gap: .4rem; }
+  :root .foot__soc a { grid-template-columns: 2.75rem; gap: 0; }
+  :root .foot__soc .fs-ic { width: 2.75rem; height: 2.75rem; }
+  :root .foot__soc .fs-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :root .foot__base { margin-top: 1.4rem; padding-right: calc(var(--gut) + 4rem); font-size: .8rem; line-height: 1.5; }
+}
+
+/* ---- how much light each plant asks for, on one line ---- */
+@media (max-width: 1020px) { :root .sps:not(#palette) .sp .sp__l { max-width: 100%; padding-inline: .7rem; font-size: .78rem !important; letter-spacing: .01em !important; text-transform: none; white-space: nowrap; } }
+
+/* ---- stories in rows, on a phone and on a small tablet held upright: the first with its picture large, each of the rest
+   a small picture beside its name ---- */
+@media (max-width: 900px) {
+  :root .stories--3 { gap: 0; }
+  :root .stories--3 > li:first-child { padding-bottom: 2rem; }
+  :root .stories--3 > li + li { border-top: 1px solid var(--hair, rgba(15, 42, 32, .16)); }
+  :root .stories--3 > li + li .story { grid-template-columns: 30vw minmax(0, 1fr); gap: 1.2rem; align-items: center; padding-block: 1.1rem; }
+  :root .stories--3 > li + li .story__p { aspect-ratio: 1; }
+  :root .stories--3 > li + li .story__t { gap: .6rem; }
+  :root .stories--3 > li + li .story b { font-size: clamp(1.35rem, 5.9vw, 2.4rem); line-height: 1.12; letter-spacing: -.008em; }
+  :root .stories--3 > li + li .story small { gap: .6rem; letter-spacing: .1em; white-space: nowrap; }
+  :root .stories--3 > li + li .story small::before { font-size: 1.5rem; }
+  :root .stories--3 > li + li .story small::after { content: none; }
+  :root .jx .jg__l { gap: 0; }
+  :root .jx .jg__l > .jg__one { padding-bottom: 1.8rem; }
+  :root .jx .jg__l > li:not(.jg__one) { border-top: 1px solid rgba(15, 42, 32, .14); }
+  :root .jx .jg__l > li:not(.jg__one) .jc { grid-template-columns: clamp(6rem, 28vw, 14rem) minmax(0, 1fr); gap: 1.2rem; align-items: center; padding-block: 1.1rem; }
+  :root .jx .jg__l > li:not(.jg__one) .jc__p { aspect-ratio: 1; }
+  :root .jx .jg__l > li:not(.jg__one) .jc b { font-size: clamp(1.35rem, 5.9vw, 2.1rem); line-height: 1.12; letter-spacing: -.012em; }
+  :root .jx .jg__l > li:not(.jg__one) small { font-size: .88rem; }
+}
+@media (max-width: 600px) { :root :is(.jx .jg__l > li:not(.jg__one) .jc__t, .stories--3 > li + li .story__t) > span, :root .stories--3 > li + li .story small span span { display: none; } }
+
+@media (max-width: 350px) { :root .stories--3 > li + li .story small { white-space: normal; } }
+
+/* ---- pictures laid edge to edge: one whole, then two and two ---- */
+@media (max-width: 560px) {
+  :root .tiles { grid-auto-rows: 14vw; gap: 5px; }
+  :root .tiles .tile.tile { grid-column: span 6; grid-row: span 4; }
+  :root .tiles .tile.tile:nth-child(5n + 1) { grid-column: 1 / -1; grid-row: span 5; }
+  :root .tiles .tile.tile:is(:nth-child(5n + 2), :nth-child(5n + 4)):last-child { grid-column: 1 / -1; grid-row: span 5; }
+  :root .tiles .tile:not(:nth-child(5n + 1)) .tile__cap { left: .9rem; right: .9rem; bottom: .8rem; font-size: .9rem; }
+}
+
+/* ---- a photograph by itself: as wide as the screen, the arrows and the way out thin and easy to reach, and which it is ---- */
+.lightbox__n { position: absolute; left: var(--gut); top: .8rem; display: flex; align-items: center; height: 2.9rem; margin: 0; font: 500 .8rem/1 var(--font); letter-spacing: .16em; font-variant-numeric: tabular-nums; color: rgba(243, 238, 228, .78); }
+.lightbox.is-one :is(.lightbox__n, [data-step]) { display: none; }
+:root .lightbox .round svg.ico { width: 1.2rem; height: 1.2rem; }
+@media (max-width: 800px) {
+  .lightbox__img { inset: 4.2rem 0 5rem; width: 100%; height: calc(100dvh - 9.2rem); }
+  .lightbox__bar { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  .lightbox__x { top: calc(.8rem + env(safe-area-inset-top)); } .lightbox__n { top: calc(.8rem + env(safe-area-inset-top)); }
+}
+/* held on its side, the photograph has the whole height: an arrow at either edge, its name along the foot */
+@media (max-height: 520px) and (min-width: 561px) {
+  .lightbox__img { inset: 0 4.6rem; width: calc(100% - 9.2rem); height: 100dvh; }
+  .lightbox__bar { inset: 0; display: block; pointer-events: none; }
+  .lightbox__bar .round { position: absolute; top: 50%; margin-top: -1.45rem; pointer-events: auto; }
+  .lightbox__bar [data-step="-1"] { left: calc(.8rem + env(safe-area-inset-left)); } .lightbox__bar [data-step="1"] { right: calc(.8rem + env(safe-area-inset-right)); }
+  .lightbox__cap { position: absolute; left: 0; right: 0; bottom: .7rem; max-width: none; margin: 0; text-align: center; font-size: .86rem; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+  .lightbox__x { top: .7rem; right: calc(.8rem + env(safe-area-inset-right)); } .lightbox__n { top: .7rem; left: calc(.8rem + env(safe-area-inset-left)); }
+}
+
+/* ---- the way back to the journal from a story, big enough for a thumb, the line it stands on unmoved ---- */
+@media (pointer: coarse) { :root .art__k a { padding-block: 1rem; margin-block: -1rem; } }

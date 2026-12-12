@@ -78,16 +78,20 @@ else if (fresh && location.hash === '#ix-h') settle(named('#ix-h'));
 /* ---- mobile menu ---- */
 const burger = $('[data-burger]');
 const menu = $('[data-menu]');
-function setMenu(open) {
+let back = null; // a phone's own Back closes the menu, where the browser offers it, before it leaves the page
+function setMenu(open, stay = true) {
   menu.hidden = !open;
   root.classList.toggle('menu-open', open);
   burger.setAttribute('aria-expanded', open);
-  $('#main').inert = open;
-  if (!open) burger.focus({ preventScroll: true });
+  for (const under of [$('#main'), $('.foot')]) if (under) under.inert = open;
+  back?.destroy();
+  back = open && 'CloseWatcher' in window ? new CloseWatcher() : null;
+  if (back) back.onclose = () => { back = null; setMenu(false); };
+  if (!open && stay) burger.focus({ preventScroll: true });
 }
 burger.addEventListener('click', () => setMenu(menu.hidden));
 // a link that stays on this page (Contact us on the quote page) still closes the menu behind it
-menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.hidden = true; root.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); $('#main').inert = false; } });
+menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false, false); });
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !menu.hidden) setMenu(false);
 });
@@ -408,7 +412,7 @@ $$('details.faq').forEach((d) => {
 
 /* ---- one filter, for the walls by place and the journal by chapter: a green mark slides to the choice, each choice
    says how many it holds, and what stays glides to its new place ---- */
-const sieve = (bar, rows, keyOf, word, hashes) => {
+const sieve = (bar, rows, keyOf, word, hashes, after) => {
   const status = $('[data-filter-status]', bar.parentNode);
   const ink = document.createElement('span');
   ink.className = 'filters__ink';
@@ -431,7 +435,10 @@ const sieve = (bar, rows, keyOf, word, hashes) => {
   const tag = bar.dataset.filters || 'w';
   rows.forEach((r, i) => { r.dataset.vt = `${tag}${i}`; });
   const near = (r) => { const q = r.getBoundingClientRect(); return q.bottom > -200 && q.top < innerHeight + 200; };
-  const show = (b) => rows.forEach((r) => { r.hidden = b.value !== 'all' && keyOf(r) !== b.value; });
+  const show = (b) => {
+    rows.forEach((r) => { r.hidden = b.value !== 'all' && keyOf(r) !== b.value; });
+    after?.(rows.filter((r) => !r.hidden));
+  };
   const pick = (b, now) => {
     $$('button', bar).forEach((x) => x.setAttribute('aria-pressed', x === b));
     mark(b, now);
@@ -449,7 +456,9 @@ const sieve = (bar, rows, keyOf, word, hashes) => {
     if (status) status.textContent = `${count(b.value)} ${word} shown`;
   };
   bar.addEventListener('click', (e) => e.target.closest('button') && pick(e.target.closest('button')));
-  new ResizeObserver(() => mark($('[aria-pressed=true]', bar), true)).observe(bar);
+  const more = () => bar.classList.toggle('has-more', bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 6);
+  bar.addEventListener('scroll', more, { passive: true });
+  new ResizeObserver(() => { mark($('[aria-pressed=true]', bar), true); more(); }).observe(bar);
   document.fonts?.ready.then(() => mark($('[aria-pressed=true]', bar), true));
   const h = location.hash.slice(1);
   if (hashes.includes(h)) {
@@ -460,7 +469,16 @@ const sieve = (bar, rows, keyOf, word, hashes) => {
   new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${(parseFloat(getComputedStyle(bar).top) || 0) + 2}px 0px 0px 0px`, threshold: [0, 1] }).observe(bar);
 };
 const wallBar = $('[data-filters=w]');
-if (wallBar) sieve(wallBar, $$('.cards li'), (li) => li.dataset.place, 'walls', ['health', 'work', 'hospitality', 'home']);
+// on a phone the first wall of every five is the width of the screen and the rest stand two abreast (see phone.css), so
+// when others are chosen each picture is told afresh how wide it stands
+const abreast = (shown) => {
+  if (!matchMedia('(max-width: 800px)').matches) return;
+  shown.forEach((li, i) => {
+    const w = i % 5 ? 46 : 92;
+    $$('source', li).forEach((s) => { s.sizes = `(min-resolution: 2.5dppx) ${(w * 0.62).toFixed(1)}vw, (min-resolution: 1.5dppx) ${(w * 0.8).toFixed(1)}vw, ${w}vw`; });
+  });
+};
+if (wallBar) sieve(wallBar, $$('.cards li'), (li) => li.dataset.place, 'walls', ['health', 'work', 'hospitality', 'home'], abreast);
 const storyBar = $('[data-filters=j]');
 if (storyBar) {
   const groups = $$('.jg');
@@ -475,10 +493,11 @@ if (shots.length) {
   const box = document.createElement('dialog');
   box.className = 'lightbox';
   box.setAttribute('aria-label', 'Project photo');
-  box.innerHTML = html(`<img class="lightbox__img" alt=""><div class="lightbox__bar"><p class="lightbox__cap" aria-live="polite"></p><button class="round" type="button" data-step="-1" aria-label="Previous photo">${icon('M168,48V208a8,8,0,0,1-13.66,5.66l-80-80a8,8,0,0,1,0-11.32l80-80A8,8,0,0,1,168,48Z')}</button><button class="round" type="button" data-step="1" aria-label="Next photo">${icon('M181.66,133.66l-80,80A8,8,0,0,1,88,208V48a8,8,0,0,1,13.66-5.66l80,80A8,8,0,0,1,181.66,133.66Z')}</button></div><button class="round lightbox__x" type="button" data-close aria-label="Close photo">${icon('M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM181.66,170.34a8,8,0,0,1-11.32,11.32L128,139.31,85.66,181.66a8,8,0,0,1-11.32-11.32L116.69,128,74.34,85.66A8,8,0,0,1,85.66,74.34L128,116.69l42.34-42.35a8,8,0,0,1,11.32,11.32L139.31,128Z')}</button>`);
+  box.innerHTML = html(`<img class="lightbox__img" alt=""><p class="lightbox__n"></p><div class="lightbox__bar"><p class="lightbox__cap" aria-live="polite"></p><button class="round" type="button" data-step="-1" aria-label="Previous photo">${icon('M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z')}</button><button class="round" type="button" data-step="1" aria-label="Next photo">${icon('M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z')}</button></div><button class="round lightbox__x" type="button" data-close aria-label="Close photo">${icon('M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z')}</button>`);
   document.body.append(box);
   const img = $('img', box);
   const cap = $('.lightbox__cap', box);
+  const nth = $('.lightbox__n', box);
   let list = shots;
   let at = 0;
   // the caption is the picture's own short title where it has one (the name beside it on the page), otherwise its
@@ -496,6 +515,9 @@ if (shots.length) {
     img.src = a.href;
     img.alt = $('img', a)?.alt ?? a.dataset.title ?? '';
     cap.textContent = title(a);
+    nth.textContent = `${at + 1} / ${list.length}`;
+    box.classList.toggle('is-one', list.length < 2);
+    if (list.length > 1 && !weak) new Image().src = list[(at + 1) % list.length].href; // the next one, before it is asked for
     v.s = 1; v.x = 0; v.y = 0; img.style.transition = 'none'; img.style.transform = '';
     img.classList.remove('swap');
     void img.offsetWidth;
@@ -581,7 +603,7 @@ if (shots.length) {
     img.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const p = [...pts.values()];
-    if (p.length === 1) { g = { x: p[0].x, y: p[0].y, vx: v.x, vy: v.y, sx: p[0].x }; moved = false; }
+    if (p.length === 1) { g = { x: p[0].x, y: p[0].y, vx: v.x, vy: v.y, sx: p[0].x, sy: p[0].y }; moved = false; }
     if (p.length === 2) g = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s: v.s };
   });
   img.addEventListener('pointermove', (e) => {
@@ -597,7 +619,7 @@ if (shots.length) {
       const dy = e.clientY - g.y;
       if (Math.hypot(dx, dy) > 6) moved = true;
       if (v.s > 1) { v.x = g.vx + dx; v.y = g.vy + dy; put(false); }
-      else { img.style.transition = 'none'; img.style.transform = `translate3d(${dx * 0.6}px,0,0)`; }
+      else { img.style.transition = 'none'; img.style.transform = dy > Math.abs(dx) ? `translate3d(0,${dy * 0.7}px,0)` : `translate3d(${dx * 0.6}px,0,0)`; }
     }
   });
   const up = (e) => {
@@ -605,7 +627,9 @@ if (shots.length) {
     pts.delete(e.pointerId);
     if (pts.size) { const p = [...pts.values()][0]; g = { x: p.x, y: p.y, vx: v.x, vy: v.y, sx: p.x }; return; }
     const dx = e.clientX - (g?.sx ?? e.clientX);
+    const dy = e.clientY - (g?.sy ?? e.clientY);
     g = null;
+    if (v.s <= 1.02 && moved && dy > 90 && dy > Math.abs(dx) * 1.4) { box.close(); return; } // drawn down and let go, it closes
     if (v.s <= 1.02 && moved && Math.abs(dx) > 50) { home(false); show(at + (dx < 0 ? 1 : -1)); return; }
     if (!moved && e.type === 'pointerup') {
       const t = performance.now();
@@ -631,6 +655,17 @@ if (book) {
   if (reduced || matchMedia('(max-width: 800px), (max-height: 520px)').matches) book.classList.add('is-flat');
   else import('./book.js').then((m) => m.initBook(book)).catch(() => book.classList.add('is-flat'));
 }
+
+/* ---- on a phone: the rows that are swiped through; and a touch lights what it touches (older iPhones ask for this) ---- */
+const runs = $$('[data-swipe]');
+const hand = matchMedia('(max-width: 800px)');
+const run = () => {
+  if (!hand.matches) return;
+  hand.removeEventListener('change', run);
+  import('./swipe.js').then((m) => runs.forEach((r) => m.swipe(r, [...r.children], false)));
+};
+if (runs.length) { hand.addEventListener('change', run); run(); }
+document.addEventListener('touchstart', () => {}, { passive: true });
 
 /* ---- a film's poster is fetched as it comes near, not with the page ---- */
 $$('video[data-poster]').forEach((v) => new IntersectionObserver(([e], o) => {

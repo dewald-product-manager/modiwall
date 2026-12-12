@@ -8,7 +8,9 @@
 
 import { said } from './js.mjs';
 
-export const minCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}').trim();
+// spaces taken out, except from what is in quotes
+export const minCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').split(/("[^"]*"|'[^']*')/)
+  .map((x, i) => (i % 2 ? x : x.replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}'))).join('').trim();
 
 /* ---- reading a stylesheet: comments are already gone ---- */
 const cutAt = (s, i, stop) => { // the next of the characters in `stop`, outside quotes and brackets

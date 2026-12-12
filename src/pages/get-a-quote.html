@@ -36,9 +36,9 @@
             <label><input type="radio" name="where" value="both"><span>Both</span></label>
           </div></div>
           <div class="ask"><p class="ask__h">Size, in metres <i>a rough guess is fine</i></p><div class="dims">
-            <div class="f"><label for="w">Length</label><input id="w" name="w" type="number" inputmode="decimal" min="0.5" max="60" step="0.1" placeholder="3"></div>
+            <div class="f"><label for="w">Length</label><input id="w" name="w" type="number" inputmode="decimal" enterkeyhint="next" min="0.5" max="60" step="0.1" placeholder="3"></div>
             <span class="dims__x" aria-hidden="true">×</span>
-            <div class="f"><label for="h">Height</label><input id="h" name="h" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" placeholder="2.5"></div>
+            <div class="f"><label for="h">Height</label><input id="h" name="h" type="number" inputmode="decimal" enterkeyhint="done" min="0.5" max="20" step="0.1" placeholder="2.5"></div>
             <output class="dims__a" data-area aria-live="polite"></output>
             <input type="hidden" name="area" id="area"><input type="hidden" name="role" id="role">
           </div></div>
@@ -56,10 +56,10 @@
         </fieldset>
         <fieldset class="com__step" data-step><legend class="com__q" data-focus tabindex="-1">Your details</legend><p class="com__why">So we can send you the figure. We use them for nothing else.</p>
           <div class="form__row">
-            <div class="f"><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name"><span class="f__e" id="e-name" data-e="name"></span></div>
-            <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required aria-describedby="e-email"><span class="f__e" id="e-email" data-e="email"></span></div>
-            <div class="f"><label for="phone">Phone <i>optional</i></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="e-phone"><span class="f__e" id="e-phone" data-e="phone"></span></div>
-            <div class="f"><label for="place">Town or suburb <i>optional</i></label><input id="place" name="place" autocomplete="address-level2" maxlength="80"></div>
+            <div class="f"><label for="name">Name</label><input id="name" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="80" required aria-describedby="e-name"><span class="f__e" id="e-name" data-e="name"></span></div>
+            <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" maxlength="120" required aria-describedby="e-email"><span class="f__e" id="e-email" data-e="email"></span></div>
+            <div class="f"><label for="phone">Phone <i>optional</i></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="20" aria-describedby="e-phone"><span class="f__e" id="e-phone" data-e="phone"></span></div>
+            <div class="f"><label for="place">Town or suburb <i>optional</i></label><input id="place" name="place" autocomplete="address-level2" autocapitalize="words" enterkeyhint="done" maxlength="80"></div>
           </div>
           <div class="f"><label class="check"><input type="checkbox" name="consent" value="yes" required aria-describedby="e-consent"><span>Modiwall may use these details to reply to me. See the <a href="/privacy-policy.html">privacy policy</a>.</span></label><span class="f__e" id="e-consent" data-e="consent"></span></div>
         </fieldset>

@@ -24,7 +24,7 @@ mkdirSync(OUT, { recursive: true });
 cpSync('src/static', OUT, { recursive: true });
 
 /* ---- css + js ---- */
-const whole = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui', 'fit', 'move'].map((f) => `src/css/${f}.css`).map(read).join('\n'));
+const whole = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui', 'fit', 'move', 'phone'].map((f) => `src/css/${f}.css`).map(read).join('\n'));
 // one bracket too few and everything after it is lost to some visitors, without a word
 for (const f of readdirSync('src/css')) {
   const t = read(`src/css/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '');
@@ -97,11 +97,11 @@ function picture(name, sizes = '100vw', cls = '', use = 'img', as = '') {
 const full = (name) => { const im = images[name]; return `/img/${name}-${im.widths.at(-1)}.avif`; };
 
 // a tile's real width (see .tiles in layout.css), so small tiles fetch small files and wide ones stay sharp
-const tileSizes = (span) => {
+const tileSizes = (span, i) => {
   const cols = Number(span.match(/\bw(\d+)\b/)?.[1] ?? 4) / 12;
-  return `(min-width:1100px) min(${(cols * 100).toFixed(1)}vw, ${(cols * 90).toFixed(1)}rem), (min-width:561px) ${/\bwide\b/.test(span) ? 100 : 50}vw, 100vw`;
+  return `(min-width:1100px) min(${(cols * 100).toFixed(1)}vw, ${(cols * 90).toFixed(1)}rem), (min-width:561px) ${/\bwide\b/.test(span) ? 100 : 50}vw, ${i % 5 ? 46 : 92}vw`;
 };
-const gallery = (items) => items.map(([name, place, title, span = '']) => `<li class="tile ${span}" data-place="${place}"><a href="${full(name)}" data-lightbox data-w="${images[name].w}" data-h="${images[name].h}">${picture(name, tileSizes(span))}<span class="tile__cap">${title}</span></a></li>`).join('\n');
+const gallery = (items) => items.map(([name, place, title, span = ''], i) => `<li class="tile ${span}" data-place="${place}"><a href="${full(name)}" data-lightbox data-w="${images[name].w}" data-h="${images[name].h}">${picture(name, tileSizes(span, i))}<span class="tile__cap">${title}</span></a></li>`).join('\n');
 
 /* ---- journal: pages named journal-*.html carry a "post" in their header ---- */
 const metaOf = (raw) => JSON.parse(raw.match(/^<!--\s*(\{[\s\S]*?\})\s*-->/)[1]);
@@ -113,7 +113,7 @@ const posts = readdirSync('src/pages').filter((f) => /^journal-.+\.html$/.test(f
 });
 const postOf = Object.fromEntries(posts.map((p) => [p.slug, p]));
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const storyCard = (p, sizes, big = false) => `<a class="story${big ? ' story--lead' : ''}" href="${p.url}" data-cursor="Read"><span class="story__p">${picture(p.image, sizes)}</span><span class="story__t"><small>${p.topic} · ${p.minutes} min read</small><b>${p.head}</b><span>${p.stand}</span></span></a>`;
+const storyCard = (p, sizes, big = false) => `<a class="story${big ? ' story--lead' : ''}" href="${p.url}" data-cursor="Read"><span class="story__p">${picture(p.image, sizes)}</span><span class="story__t"><small><span>${p.topic} · ${p.minutes} min<span> read</span></span></small><b>${p.head}</b><span>${p.stand}</span></span></a>`;
 
 // the journal in chapters: what each is called, what it is for, and its stories in order
 const CHAPTERS = [
@@ -176,22 +176,22 @@ const helpers = {
     const p = postOf[slug];
     const im = images[p.image];
     const at = (w) => `/img/${p.image}-${im.widths.find((x) => x >= w) ?? im.widths.at(-1)}.avif`;
-    return `<li${n ? '' : ' class="jg__one"'}><a class="jc" href="${p.url}" data-story data-cursor="Read" data-group="${id}" data-group-name="${name}" data-group-say="${sub}" data-head="${esc(p.head)}" data-stand="${esc(p.stand)}" data-alt="${esc(im.alt)}" data-minutes="${p.minutes}" data-img="${at(1280)}" data-quote="${esc(pulled(slug))}" data-open="${esc(opening(slug))}"><span class="jc__p">${picture(p.image, n ? '(min-width:900px) 32vw, (max-width:600px) 64vw, 100vw' : '(min-width:900px) 66vw, (max-width:600px) 64vw, 100vw')}</span><span class="jc__t"><b>${p.head}</b><span>${p.stand}</span><small>${p.minutes} minute read</small></span></a></li>`;
+    return `<li${n ? '' : ' class="jg__one"'}><a class="jc" href="${p.url}" data-story data-cursor="Read" data-group="${id}" data-group-name="${name}" data-group-say="${sub}" data-head="${esc(p.head)}" data-stand="${esc(p.stand)}" data-alt="${esc(im.alt)}" data-minutes="${p.minutes}" data-img="${at(1280)}" data-quote="${esc(pulled(slug))}" data-open="${esc(opening(slug))}"><span class="jc__p">${picture(p.image, n ? '(min-width:901px) 32vw, 29vw' : '(min-width:901px) 66vw, 92vw')}</span><span class="jc__t"><b>${p.head}</b><span>${p.stand}</span><small>${p.minutes} minute read</small></span></a></li>`;
   }).join('')}</ul></section>`).join('\n'),
   chapters: () => `<button type="button" value="all" aria-pressed="true">All</button>${CHAPTERS.map(([id, name]) => `<button type="button" value="${id}" aria-pressed="false">${name}</button>`).join('')}`,
   // who lives with a wall, one name to each clearing in the leaves
   names: () => helpers.clientList.map(([f, name, h, w, hh, note]) => `<li class="nm" data-name><img src="/img/clients/${f}.svg" width="${w}" height="${hh}" alt="${name}" style-h="${h}" class="nm--${f}" decoding="async">${note ? `<p>${note}</p>` : ''}</li>`).join('\n').replace(/ style-h="[^"]*"/g, ''),
   nameMarks: () => helpers.clientList.map(([, name]) => `<li><button type="button" data-mark-at>${name}</button></li>`).join(''),
   clientList: [['netcare', 'Netcare', 4.9, 600, 479, 'An atrium at Pinehaven Hospital that lives on daylight alone. SALI gold, 2016.'], ['sun-city', 'Sun City', 3.9, 600, 237, 'A steel tree under a skylight, clad in planted panels. SALI gold, 2017.'], ['hollard', 'Hollard', 2.9, 600, 159], ['virgin-active', 'Virgin Active', 4.2, 600, 286], ['old-mutual', 'Old Mutual', 2.35, 600, 132], ['bidvest', 'Bidvest TopTurf', 4.1, 600, 313, 'Built both of our gold award walls with us.'], ['nedbank-golf', 'Nedbank Golf Challenge', 5.6, 600, 600], ['torrecid', 'Torrecid', 2.9, 600, 176]],
-  stories: (slugs) => `<ul class="stories stories--3">${slugs.map((x) => `<li>${storyCard(postOf[x], '(min-width:900px) 30vw, 100vw')}</li>`).join('')}</ul>`,
+  stories: (slugs) => `<ul class="stories stories--3">${slugs.map((x, n) => `<li>${storyCard(postOf[x], `(min-width:901px) 30vw, ${n ? 31 : 92}vw`)}</li>`).join('')}</ul>`,
   gallery,
   // optical heights, so every client carries the same weight on the page
   clients: () => [['netcare', 'Netcare', 4.9, 600, 479], ['hollard', 'Hollard', 2.9, 600, 159], ['sun-city', 'Sun City', 3.9, 600, 237], ['virgin-active', 'Virgin Active', 4.2, 600, 286], ['old-mutual', 'Old Mutual', 2.35, 600, 132], ['bidvest', 'Bidvest TopTurf', 4.1, 600, 313], ['nedbank-golf', 'Nedbank Golf Challenge', 5.6, 600, 600], ['torrecid', 'Torrecid', 2.9, 600, 176]]
     .map(([f, name, h, w, hh]) => `<li class="cl cl--${f}"><img src="/img/clients/${f}.svg" width="${w}" height="${hh}" alt="${name}" loading="lazy" decoding="async"><span class="cl__k" aria-hidden="true">${{ netcare: 'Hospitals', hollard: 'Insurance', 'sun-city': 'Resort', 'virgin-active': 'Health clubs', 'old-mutual': 'Financial services', bidvest: 'Landscape partner', 'nedbank-golf': 'Golf', torrecid: 'Ceramics' }[f]}</span></li>`).join(''),
   // every wall, as a card on the living walls page
-  cards: (items) => items.map(([name, place, title]) => {
+  cards: (items) => items.map(([name, place, title], i) => {
     const where = { home: 'Private home', health: 'Healthcare', work: 'Office', hospitality: 'Hospitality and retail', artificial: 'Artificial green wall' }[place];
-    return `<li data-place="${place}"><a href="${full(name)}" data-lightbox data-cursor="View" data-title="${esc(title)}"><span class="cards__p">${picture(name, '(min-width:1000px) 30vw, (min-width:560px) 46vw, 92vw')}</span><span class="tile__cap2"><b>${title}</b><span>${where}</span></span></a></li>`;
+    return `<li data-place="${place}"><a href="${full(name)}" data-lightbox data-cursor="View" data-title="${esc(title)}"><span class="cards__p">${picture(name, `(min-width:1000px) 30vw, (min-width:801px) 46vw, ${i % 5 ? 46 : 92}vw`)}</span><span class="tile__cap2"><b>${title}</b><span>${where}</span></span></a></li>`;
   }).join('\n'),
   faq: (list) => list.map(([q, a]) => `<details class="faq"><summary>${q}</summary><div class="faq__a"><div><p>${a}</p></div></div></details>`).join('\n'),
 };
