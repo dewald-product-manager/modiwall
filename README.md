@@ -6,14 +6,15 @@ Static site in plain HTML, CSS and JavaScript. No frameworks, no cookies. Typefa
 | --- | --- |
 | `src/pages` | One file per page. The JSON comment at the top sets title, description and structured data. |
 | `src/partials` | Header, footer, logo, closing call to action, visualiser. |
-| `src/css`, `src/js` | Styles and behaviour. `frame.js` is the one frame loop every moving thing shares, `gl.js` gets pictures and shaders on to the graphics card without stalling the page, `wall.js` is the living wall (every leaf is its own geometry), `room.js` the rooms lit one lamp at a time (`materials.js` and the evening scene use it), `visualise.js` is "See it on your wall", `system.js` is the real-time 3D system, built on the CAD parts (`tools/cad.py` turns the STL exports into `src/static/img/system/parts.bin`; the STL files themselves stay out of git because this repository is public), `form.js` is the one-page quote (`elevation.js` its scale drawing), `book.js` is the journal as a book, `visit.js` the care visit, `plants.js` the six plantings, `home.js` the home page scenes, `pointer.js` is the pointer, `boot.js` runs before first paint. |
-| `src/originals` | Master photos. |
+| `src/css`, `src/js` | Styles and behaviour. `frame.js` is the one frame loop every moving thing shares, `gl.js` gets pictures and shaders on to the graphics card without stalling the page, `wall.js` is the living wall (every leaf is its own geometry), `visualise.js` is "See it on your wall", `system.js` is the real-time 3D system, built on the CAD parts (`tools/cad.py` turns the STL exports into `src/static/img/system/parts.bin`; the STL files themselves stay out of git because this repository is public), `form.js` is the one-page quote (`elevation.js` its scale drawing), `book.js` is the journal as a book, `visit.js` the care visit, `home.js` the home page scenes, `pointer.js` is the pointer, `boot.js` runs before first paint. |
+| `src/originals` | Master photos: every photograph the site shows, finished and named. `python tools/images.py` cuts them to every size in `public/img`. |
 | `src/wall` | Six rendered plantings, interior and exterior by morning, midday and evening (`python tools/wall.py` exports them). |
 | `src/brand` | The logo as drawn: `modiwall-logo.svg` (side by side) and `modiwall-logo-stacked.svg`. `python tools/brand.py` draws these, the header, footer and loader marks and every icon from one master, so they always match. |
 | `src/static/img/room` | Rendered rooms and hall. `tools/render` makes these and the plantings. |
-| `src/foliage` | Older plant cut-outs, kept as masters. |
-| `src/static` | Copied as is: fonts, icons, `.htaccess`, `robots.txt`, the form handler. |
-| `public` | The built site. **Upload the contents of this folder.** |
+| `src/foliage` | Plant cut-outs from photographs of planted walls; `python tools/foliage.py` packs them into the leaf texture the living wall uses. |
+| `src/static` | Copied as is: fonts, icons, the hand-made pictures (`img/plants`, `img/potted`, `img/system`, `img/signature`), `.htaccess`, `robots.txt`, the form handler. |
+| `public` | The built site, made from everything above. **Upload the contents of this folder.** It is in git because GitHub Pages serves the preview from it; never edit it by hand. |
+| `material` | Not in git. All the raw material in one place: the clients' photographs and films by project (`photos/`), licensed stock originals (`stock/`), references, mockups (`design/`), manuals (`documents/`) and the CAD (`cad/`). Nothing here is published as it is. |
 
 ## Work on it
 

@@ -103,6 +103,30 @@ export function initForm(form) {
   form.addEventListener('change', draw);
   el('place').addEventListener('input', draw);
 
+  /* ---- a draft: every answer stays in this tab, so a slip back, a reload or a phone call in between loses nothing ---- */
+  const KEY = 'mw-quote';
+  const fields = [...form.elements].filter((f) => f.name && !['website', 'elapsed'].includes(f.name) && !['hidden', 'submit', 'button'].includes(f.type));
+  const keep = () => {
+    const d = {};
+    for (const f of fields) {
+      if (f.type === 'checkbox') d[f.name] = f.checked ? f.value : '';
+      else if (f.type === 'radio') { if (f.checked) d[f.name] = f.value; }
+      else if (f.value) d[f.name] = f.value;
+    }
+    try { sessionStorage.setItem(KEY, JSON.stringify(d)); } catch { /* storage off: the draft just is not kept */ }
+  };
+  try {
+    const d = JSON.parse(sessionStorage.getItem(KEY) || '{}');
+    for (const f of fields) {
+      if (!(f.name in d)) continue;
+      if (f.type === 'checkbox' || f.type === 'radio') f.checked = d[f.name] === f.value;
+      else f.value = d[f.name];
+    }
+    if (el('w').value || el('h').value) size();
+  } catch { /* nothing kept, or nothing readable */ }
+  form.addEventListener('input', keep);
+  form.addEventListener('change', keep);
+
   // ?area= and ?role= come from links on this site; only accept known-good values
   const area = Number(q.get('area'));
   if (area >= 0.25 && area <= 2000) {
@@ -149,7 +173,10 @@ export function initForm(form) {
     const data = new FormData(form);
     if (!sized) ['w', 'h', 'area'].forEach((n) => data.delete(n));
     data.set('elapsed', String(Date.now() - started));
+    const label = send.textContent;
     send.disabled = true;
+    send.textContent = 'Sending…';
+    send.setAttribute('aria-busy', 'true');
     page.classList.add('is-sending');
     try {
       const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: AbortSignal.timeout(15000) });
@@ -161,11 +188,14 @@ export function initForm(form) {
       done.innerHTML = html('<h2>Planted.</h2><p class="lede"></p><a class="btn" href="vertical-garden.html">See our walls</a>');
       done.querySelector('p').textContent = `Thank you, ${data.get('name')}. Your quote request has been sent, and we will reply to ${data.get('email')}.`;
       form.replaceWith(done);
+      try { sessionStorage.removeItem(KEY); } catch { /* nothing kept */ }
       page.classList.add('is-sent');
       done.focus();
       done.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
     } catch (err) {
       send.disabled = false;
+      send.textContent = label;
+      send.removeAttribute('aria-busy');
       msg.classList.add('bad');
       msg.textContent = `${err.message && err.message.length < 140 && !/fetch|JSON|abort|timed|Unexpected/i.test(err.message) ? err.message : 'Your request was not sent. What you typed is still here, so you can try again.'} `;
       const lines = [...data].filter(([k, v]) => v && !['website', 'elapsed', 'consent'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n');

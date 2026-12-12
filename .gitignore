@@ -9,15 +9,12 @@ __pycache__/
 *.stp
 *.3mf
 
-# raw material as it arrives; finished pictures go to src/originals
+# raw material, all of it in one folder: the clients' photos and films as they arrived, references, mockups, licensed
+# stock originals, manuals and the CAD. Never published as it is; finished pictures go to src/originals
+/material/
 /wetransfer_*/
-# references, mockups and licensed stock originals: never published as they are
-/img/
-/img2/
-/fixes/
 /*.png
 /*.jpg
 /*.psd
 /*.mp4
 /*.pdf
-/new_img/

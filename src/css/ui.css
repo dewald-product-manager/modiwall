@@ -671,33 +671,26 @@ body:has(.com) .reach-fab { display: none; }
   .prov__p li > img { clip-path: inset(0 round 3px); }
 }
 
-/* ---- the potted plants' shade on the floor: in place of one hard-edged ellipse, two that fade out smoothly — a close,
-   darker one where the stone meets the floor, and a wide, faint one beyond it, a little to the right, away from the
-   light. The shade on the wall behind is in the pictures themselves ---- */
+/* ---- the potted plants' shade on the floor: the stone sits in its own shadow. Three soft layers behind the picture:
+   a dark contact shade along the stone's foot, centred on its lower edge so the stone hides its upper half and the
+   rest hugs the foot; a cast shadow thrown to the right, the way the window light shades the wall in the pictures
+   (--pot-dir turns it the same way on screen whichever side of the page the stone stands); and a wide, faint ambient
+   fall-off. The shade on the wall behind is in the pictures themselves ---- */
 @media (min-width: 1100px) {
   :root section.sec.potted {
     --pot-w: calc(var(--pot-h) * var(--pot-k) * var(--pot-foot));
     --pot-cx: calc(var(--pot-x) + var(--pot-h) * var(--pot-k) / 2);
+    --pot-dir: 1;
     background-image: var(--pot-img),
-      radial-gradient(closest-side, rgba(40, 32, 20, .34), rgba(40, 32, 20, .16) 45%, rgba(40, 32, 20, .05) 75%, rgba(40, 32, 20, 0)),
-      radial-gradient(closest-side, rgba(40, 32, 20, .14), rgba(40, 32, 20, .06) 50%, rgba(40, 32, 20, .015) 80%, rgba(40, 32, 20, 0));
-    background-size: auto var(--pot-h), calc(var(--pot-w) * 1.08) 1.3rem, calc(var(--pot-w) * 1.9) 4.2rem;
+      radial-gradient(closest-side, rgba(40, 32, 20, .58), rgba(40, 32, 20, .4) 34%, rgba(40, 32, 20, .14) 66%, rgba(40, 32, 20, 0)),
+      radial-gradient(closest-side, rgba(40, 32, 20, .2), rgba(40, 32, 20, .12) 42%, rgba(40, 32, 20, .04) 76%, rgba(40, 32, 20, 0)),
+      radial-gradient(closest-side, rgba(40, 32, 20, .07), rgba(40, 32, 20, .03) 52%, rgba(40, 32, 20, 0));
+    background-size: auto var(--pot-h), calc(var(--pot-w) * 1.02) 1.4rem, calc(var(--pot-w) * 1.24) 2.5rem, calc(var(--pot-w) * 1.9) 4.4rem;
     background-position: var(--pot-side) var(--pot-x) bottom var(--pot-lift),
-      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .54) bottom calc(var(--pot-lift) - .62rem),
-      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .85) bottom calc(var(--pot-lift) - 2.3rem); }
-}
-@media (min-width: 1100px) {
-  :root section.sec.potted {
-    background-size: auto var(--pot-h), calc(var(--pot-w) * 1.06) 1.1rem, calc(var(--pot-w) * 1.4) 2.8rem;
-    background-position: var(--pot-side) var(--pot-x) bottom var(--pot-lift),
-      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .53) bottom calc(var(--pot-lift) - .52rem),
-      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .62) bottom calc(var(--pot-lift) - 1.5rem); }
-}
-@media (min-width: 1100px) {
-  :root section.sec.potted {
-    background-image: var(--pot-img),
-      radial-gradient(closest-side, rgba(40, 32, 20, .5), rgba(40, 32, 20, .26) 40%, rgba(40, 32, 20, .08) 72%, rgba(40, 32, 20, 0)),
-      radial-gradient(closest-side, rgba(40, 32, 20, .16), rgba(40, 32, 20, .07) 50%, rgba(40, 32, 20, .02) 80%, rgba(40, 32, 20, 0)); }
+      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .51) bottom calc(var(--pot-lift) - .7rem),
+      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .62 + var(--pot-w) * .09 * var(--pot-dir)) bottom calc(var(--pot-lift) - 1.75rem),
+      var(--pot-side) calc(var(--pot-cx) - var(--pot-w) * .95 + var(--pot-w) * .06 * var(--pot-dir)) bottom calc(var(--pot-lift) - 3rem); }
+  :root section.sec.band.potted--sche, :root section.sec.fail.potted--fern, :root section.sec.jy-pro.potted--pep { --pot-dir: -1; }
 }
 
 /* ---- clients, balanced by eye: each mark sized for the same visual weight (a round badge taller, a long wordmark
