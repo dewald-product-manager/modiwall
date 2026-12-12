@@ -14,6 +14,8 @@ export function createElevation(host) {
   const dimH = host.querySelector('[data-el-h]');
   const grip = host.querySelector('[data-grip]');
   const floor = host.querySelector('[data-el-floor]');
+  const plug = host.querySelector('[data-el-plug]');
+  const foot = host.querySelector('[data-el-foot]');
   const ctx = canvas.getContext('2d');
   const want = { w: 3, h: 2.5 };
   const now = { w: { x: 3, v: 0 }, h: { x: 2.5, v: 0 }, s: { x: 0, v: 0 } };
@@ -46,7 +48,7 @@ export function createElevation(host) {
     const narrow = W < 620;
     const phone = beside === 40;
     cx = W * (phone ? 0.56 : narrow ? 0.5 : 0.57);
-    fy = H * (narrow ? 0.80 : 0.78);
+    fy = H * (narrow ? 0.80 : 0.75); // on a desk, room under the floor line for the size and the plants it holds
     // as large as it can be with the person whole on the left, the measure whole on the right and the top clear
     const to = Math.min((cx - 10) / (want.w / 2 + 1.25), (W - beside - cx) / (want.w / 2), (fy - head) / Math.max(want.h + 0.2, 1.9), (H * (narrow ? 0.66 : 0.62)) / (Math.max(want.h, 2) + 0.25), narrow ? Infinity : (W * 0.86) / (want.w + 2.6));
     if (reduced || !now.s.x) {
@@ -77,12 +79,25 @@ export function createElevation(host) {
     host.classList.add('is-drawn');
     if (photo.complete && photo.naturalWidth) {
       host.classList.add('is-grown');
-      const k = Math.max(cw / photo.naturalWidth, ch / photo.naturalHeight);
+      // a little closer than the frame, so no edge of the room in the photograph shows at the wall's sides
+      const k = Math.max(cw / photo.naturalWidth, ch / photo.naturalHeight) * 1.12;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(photo, (cw - photo.naturalWidth * k) / 2, (ch - photo.naturalHeight * k) * 0.45, photo.naturalWidth * k, photo.naturalHeight * k);
+      // shade where the leaves meet the reservoir, and a breath of it at the top, so it reads as planting and not a print
+      const g = ctx.createLinearGradient(0, 0, 0, ch);
+      g.addColorStop(0, 'rgba(4, 17, 12, .26)');
+      g.addColorStop(0.1, 'rgba(4, 17, 12, 0)');
+      g.addColorStop(0.84, 'rgba(4, 17, 12, 0)');
+      g.addColorStop(1, 'rgba(4, 17, 12, .42)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, cw, ch);
     }
     person.style.transform = `translate3d(${(left - 0.95 * s).toFixed(1)}px,${fy.toFixed(1)}px,0) scale(${(s / 100).toFixed(4)})`;
     floor.style.transform = `translate3d(0,${fy.toFixed(1)}px,0)`;
+    // the timer, plugged in on the wall beside the reservoir, its cable running down into the tank
+    plug.style.transform = `translate3d(${(left - 0.3 * s).toFixed(1)}px,${(fy - 0.5 * s).toFixed(1)}px,0) scale(${(s / 100).toFixed(4)})`;
+    foot.style.transform = `translate3d(${left.toFixed(1)}px,${(fy + 18).toFixed(1)}px,0)`;
+    foot.style.width = `${w.toFixed(1)}px`;
     dimW.style.transform = `translate3d(${left.toFixed(1)}px,${(top - 34).toFixed(1)}px,0)`;
     dimW.style.width = `${w.toFixed(1)}px`;
     dimH.style.transform = `translate3d(${(left + w + 34).toFixed(1)}px,${top.toFixed(1)}px,0)`;

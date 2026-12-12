@@ -74,6 +74,10 @@ export function initForm(form) {
     room.size(Math.min(12, w), Math.min(5, h));
     const v = Number(el('area').value) || w * h;
     page.querySelectorAll('[data-area]').forEach((o) => { o.textContent = sized ? `${num(v)} m²` : ''; });
+    // under the drawing: the area, and for a living wall about how many plants it holds (some eighty to the square metre)
+    const plants = picked('wall') !== 'artificial' ? Math.round((v * 80) / 10) * 10 : 0;
+    $('[data-el-area]').textContent = sized ? `${num(v)} m²` : '';
+    $('[data-el-count]').textContent = sized ? (plants ? `About ${plants.toLocaleString('en-ZA')} plants` : 'Composed and installed by us') : 'Drawn to scale, beside a person';
     const kind = { living: 'A living wall', artificial: 'An artificial wall', unsure: 'A wall' }[picked('wall')] ?? 'A wall';
     const where = { indoors: ', indoors', outdoors: ', outdoors', both: ', indoors and out' }[picked('where')] ?? '';
     const place = el('place').value.trim();
@@ -82,11 +86,11 @@ export function initForm(form) {
     page.dataset.kind = picked('wall');
     // the summary beside the drawing: what has been answered so far, in plain words
     const sum = (k, v, none) => { const d = page.querySelector(`[data-sum="${k}"]`); if (d) { d.textContent = v || none; d.classList.toggle('is-set', !!v); } };
-    sum('wall', { living: 'Living', artificial: 'Artificial', unsure: 'Advise me' }[picked('wall')], 'Not chosen yet');
-    sum('where', { indoors: 'Indoors', outdoors: 'Outdoors', both: 'Indoors and out' }[picked('where')], 'Not chosen yet');
+    sum('wall', { living: 'Living', artificial: 'Artificial', unsure: 'Advise me' }[picked('wall')], 'Living or artificial');
+    sum('where', { indoors: 'Indoors', outdoors: 'Outdoors', both: 'Indoors and out' }[picked('where')], 'Indoors or out');
     sum('size', sized ? `${num(dim('w', 3))} × ${num(dim('h', 2.5))} m, ${num(v)} m²` : '', 'Pull the corner, or type it in');
     const care = { weekly: 'Weekly visits', monthly: 'Monthly visits', none: 'No visits' }[picked('care')];
-    sum('care', [form.querySelector('[name=install]')?.checked ? 'Installed by us' : '', care].filter(Boolean).join(', '), 'Not chosen yet');
+    sum('care', [form.querySelector('[name=install]')?.checked ? 'Installed by us' : '', care].filter(Boolean).join(', '), 'Installation and visits');
   };
   const size = () => {
     sized = Number(el('w').value) > 0 && Number(el('h').value) > 0;
