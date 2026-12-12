@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
-const SITE = 'https://www.modiwall.com';
+const SITE = 'https://modiwall.com';
 const OUT = 'public';
 const read = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n'); // same hashes on Windows and elsewhere
 const hash = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);

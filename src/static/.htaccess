@@ -10,14 +10,14 @@ AddType video/mp4 .mp4
 AddType font/woff2 .woff2
 AddType application/manifest+json .webmanifest
 
-# ---- one address: https://www.modiwall.com ----
+# ---- one address: https://modiwall.com (plain http and www both move there) ----
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteCond %{HTTP_HOST} modiwall\.com$ [NC]
-RewriteRule ^ https://www.modiwall.com%{REQUEST_URI} [R=301,L]
-RewriteCond %{HTTP_HOST} ^modiwall\.com$ [NC]
-RewriteRule ^ https://www.modiwall.com%{REQUEST_URI} [R=301,L]
+RewriteRule ^ https://modiwall.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.modiwall\.com$ [NC]
+RewriteRule ^ https://modiwall.com%{REQUEST_URI} [R=301,L]
 RewriteRule ^index\.html$ / [R=301,L]
 
 # ---- old pages keep their search ranking ----

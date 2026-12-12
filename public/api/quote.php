@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 const MAIL_TO   = 'info@modiwall.com';
 const MAIL_FROM = 'website@modiwall.com'; // must be a mailbox or alias on this domain
-const HOSTS     = ['www.modiwall.com', 'modiwall.com'];
+const HOSTS     = ['modiwall.com', 'www.modiwall.com'];
 const MAX_PER_HOUR = 5;     // from one visitor
 const MAX_SITE_HOUR = 40;   // from everyone together, so a botnet cannot flood the inbox
 const MAX_LINKS = 2;        // real enquiries rarely carry web links; spam always does
