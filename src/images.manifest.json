@@ -455,20 +455,6 @@
   "fallback": 960,
   "avg": "#818966"
  },
- "pretoria-east": {
-  "alt": "Living wall in a hospital waiting room in Pretoria East",
-  "w": 1984,
-  "h": 1950,
-  "widths": [
-   480,
-   768,
-   960,
-   1440,
-   1984
-  ],
-  "fallback": 960,
-  "avg": "#80826d"
- },
  "reception-desk": {
   "alt": "Living wall behind an office reception desk",
   "w": 2880,
@@ -509,19 +495,6 @@
   "h": 2310,
   "fallback": 768,
   "avg": "#838074"
- },
- "billboard": {
-  "alt": "Technician on ropes planting a living billboard",
-  "w": 1232,
-  "h": 1232,
-  "widths": [
-   480,
-   768,
-   960,
-   1232
-  ],
-  "fallback": 960,
-  "avg": "#346476"
  },
  "maintenance": {
   "alt": "Modiwall technicians maintaining a tall living wall from a lift",
@@ -638,21 +611,6 @@
   "fallback": 960,
   "avg": "#87896b"
  },
- "art-desk": {
-  "alt": "Artificial green wall behind a yellow reception desk",
-  "w": 2860,
-  "h": 2145,
-  "widths": [
-   480,
-   768,
-   960,
-   1440,
-   2048,
-   2860
-  ],
-  "fallback": 960,
-  "avg": "#6d8b4d"
- },
  "art-meeting": {
   "alt": "Artificial tropical green wall behind two chairs in an office",
   "w": 2036,
@@ -710,20 +668,6 @@
   ],
   "fallback": 960,
   "avg": "#b7bab7"
- },
- "press-suncity": {
-  "alt": "African Design Magazine article on the Sun City green wall tree",
-  "w": 2038,
-  "h": 2880,
-  "widths": [
-   480,
-   768,
-   960,
-   1440,
-   2038
-  ],
-  "fallback": 960,
-  "avg": "#a9a99d"
  },
  "zanzibar": {
   "alt": "Double-height living wall of fern, philodendron and begonia beside tall windows at Zanzibar",
@@ -1452,20 +1396,6 @@
   ],
   "fallback": 960,
   "avg": "#90918d"
- },
- "site-entrance": {
-  "alt": "Two Modiwall walls of black panels either side of a front door in timber cladding, hung and waiting for their plants",
-  "w": 1920,
-  "h": 1080,
-  "widths": [
-   480,
-   768,
-   960,
-   1440,
-   1920
-  ],
-  "fallback": 960,
-  "avg": "#928a7f"
  },
  "build-column": {
   "alt": "A courtyard column clad in Modiwall panels during installation",

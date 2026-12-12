@@ -191,10 +191,6 @@
   "src": "stone-stripes.avif",
   "alt": "Vertical garden strips alternating with stacked stone cladding"
  },
- "pretoria-east": {
-  "src": "pretoria-east.avif",
-  "alt": "Living wall in a hospital waiting room in Pretoria East"
- },
  "reception-desk": {
   "src": "reception-desk.avif",
   "alt": "Living wall behind an office reception desk"
@@ -218,10 +214,6 @@
   ],
   "q": 53,
   "source": true
- },
- "billboard": {
-  "src": "billboard.avif",
-  "alt": "Technician on ropes planting a living billboard"
  },
  "maintenance": {
   "src": "maintenance.avif",
@@ -272,10 +264,6 @@
   "src": "art-entrance.avif",
   "alt": "Artificial green wall with burgundy accents at an entrance"
  },
- "art-desk": {
-  "src": "art-desk.avif",
-  "alt": "Artificial green wall behind a yellow reception desk"
- },
  "art-meeting": {
   "src": "art-meeting.avif",
   "alt": "Artificial tropical green wall behind two chairs in an office"
@@ -291,10 +279,6 @@
  "press-pinehaven": {
   "src": "press-pinehaven.avif",
   "alt": "African Design Magazine article on the green wall at Netcare Pinehaven"
- },
- "press-suncity": {
-  "src": "press-suncity.avif",
-  "alt": "African Design Magazine article on the Sun City green wall tree"
  },
  "zanzibar": {
   "src": "zanzibar.avif",
@@ -656,10 +640,6 @@
  "build-panels": {
   "src": "build-panels.avif",
   "alt": "Bare Modiwall panels fixed above the reservoir of a courtyard wall, before planting"
- },
- "site-entrance": {
-  "src": "site-entrance.avif",
-  "alt": "Two Modiwall walls of black panels either side of a front door in timber cladding, hung and waiting for their plants"
  },
  "build-column": {
   "src": "build-column.avif",
