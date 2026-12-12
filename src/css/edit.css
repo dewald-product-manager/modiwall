@@ -1576,3 +1576,5 @@ img { color: transparent; font-size: 0; }
   .reach-fab span { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
 }
 @media print { .reach-fab { display: none; } }
+/* Read next: the link to the journal sits at the right, on the heading's foot */
+@media (min-width: 801px) { :root .jr__more .head > .link { justify-self: end; margin-bottom: .8rem; } }

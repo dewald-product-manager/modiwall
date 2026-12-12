@@ -133,3 +133,5 @@
   .foot { padding-bottom: 6.5rem; }
   .top__cta { display: none; }
 }
+/* the last row of a gallery may run the full width */
+.tile.w12 { grid-column: 1 / -1; }

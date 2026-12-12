@@ -909,3 +909,12 @@ body:has(.com) .reach-fab { display: none; }
 .reach-fab.is-in:not(.away) a, .reach-fab:not(.away) a { pointer-events: auto; }
 @media (min-width: 1021px) { .reach-fab:not(.is-in) a { pointer-events: none !important; } }
 :root.in-visit :is(.reach-fab, .totop) { opacity: 0 !important; visibility: hidden !important; transition: opacity .4s, visibility 0s .4s; }
+
+/* Desktop: the two contact circles and the back-to-top ring sit inside the page margin, clear of the words beside them */
+@media (min-width: 1021px) {
+  :root .reach-fab { left: max(.6rem, calc((var(--gut) - 2.75rem) / 2)); bottom: calc(1.1rem + env(safe-area-inset-bottom)); gap: .45rem; }
+  :root .reach-fab a, :root .totop { width: 2.75rem; height: 2.75rem; }
+  :root .reach-fab svg { width: 1.1rem; height: 1.1rem; }
+  :root .totop { right: max(.6rem, calc((var(--gut) - 2.75rem) / 2)); bottom: calc(1.1rem + env(safe-area-inset-bottom)); }
+  :root .totop__ar { width: 1rem; height: 1rem; }
+}

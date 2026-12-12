@@ -100,3 +100,5 @@
 .lost { min-height: 88svh; display: grid; place-content: center; justify-items: start; gap: 1.6rem; padding-top: var(--top); }
 .lost h1 { font-size: clamp(3rem, 9vw, 8rem); font-weight: 310; line-height: .95; letter-spacing: -.062em; }
 .h-page { font-size: clamp(3rem, 6.6vw, 6.6rem); font-weight: 310; line-height: .97; letter-spacing: -.06em; }
+/* a plain opening (the privacy page) runs straight into its text, without a section's full breath between */
+.open--plain + .sec { padding-top: clamp(1.5rem, 3vw, 3rem); }
