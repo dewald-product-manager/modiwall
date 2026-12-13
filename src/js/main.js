@@ -820,13 +820,13 @@ if (!reduced) {
   $$('main picture > img[loading=lazy]').forEach((img) => { if (!img.closest(OWN) && !img.closest(PLATES)) watch.observe(img); });
 }
 
-/* ---- on a slow or metered connection, once a visit: a quiet offer of the light page (no pictures, one small file) ---- */
+/* ---- on a slow or metered connection, or when the page is still arriving after twelve seconds, once a visit: a quiet
+   offer of the light page (no pictures, one small file). The slowest lines are sent there before this runs (boot.js) ---- */
 {
   const net = navigator.connection;
-  const slow = net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType || ''));
-  let told = false;
-  try { told = sessionStorage.getItem('lite') === '1'; } catch {}
-  if (slow && !told && !location.pathname.endsWith('lite.html')) {
+  const asked = () => { try { return sessionStorage.getItem('lite') === '1' || sessionStorage.getItem('full') === '1'; } catch { return false; } };
+  const offer = () => {
+    if (asked() || location.pathname.endsWith('lite.html') || $('.lite-offer')) return;
     try { sessionStorage.setItem('lite', '1'); } catch {}
     const box = document.createElement('p');
     box.className = 'lite-offer';
@@ -842,5 +842,10 @@ if (!reduced) {
     box.append('Slow connection? ', a, x);
     document.body.append(box);
     setTimeout(() => box.remove(), 14000);
+  };
+  if (net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType || ''))) offer();
+  else if (document.readyState !== 'complete') {
+    const late = setTimeout(() => { if (document.readyState !== 'complete') offer(); }, 12000);
+    addEventListener('load', () => clearTimeout(late), { once: true });
   }
 }
