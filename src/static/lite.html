@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modiwall, light version</title>
+<meta name="description" content="Modiwall living walls, in brief: what we make, how it works, care, and how to reach us. A light page for slow connections.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0a2a21">
+<link rel="canonical" href="https://modiwall.com/lite.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lite.css">
+</head>
+<body>
+<header>
+  <p class="brand"><a href="lite.html">Modiwall</a></p>
+  <p class="note">Light version for slow connections. <a href="index.html">Full website</a></p>
+</header>
+
+<main>
+  <h1>Living walls, designed, made, planted and kept by one team.</h1>
+  <p>Modiwall is a patented South African living wall, made in Centurion, Pretoria, since 2012. We design each wall for its place, make every part, plant it and look after it: homes, hospitals, offices and hotels, indoors and out.</p>
+  <p class="act"><a class="btn" href="#quote">Ask for a quote</a> <a href="tel:+27768740299">Call +27 76 874 0299</a> <a href="https://wa.me/27768740299">WhatsApp</a></p>
+
+  <nav aria-label="On this page">
+    <a href="#how">How it works</a> · <a href="#needs">What it needs</a> · <a href="#care">Care</a> · <a href="#artificial">Artificial walls</a> · <a href="#clients">Clients</a> · <a href="#quote">Quote</a> · <a href="#contact">Contact us</a>
+  </nav>
+
+  <h2 id="how">How it works</h2>
+  <ul>
+    <li><b>The panel.</b> 500 × 500 mm, lined with vertical water channels. Panels lock together and carry the water.</li>
+    <li><b>The grid.</b> Fixed over the channels. It holds twenty vessels in four rows of five.</li>
+    <li><b>The vessel.</b> One for each plant. It hooks into the grid by hand, drinks from the panel and lifts out the same way.</li>
+    <li><b>The water.</b> A digital timer starts the pump. Water climbs to the top, falls from panel to panel and returns to the reservoir.</li>
+    <li><b>The size.</b> Four panels make a square metre and carry eighty plants. Walls extend in any direction, flat, curved or slanted.</li>
+  </ul>
+
+  <h2 id="needs">What a living wall needs</h2>
+  <ul>
+    <li><b>Light.</b> Daylight, or grow lights where there is too little.</li>
+    <li><b>Water.</b> A reservoir and pump at the foot of the wall, on a digital timer. The water is recirculated.</li>
+    <li><b>Power.</b> A plug point for the pump, and for lights if the wall needs them.</li>
+    <li><b>A hand.</b> Yours or ours.</li>
+  </ul>
+  <p>If your space is missing one of these, tell us. There is usually a way, and when there is not we will say so.</p>
+
+  <h2 id="care">Care</h2>
+  <p>Our own team visits weekly or monthly. Every plant is inspected; dead foliage is removed; plants are pruned and shaped; weeds, pests and disease are dealt with; tired plants are replaced; moisture, irrigation, panels and fixings are checked; and the wall and floor are left clean.</p>
+
+  <h2 id="artificial">Artificial walls</h2>
+  <p>We make living walls, and advise an artificial one only where a plant would suffer: no daylight, no water, no reach, or no one to tend it. They are composed and installed with the same eye, from an interior range and a UV-stable range for outdoor walls in full sun.</p>
+
+  <h2 id="clients">Clients and awards</h2>
+  <p>Netcare, Sun City, Virgin Active, Hollard, Old Mutual, Bidvest and Torrecid among others, beside private homes and estates. Two gold awards from the South African Landscapers Institute, for walls built with Modiwall by Bidvest TopTurf.</p>
+
+  <h2 id="quote">Ask for a quote</h2>
+  <p>Tell us a little about the wall, and we will come back to you by email or phone.</p>
+  <form action="api/quote.php" method="post" accept-charset="utf-8">
+    <p><label for="q-name">Name</label><input id="q-name" name="name" autocomplete="name" required minlength="2" maxlength="80"></p>
+    <p><label for="q-email">Email</label><input id="q-email" name="email" type="email" autocomplete="email" required maxlength="120"></p>
+    <p><label for="q-phone">Phone (optional)</label><input id="q-phone" name="phone" type="tel" autocomplete="tel" maxlength="24"></p>
+    <p><label for="q-place">Town or suburb</label><input id="q-place" name="place" autocomplete="address-level2" maxlength="80"></p>
+    <p><label for="q-wall">Wall</label><select id="q-wall" name="wall"><option value="living">Living</option><option value="artificial">Artificial</option><option value="unsure" selected>Not sure yet</option></select></p>
+    <p><label for="q-where">Where</label><select id="q-where" name="where"><option value="indoors">Indoors</option><option value="outdoors">Outdoors</option><option value="both" selected>Not sure, or both</option></select></p>
+    <p class="two"><span><label for="q-w">Width (m)</label><input id="q-w" name="w" inputmode="decimal" maxlength="6"></span><span><label for="q-h">Height (m)</label><input id="q-h" name="h" inputmode="decimal" maxlength="6"></span></p>
+    <p><label for="q-msg">Anything else (optional)</label><textarea id="q-msg" name="message" rows="4" maxlength="3000"></textarea></p>
+    <p class="hp" aria-hidden="true"><label for="q-web">Leave this empty</label><input id="q-web" name="website" tabindex="-1" autocomplete="off"></p>
+    <p class="tick"><input id="q-ok" name="consent" type="checkbox" value="yes" required><label for="q-ok">You may use these details to reply to me about my wall. See the <a href="privacy-policy.html">privacy policy</a>.</label></p>
+    <p><button type="submit" class="btn">Send</button></p>
+  </form>
+
+  <h2 id="contact">Contact us</h2>
+  <ul class="plain">
+    <li>Phone: <a href="tel:+27768740299">+27 76 874 0299</a></li>
+    <li>WhatsApp: <a href="https://wa.me/27768740299">+27 76 874 0299</a></li>
+    <li>Email: <a href="mailto:info@modiwall.com">info@modiwall.com</a></li>
+    <li>Centurion, Pretoria, South Africa</li>
+  </ul>
+</main>
+
+<footer>
+  <p>© 2026 Modiwall. <a href="index.html">Full website</a> (photographs and drawings) · <a href="privacy-policy.html">Privacy</a></p>
+</footer>
+</body>
+</html>

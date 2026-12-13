@@ -77,7 +77,9 @@ function picture(name, sizes = '100vw', cls = '', use = 'img', as = '') {
   if (!im) throw new Error(`Unknown image: ${name}`);
   const fb = im.widths.includes(im.fallback) ? im.fallback : im.widths[0];
   const h = Math.round((im.h * fb) / im.w);
-  const set = im.widths.map((w) => `/img/${name}-${w}.avif ${w}w`).join(', ');
+  // no wider than 2048: on a dense laptop screen the 2880 versions cost twice the bytes for detail a photograph does not show
+  const ws = im.widths.filter((w) => w <= 2048).length ? im.widths.filter((w) => w <= 2048) : im.widths;
+  const set = ws.map((w) => `/img/${name}-${w}.avif ${w}w`).join(', ');
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
   // on a phone the last pixels cost more to fetch than they show: dense screens are given about one and a half to the point
   const phone = sizes.split(',').at(-1).trim();

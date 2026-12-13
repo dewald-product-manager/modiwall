@@ -28,11 +28,18 @@ let turns = 40;
 let length = 1;
 let tall = innerHeight;
 let asked = false;
+let lastY = scrollY;
+let drift = 0;
 const onScroll = () => {
   asked = false;
   const y = page.y = scrollY;
   top.classList.toggle('is-stuck', y > turns);
   top.classList.toggle('is-clear', clear() && y <= turns);
+  // the bar steps up out of the way while reading down, and comes back the moment the reader turns up
+  const dy = y - lastY; lastY = y;
+  if (y < tall * 0.6 || root.classList.contains('menu-open') || root.classList.contains('in-book')) { drift = 0; top.classList.remove('is-away'); }
+  else if (Math.sign(dy) !== Math.sign(drift)) drift = dy; else drift += dy;
+  if (drift > 48) top.classList.add('is-away'); else if (drift < -24) top.classList.remove('is-away');
   fab?.classList.toggle('is-in', y > tall * 0.5);
   if (!totop) return;
   totop.classList.toggle('on', y > tall * 0.9);
@@ -48,6 +55,12 @@ if (clear()) top.classList.add('is-clear');
 addEventListener('scroll', () => { if (!asked) { asked = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener('resize', gauge, { passive: true });
 new ResizeObserver(gauge).observe(document.body);
+// the mark at the top: on the home page it takes the reader back up rather than loading the page again
+$('.top__logo')?.addEventListener('click', (e) => {
+  if (location.pathname.replace(/index\.html$/, '') !== new URL(e.currentTarget.href).pathname || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+});
 totop?.addEventListener('click', () => {
   scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   $('a, button', top)?.focus({ preventScroll: true });
@@ -782,14 +795,39 @@ if (!reduced) {
         met.add(el);
         if (!e.isIntersecting && e.boundingClientRect.bottom >= 0) { el.classList.add(how); continue; }
         watch.unobserve(el);
-        if (e.isIntersecting && !here(img)) { img.classList.add('rv'); whenHere(img, () => arrive(img, 'rv'), 2500); }
+        if (e.isIntersecting && !here(img)) { img.classList.add('rv'); whenHere(img, () => arrive(img, "rv"), 1400); }
       } else if (e.isIntersecting) {
         watch.unobserve(el);
         if (how === 'plate') el.style.setProperty('--pd', `${Math.min(k++, 5) * 0.08}s`);
-        whenHere(img, () => arrive(el, how), 2500);
+        whenHere(img, () => arrive(el, how), 1400);
       }
     }
   }, { rootMargin: '0px 0px 10% 0px' }); // a breath before it arrives, so it is already opening as it is seen
   $$(PLATES).forEach((p) => watch.observe(p));
   $$('main picture > img[loading=lazy]').forEach((img) => { if (!img.closest(OWN) && !img.closest(PLATES)) watch.observe(img); });
+}
+
+/* ---- on a slow or metered connection, once a visit: a quiet offer of the light page (no pictures, one small file) ---- */
+{
+  const net = navigator.connection;
+  const slow = net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType || ''));
+  let told = false;
+  try { told = sessionStorage.getItem('lite') === '1'; } catch {}
+  if (slow && !told && !location.pathname.endsWith('lite.html')) {
+    try { sessionStorage.setItem('lite', '1'); } catch {}
+    const box = document.createElement('p');
+    box.className = 'lite-offer';
+    box.setAttribute('role', 'status');
+    const a = document.createElement('a');
+    a.href = 'lite.html'; // every page sits in the one folder, beside it
+    a.textContent = 'Open the light version';
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.textContent = '×';
+    x.addEventListener('click', () => box.remove());
+    box.append('Slow connection? ', a, x);
+    document.body.append(box);
+    setTimeout(() => box.remove(), 14000);
+  }
 }

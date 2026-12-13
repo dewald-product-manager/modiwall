@@ -68,10 +68,11 @@ for key, v in spec.items():
         for w in widths:
             h = round(im.height * w / im.width)
             # the larger the picture, the closer its pixels stand, and the harder it can be packed
-            # (768 is the phone's size, and stands there at twice the screen's own points)
-            q = 60 if kind != "photo" else 66 if w <= 480 else 57 if w == 768 else 63 if w <= 960 else 60 if w <= 1440 else 57 if w <= 2048 else 53
+            # (768 is the phone's size, and stands there at twice the screen's own points; December 2026: the two widest sizes
+            # packed harder, as they were slow to arrive, and at those sizes the difference does not show)
+            q = 60 if kind != "photo" else 66 if w <= 480 else 57 if w == 768 else 63 if w <= 960 else 56 if w <= 1440 else 51 if w <= 2048 else 50
             if v.get("hq") and w > 960:  # a hero that fills the screen: packed more lightly
-                q = min(80, q + 16)
+                q = min(72, q + 12)
             # a portrait crop is seen on a phone as closely as the widest size of its photo, so it is packed like that one
             q = v.get("q", q)
             if (again and w != again) or (missing and os.path.exists(os.path.join(OUT, f"{key}-{w}.avif"))):

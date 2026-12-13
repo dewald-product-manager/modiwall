@@ -1,0 +1,33 @@
+/* the light page: system type, no pictures, nothing to wait for */
+:root { color-scheme: light; --ink: #0f2a20; --moss: #4b5e55; --line: #d9d4c8; --lime: #a3e635; --deep: #0a2a21; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0 auto; max-width: 40rem; padding: 0 1.1rem 2rem; background: #f6f3ec; color: var(--ink);
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: #1d5a2c; text-decoration: none; font-weight: 600; }
+a:hover, a:focus-visible { background: rgba(163, 230, 53, .3); }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1rem; padding: 1rem 0 .8rem; border-bottom: 1px solid var(--line); }
+.brand { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.brand a { color: var(--deep); }
+.note { margin: 0; font-size: .85rem; color: var(--moss); }
+h1 { margin: 1.6rem 0 .8rem; font-size: 1.7rem; line-height: 1.2; letter-spacing: -.015em; }
+h2 { margin: 2.2rem 0 .6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: 1.25rem; line-height: 1.3; }
+p, ul { margin: 0 0 1rem; }
+ul { padding-left: 1.2rem; }
+li { margin-bottom: .45rem; }
+.plain { list-style: none; padding: 0; }
+nav { margin: 1.4rem 0 0; font-size: .92rem; line-height: 1.9; color: var(--moss); }
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.btn { display: inline-block; padding: .7rem 1.2rem; border: 0; border-radius: 0; background: var(--lime); color: var(--deep); font: 600 1rem/1.2 inherit; cursor: pointer; }
+.btn:hover, .btn:focus-visible { background: #bef264; }
+form p { margin-bottom: .9rem; }
+label { display: block; margin-bottom: .25rem; font-size: .92rem; font-weight: 600; }
+input, select, textarea { width: 100%; padding: .6rem .7rem; border: 1px solid #b9b3a5; border-radius: 0; background: #fff; color: var(--ink); font: inherit; }
+textarea { resize: vertical; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.tick { display: grid; grid-template-columns: auto 1fr; gap: .6rem; align-items: start; }
+.tick input { width: 1.15rem; height: 1.15rem; margin: .2rem 0 0; accent-color: var(--deep); }
+.tick label { font-weight: 400; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+footer { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--moss); }
