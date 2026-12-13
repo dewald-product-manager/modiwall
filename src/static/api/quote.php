@@ -128,6 +128,47 @@ if (preg_match_all('~https?://|www\.|\[url~i', "$name $place $message") > MAX_LI
 }
 
 /**
+ * The visitor's address. Behind Cloudflare every request arrives from one of its addresses, so the limit per visitor
+ * would fall on Cloudflare itself; there the address it passes on (CF-Connecting-IP) is used instead. That header is
+ * believed only when the request really came from Cloudflare's published ranges (cloudflare.com/ips), as anyone can
+ * send it; otherwise the connecting address stands.
+ */
+function visitor(): string
+{
+    $peer = $_SERVER['REMOTE_ADDR'] ?? '';
+    $cf = trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
+    if ($cf === '' || filter_var($cf, FILTER_VALIDATE_IP) === false) {
+        return $peer;
+    }
+    $ranges = [
+        '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',
+        '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
+        '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+        '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
+    ];
+    $p = @inet_pton($peer);
+    if ($p === false) {
+        return $peer;
+    }
+    foreach ($ranges as $r) {
+        [$net, $bits] = explode('/', $r);
+        $n = inet_pton($net);
+        if (strlen($n) !== strlen($p)) {
+            continue;
+        }
+        $bytes = intdiv((int) $bits, 8);
+        $rest = (int) $bits % 8;
+        if (substr($p, 0, $bytes) !== substr($n, 0, $bytes)) {
+            continue;
+        }
+        if ($rest === 0 || ((ord($p[$bytes]) ^ ord($n[$bytes])) & (0xFF << (8 - $rest)) & 0xFF) === 0) {
+            return $cf;
+        }
+    }
+    return $peer;
+}
+
+/**
  * Count one request against a limit per hour. Only a salted hash of the key is stored,
  * outside the web root, readable by this account alone. False when the limit is reached.
  */
@@ -154,7 +195,7 @@ function within(string $key, int $max): bool
     return $ok;
 }
 
-if (!within('ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), MAX_PER_HOUR)) {
+if (!within('ip:' . visitor(), MAX_PER_HOUR)) {
     finish(429, false, 'You have sent several requests this hour. Please call +27 76 874 0299.');
 }
 if (!within('site', MAX_SITE_HOUR)) {
