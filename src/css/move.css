@@ -68,3 +68,48 @@
   :root .filters.is-stuck { background: rgba(6, 14, 11, .96); -webkit-backdrop-filter: none; backdrop-filter: none; }
   :root .filters--light.is-stuck { background: rgba(250, 248, 243, .97); }
 }
+
+/* ---- moved by the scroll itself (Chrome, Edge, Safari 26 and later): each runs on the compositor and goes only as far
+   as the reader scrolls, so it can be read backwards too. Where the browser cannot, or the reader prefers less motion,
+   everything simply stands where it rests ---- */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* a story's picture in the journal and under Read next: the photograph moves a little slower than its frame */
+    .story__p > picture { animation: mv-depth linear both; animation-timeline: view(); }
+    @keyframes mv-depth { from { transform: translate3d(0, -4%, 0) scale(1.1); } to { transform: translate3d(0, 4%, 0) scale(1.1); } }
+
+    /* a story's opening photograph sinks away behind the words as the reading begins */
+    .art__img > picture { animation: mv-sink linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    @keyframes mv-sink { to { transform: translate3d(0, 12%, 0); } }
+
+    /* a pull quote is inked in from its first line to its last as it crosses the screen */
+    @media (forced-colors: none) {
+      .art__b blockquote { color: transparent; -webkit-background-clip: text; background-clip: text;
+        background-image: linear-gradient(180deg, var(--forest) 0 46%, rgba(21, 81, 65, .2) 54% 100%); background-size: 100% 220%;
+        animation: mv-ink linear both; animation-timeline: view(); animation-range: entry 60% cover 52%; }
+      .art__b blockquote::selection { color: var(--forest); }
+      @keyframes mv-ink { from { background-position: 0 100%; } to { background-position: 0 0; } }
+    }
+
+    /* a section's heading and its note draw together from either side as the section arrives */
+    .head:has(> .lede) > h2 { animation: mv-from-l linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .head > h2 + .lede { animation: mv-from-r linear both; animation-timeline: view(); animation-range: entry 10% cover 38%; }
+    @keyframes mv-from-l { from { transform: translate3d(-1.6rem, 0, 0); } }
+    @keyframes mv-from-r { from { transform: translate3d(1.6rem, 0, 0); opacity: 0; } }
+
+    /* a dark section handing over to paper sinks back as the page slides up over it, as if laid one on another */
+    :is(.lit, .prov, .dusk, .record):has(+ :is(.sec, section):not(.lit, .jy, .prov, .dusk, .cta, .record)) { overflow: clip; }
+    :is(.lit, .prov, .dusk, .record):has(+ :is(.sec, section):not(.lit, .jy, .prov, .dusk, .cta, .record)) > .wrap {
+      animation: mv-sink-back linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    @keyframes mv-sink-back { 0%, 36% { transform: none; opacity: 1; } 100% { transform: translate3d(0, 5rem, 0) scale(.985); opacity: .3; } } /* still while its last lines are read */
+
+    /* the last heading: its italic word settles into the line as the section arrives */
+    .cta h2 em { display: inline-block; animation: mv-settle linear both; animation-timeline: view(); animation-range: entry 30% cover 40%; }
+    @keyframes mv-settle { from { transform: translate3d(.35em, 0, 0); opacity: .35; } }
+  }
+  /* phones: in a row to swipe, the picture arriving grows to its full size and the one leaving falls back a little */
+  @media screen and (max-width: 1020px) and (prefers-reduced-motion: no-preference) {
+    :root [data-swipe] > * { animation: mv-card linear both; animation-timeline: view(inline); }
+    @keyframes mv-card { 0% { transform: scale(.92); opacity: .55; } 32%, 72% { transform: none; opacity: 1; } 100% { transform: scale(.94); opacity: .6; } }
+  }
+}
