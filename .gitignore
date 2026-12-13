@@ -18,3 +18,6 @@ __pycache__/
 /*.psd
 /*.mp4
 /*.pdf
+
+# a Resend key is never committed
+.resend-key

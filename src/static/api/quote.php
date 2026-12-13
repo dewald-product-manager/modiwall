@@ -1,6 +1,7 @@
 <?php
 /**
- * Modiwall quote form handler. Plain PHP 7.4+, no libraries.
+ * Modiwall quote form handler. Plain PHP 7.4+, no libraries. Sends through Resend when its key is set (see
+ * resend_key below), otherwise through the server's mail().
  *
  * Defences: POST only, same-origin check (Origin and Sec-Fetch-Site), honeypot, minimum
  * fill time, link-spam filter, per-IP and site-wide rate limits, strict length and format
@@ -10,7 +11,7 @@
 declare(strict_types=1);
 
 const MAIL_TO   = 'info@modiwall.com';
-const MAIL_FROM = 'website@modiwall.com'; // must be a mailbox or alias on this domain
+const MAIL_FROM = 'website@modiwall.com'; // on a domain verified in Resend (and a mailbox or alias here, for mail())
 const HOSTS     = ['modiwall.com', 'www.modiwall.com'];
 const MAX_PER_HOUR = 5;     // from one visitor
 const MAX_SITE_HOUR = 40;   // from everyone together, so a botnet cannot flood the inbox
@@ -128,6 +129,81 @@ if (preg_match_all('~https?://|www\.|\[url~i', "$name $place $message") > MAX_LI
 }
 
 /**
+ * The Resend API key: from the RESEND_API_KEY environment variable, or from a file named .resend-key in the hosting
+ * account's home folder, one level above the web root (so never served, never in the repository). Empty if neither.
+ */
+function resend_key(): string
+{
+    $k = trim((string) getenv('RESEND_API_KEY'));
+    if ($k === '') {
+        foreach ([dirname(__DIR__, 2) . '/.resend-key', dirname(__DIR__, 3) . '/.resend-key'] as $f) {
+            if (is_readable($f)) {
+                $k = trim((string) file_get_contents($f));
+                break;
+            }
+        }
+    }
+    return preg_match('/^re_[A-Za-z0-9_]{10,}$/', $k) ? $k : '';
+}
+
+/** Send through Resend (https://resend.com/docs/api-reference/emails/send-email). True when Resend accepted it. */
+function send_resend(string $subject, string $text, string $replyTo): bool
+{
+    $key = resend_key();
+    if ($key === '') {
+        return false;
+    }
+    $payload = json_encode([
+        'from' => 'Modiwall website <' . MAIL_FROM . '>',
+        'to' => [MAIL_TO],
+        'reply_to' => $replyTo,
+        'subject' => $subject,
+        'text' => $text,
+    ], JSON_UNESCAPED_UNICODE);
+    $headers = ['Authorization: Bearer ' . $key, 'Content-Type: application/json', 'User-Agent: modiwall-quote/1'];
+    $status = 0;
+    if (function_exists('curl_init')) {
+        $c = curl_init('https://api.resend.com/emails');
+        curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 12]);
+        curl_exec($c);
+        $status = (int) curl_getinfo($c, CURLINFO_HTTP_CODE);
+        curl_close($c);
+    } else {
+        $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => implode("\r\n", $headers), 'content' => $payload,
+            'timeout' => 12, 'ignore_errors' => true]]);
+        @file_get_contents('https://api.resend.com/emails', false, $ctx);
+        foreach ($http_response_header ?? [] as $h) {
+            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $m)) {
+                $status = (int) $m[1];
+            }
+        }
+    }
+    if ($status >= 200 && $status < 300) {
+        return true;
+    }
+    error_log('modiwall quote: Resend answered ' . $status);
+    return false;
+}
+
+/** Send with the server's own mail(). */
+function send_mail(string $subject, string $text, string $replyTo): bool
+{
+    $headers = [
+        'From' => 'Modiwall website <' . MAIL_FROM . '>',
+        'Reply-To' => $replyTo, // validated above, control characters already removed
+        'MIME-Version' => '1.0',
+        'Content-Type' => 'text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding' => 'base64',
+    ];
+    $ok = @mail(MAIL_TO, '=?UTF-8?B?' . base64_encode($subject) . '?=', chunk_split(base64_encode($text)), $headers);
+    if (!$ok) {
+        error_log('modiwall quote: mail() failed');
+    }
+    return $ok;
+}
+
+/**
  * The visitor's address. Behind Cloudflare every request arrives from one of its addresses, so the limit per visitor
  * would fall on Cloudflare itself; there the address it passes on (CF-Connecting-IP) is used instead. That header is
  * believed only when the request really came from Cloudflare's published ranges (cloudflare.com/ips), as anyone can
@@ -208,16 +284,10 @@ $body = implode("\n", [
     "Area:    " . ($area === '' ? 'not given' : "$area m2"), "Install: $install", "Care:    $care", "Place:   $place",
     '', 'Message:', $message, '', 'Consent to be contacted: yes, ' . gmdate('Y-m-d H:i') . ' UTC',
 ]);
-$subject = '=?UTF-8?B?' . base64_encode('Commission request: ' . mb_substr($name, 0, 40, 'UTF-8') . ($area !== '' ? ", $area m2" : '')) . '?=';
-$headers = [
-    'From' => 'Modiwall website <' . MAIL_FROM . '>',
-    'Reply-To' => $email, // validated above, control characters already removed
-    'MIME-Version' => '1.0',
-    'Content-Type' => 'text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding' => 'base64',
-];
-if (!@mail(MAIL_TO, $subject, chunk_split(base64_encode($body)), $headers)) {
-    error_log('modiwall quote: mail() failed');
+$plainSubject = 'Commission request: ' . mb_substr($name, 0, 40, 'UTF-8') . ($area !== '' ? ", $area m2" : '');
+
+// Resend first, where its key is set; the server's own mail() if not, or if Resend cannot be reached
+if (!send_resend($plainSubject, $body, $email) && !send_mail($plainSubject, $body, $email)) {
     finish(500, false, 'Your request was not sent. What you typed is still here, so you can try again.');
 }
 finish(200, true);
