@@ -42,8 +42,9 @@ const onScroll = () => {
   if (drift > 48) top.classList.add('is-away'); else if (drift < -24) top.classList.remove('is-away');
   fab?.classList.toggle('is-in', y > tall * 0.5);
   if (!totop) return;
-  totop.classList.toggle('on', y > tall * 0.9);
-  if (y > tall * 0.9) totop.style.setProperty('--p', Math.min(1, y / length).toFixed(3));
+  // the way back up only once past the middle of the page
+  totop.classList.toggle('on', y > length * 0.5);
+  if (y > length * 0.5) totop.style.setProperty('--p', Math.min(1, y / length).toFixed(3));
 };
 const gauge = () => {
   tall = innerHeight;
@@ -55,6 +56,18 @@ if (clear()) top.classList.add('is-clear');
 addEventListener('scroll', () => { if (!asked) { asked = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener('resize', gauge, { passive: true });
 new ResizeObserver(gauge).observe(document.body);
+// while a section's arrow on to the next is on the screen, it keeps the corner
+{
+  const skips = new Set();
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) {
+      const shown = e.isIntersecting && getComputedStyle(e.target).visibility !== 'hidden' && e.target.offsetParent !== null;
+      if (shown) skips.add(e.target); else skips.delete(e.target);
+    }
+    root.classList.toggle('has-skip', skips.size > 0);
+  });
+  $$('.page__next, .mat__next, .rooms2__next').forEach((a) => io.observe(a));
+}
 // the mark at the top: on the home page it takes the reader back up rather than loading the page again
 $('.top__logo')?.addEventListener('click', (e) => {
   if (location.pathname.replace(/index\.html$/, '') !== new URL(e.currentTarget.href).pathname || e.metaKey || e.ctrlKey || e.shiftKey) return;

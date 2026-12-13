@@ -534,7 +534,6 @@ picture[data-tone] { background-color: var(--tone, transparent); }
 @media (max-width: 1020px) { .totop { width: 3rem; height: 3rem; bottom: calc(4.1rem + .8rem + env(safe-area-inset-bottom)); right: .9rem; } }
 @media (prefers-reduced-motion: reduce) { .totop { transition: opacity .2s, visibility 0s .2s; transform: none; } }
 @media print { .totop { display: none; } }
-:root body:has(.totop.on) .page__next { opacity: 0; pointer-events: none; transition: opacity .4s; }
 /* phones and tablets: WhatsApp and call hold the right, above the tab bar; the way back up sits opposite them, on the left */
 @media (max-width: 1020px) { .totop { right: auto; left: var(--gut); bottom: calc(5.3rem + env(safe-area-inset-bottom)); width: 3.4rem; height: 3.4rem; } }
 
@@ -911,7 +910,6 @@ body:has(.com) .reach-fab { display: none; }
   :root .el__h b { padding: .3rem .5rem; border-radius: 3px; background: rgba(6, 30, 22, .82); }
 }
 /* on a large screen the way up and the way on never sit on each other, and the gaps between the contact circles let a press through */
-@media (min-width: 1021px) { :root body:has(.totop.on) .rooms2__next { opacity: 0; pointer-events: none; transition: opacity .4s; } }
 .reach-fab { pointer-events: none; }
 .reach-fab.is-in:not(.away) a, .reach-fab:not(.away) a { pointer-events: auto; }
 @media (min-width: 1021px) { .reach-fab:not(.is-in) a { pointer-events: none !important; } }
@@ -984,7 +982,6 @@ body:has(.com) .reach-fab { display: none; }
 
 /* the journal's book: the corner buttons step aside while it is read, so its own arrow on to the stories stays in place
    the whole way through, rather than giving way to a back-to-top button that is hidden there */
-:root.in-book body:has(.totop.on) .book .page__next { opacity: 1; pointer-events: auto; }
 
 /* the bar: it slides up out of the way while reading down and returns, softly, on the first turn upward; never while
    its menu or a link in it has focus */
@@ -1001,3 +998,7 @@ body:has(.com) .reach-fab { display: none; }
 .lite-offer a { color: var(--lime); font-weight: 600; text-decoration: none; }
 .lite-offer button { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: rgba(243, 238, 228, .08); color: #f3eee4; font: 400 1.1rem/1 var(--font); cursor: pointer; }
 .lite-offer button:hover { background: rgba(243, 238, 228, .16); }
+
+/* the corner: a section's own arrow on to the next one keeps it while that arrow is on the screen; the way back to the
+   top takes it only past the middle of the page, and only when no such arrow is there */
+:root.has-skip .totop { opacity: 0 !important; visibility: hidden !important; pointer-events: none; transition: opacity .4s, visibility 0s .4s; }
