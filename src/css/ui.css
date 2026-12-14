@@ -670,12 +670,12 @@ body:has(.com) .reach-fab { display: none; }
   .prov__p li > img { clip-path: inset(0 round 3px); }
 }
 
-/* ---- the potted plants' floor: each picture carries on a little below its stone (by 120/1640 of its height), and the
-   stone's own shadow on the floor is drawn into it from the stone's footprint: a dark line where it meets the floor,
-   a soft shade thrown away from the light, a faint fall-off all round. So the stone keeps its size and place, the
-   picture is drawn that much taller and set that much lower ---- */
+/* ---- the potted plants' shelves: each stone is a shelf on the wall, and each picture carries on below it (by 300/1640
+   of its height) with the shelf's shadow down the wall, drawn into it: dark and sharp at the underside, widening,
+   paling and leaning away from the light further down. The shelf is lifted so its shadow ends just inside the
+   section; the picture is drawn that much taller and set that much lower ---- */
 @media (min-width: 1100px) {
-  :root section.sec.potted { --pot-floor: .07317;
+  :root section.sec.potted { --pot-floor: .18293; --pot-lift: calc(var(--pot-h) * var(--pot-floor) + .6rem);
     background-image: var(--pot-img); background-repeat: no-repeat;
     background-size: auto calc(var(--pot-h) * (1 + var(--pot-floor)));
     background-position: var(--pot-side) var(--pot-x) bottom calc(var(--pot-lift) - var(--pot-h) * var(--pot-floor)); }
