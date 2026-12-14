@@ -670,15 +670,15 @@ body:has(.com) .reach-fab { display: none; }
   .prov__p li > img { clip-path: inset(0 round 3px); }
 }
 
-/* ---- the potted plants' shelves: each stone is a shelf on the wall, and each picture carries on below it (by 300/1640
-   of its height) with the shelf's shadow down the wall, drawn into it: dark and sharp at the underside, widening,
-   paling and leaning away from the light further down. The shelf is lifted so its shadow ends just inside the
-   section; the picture is drawn that much taller and set that much lower ---- */
+/* ---- the potted plants stand on the section's floor, no shelf: each picture ends a little below its pot's base
+   (--pot-drop of its height), room for its shadow there: a fine dark line where the base meets the floor, a soft
+   shade leaning from the light and a wide faint pool. The trailing heart-leaf hangs lower, so its picture runs on
+   further below its pot. The foot of each picture sits just inside the section ---- */
 @media (min-width: 1100px) {
-  :root section.sec.potted { --pot-floor: .18293; --pot-lift: calc(var(--pot-h) * var(--pot-floor) + .6rem);
-    background-image: var(--pot-img); background-repeat: no-repeat;
-    background-size: auto calc(var(--pot-h) * (1 + var(--pot-floor)));
-    background-position: var(--pot-side) var(--pot-x) bottom calc(var(--pot-lift) - var(--pot-h) * var(--pot-floor)); }
+  :root section.sec.potted { --pot-drop: .04268; --pot-lift: calc(var(--pot-h) * var(--pot-drop) + .2rem);
+    background-image: var(--pot-img); background-repeat: no-repeat; background-size: auto var(--pot-h);
+    background-position: var(--pot-side) var(--pot-x) bottom calc(var(--pot-lift) - var(--pot-h) * var(--pot-drop)); }
+  :root section.sec.potted--heart { --pot-drop: .11769; }
   :root section.sec.band.potted--sche, :root section.sec.fail.potted--fern, :root section.sec.jy-pro.potted--pep { --pot-dir: -1; }
 }
 
@@ -707,9 +707,8 @@ body:has(.com) .reach-fab { display: none; }
 }
 :root.in-book :is(.reach-fab, .totop) { opacity: 0 !important; visibility: hidden !important; pointer-events: none; transition: opacity .4s, visibility 0s .4s; }
 
-/* ---- the plants in the backgrounds, made one set: every one on the same low slab of stone (the heart-leaf's tall
-   block cut down to match), and each shown so that its pot is the same size on every page, the same pot it is. The
-   room made for each follows its own height ---- */
+/* ---- the plants in the backgrounds, made one set: each shown so that its pot is the same size on every page, the
+   same pot it is. The room made for each follows its own height ---- */
 @media (min-width: 1100px) {
   :root section.sec.potted--heart { --pot-k: calc(1400 / 1351); --pot-h: 30.7rem; }
   :root section.sec.potted--monstera { --pot-h: 31.2rem; }
