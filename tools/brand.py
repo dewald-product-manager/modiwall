@@ -1,5 +1,6 @@
 """Draws every version of the Modiwall logo and icon from one master, so they can never disagree:  python tools/brand.py
-Masters (kept out of git, like all raw artwork): "Modiwall mark.png" and "Modiwall logo.png" in the project folder.
+Masters (kept out of git, like all raw artwork): "Modiwall mark.png" and "Modiwall logo.png" in material/design
+(December 2026: the logo with one even weight of word; the earlier masters are in material/design/previous logo).
 Writes the animated mark, header and footer word in src/partials, the logos in src/brand and src/static/img, and the
 icons for browsers, phones, installed apps and search. Run node build.mjs afterwards."""
 import os, re, struct, io, sys
@@ -50,7 +51,8 @@ def d(curves):
 
 
 # ---- the mark, in three parts that move on their own: the m, the w and the plant ----
-dark, lime = masks('Modiwall mark.png')
+MASTERS = 'material/design/'
+dark, lime = masks(MASTERS + 'Modiwall mark.png')
 x0, y0, x1, y1 = box(dark | lime)
 k = W / (x1 - x0)
 px = lambda x, y: ((x / k + x0), (y / k + y0))
@@ -65,6 +67,10 @@ inside = cv2.fillPoly(np.zeros(lime.shape, 'u1'), [poly], 1).astype(bool)
 n, lab = cv2.connectedComponents((lime & inside).astype('u1'))
 cx, cy = px(580, 460)
 plant = lab == lab[int(cy), int(cx)]
+# the 2026 drawing leaves a hair between the top leaf and its stem: the leaf is the plant's all the same
+tx, ty = px(578, 245)
+if lab[int(ty), int(tx)]:
+    plant |= lab == lab[int(ty), int(tx)]
 w = lime & ~plant
 # the plant's foot runs on into the w, so no line shows between them
 foot = cv2.dilate(plant.astype('u1'), np.ones((int(14 / k), 1), 'u1')).astype(bool)
@@ -72,10 +78,10 @@ yy = np.mgrid[0:lime.shape[0], 0:lime.shape[1]][0]
 plant |= foot & lime & (yy > px(0, 470)[1])
 T = (k, k, -x0 * k, -y0 * k)
 M, WW, P = trace(dark, *T), trace(w, *T), trace(plant, *T)
-assert len(M) == 1 and len(WW) == 1 and len(P) == 1, (len(M), len(WW), len(P))
+assert len(M) == 1 and len(WW) == 1 and 1 <= len(P) <= 2, (len(M), len(WW), len(P))
 
 # ---- the word ----
-ld, ll = masks('Modiwall logo.png')
+ld, ll = masks(MASTERS + 'Modiwall logo.png')
 lx0, ly0, lx1, ly1 = box(ld | ll)
 rows = (ld | ll).any(1)
 gap = np.where(~rows[ly0 + 1200:ly1])[0]
@@ -86,10 +92,11 @@ wx0, wy0, wx1, wy1 = box(word)
 mx0, my0, mx1, my1 = box(mark_l)
 ks = W / (mx1 - mx0)  # stacked logo in the mark's units
 STACK_WORD = trace(word, ks, ks, -mx0 * ks, -my0 * ks)
-# side by side: the word from x 857, as tall as it always was
-kw = (425.4 - 177.1) / (wy1 - wy0)
-SIDE_WORD = trace(word, kw, kw, 857.2 - wx0 * kw, 177.1 - wy0 * kw)
-side_w = 857.2 + (wx1 - wx0) * kw
+# side by side, as the horizontal master sets it: the word from x 851.6, from 160.1 to 432.6 in the mark's units
+SX, SY0, SY1 = 851.6, 160.1, 432.6
+kw = (SY1 - SY0) / (wy1 - wy0)
+SIDE_WORD = trace(word, kw, kw, SX - wx0 * kw, SY0 - wy0 * kw)
+side_w = SX + (wx1 - wx0) * kw
 sb = [(v - o) * ks for v, o in ((wx0, mx0), (wx1, mx0), (wy1, my0))]
 print('word side by side ends at', round(side_w, 1), '| stacked', [round(v) for v in sb])
 
@@ -105,9 +112,12 @@ put('src/partials/mark-paths.html', s)
 wp = f'<path fill-rule="evenodd" d="{d(SIDE_WORD)}"/>'
 s = get('src/partials/logo.html')
 s = re.sub(r'(<g class="lg-name">).*?(</g>)', lambda m: m.group(1) + wp + m.group(2), s, flags=re.S)
+s = re.sub(r'(<svg class="logo lg" viewBox=")[^"]*', lambda m: m.group(1) + f'-8 -8 {side_w + 16:.0f} 594', s)
+print('header logo box', f'-8 -8 {side_w + 16:.0f} 594', '| mark centred when the word folds away: translateX', f'{(.5 - 396 / (side_w + 16)) * 100:.2f}%')
 put('src/partials/logo.html', s)
 s = get('src/partials/footer.html')
 s = re.sub(r'(<svg class="foot__word[^>]*>).*?(</svg>)', lambda m: m.group(1) + wp + m.group(2), s, flags=re.S)
+s = re.sub(r'(<svg class="foot__word[^"]*" viewBox=")[^"]*', lambda m: m.group(1) + f'{SX - 4:.0f} {SY0 - 8:.0f} {side_w - SX + 8:.0f} {SY1 - SY0 + 76:.0f}', s)
 put('src/partials/footer.html', s)
 
 # stand-alone logos
