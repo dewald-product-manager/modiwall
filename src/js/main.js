@@ -505,6 +505,23 @@ const abreast = (shown) => {
   });
 };
 if (wallBar) sieve(wallBar, $$('.cards li'), (li) => li.dataset.place, 'walls', ['health', 'work', 'hospitality', 'home'], abreast);
+// on a phone all the walls at once is a dozen screens before anything else: the first fifteen stand, and one tap (or any
+// choice above them) brings the rest; the lightbox still steps through every one
+const deck = wallBar && $('.cards', wallBar.closest('section'));
+if (deck && matchMedia('(max-width: 800px)').matches && $('[aria-pressed=true]', wallBar).value === 'all') {
+  const walls = $$(':scope > li', deck);
+  if (walls.length > 20) {
+    deck.classList.add('is-short');
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'link cards__all';
+    all.textContent = `See all ${walls.length} walls`;
+    deck.after(all);
+    const open = () => { deck.classList.remove('is-short'); all.remove(); };
+    all.addEventListener('click', () => { open(); $('a', walls[15])?.focus({ preventScroll: true }); });
+    wallBar.addEventListener('click', open, { once: true });
+  }
+}
 const storyBar = $('[data-filters=j]');
 if (storyBar) {
   const groups = $$('.jg');

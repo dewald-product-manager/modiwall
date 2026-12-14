@@ -112,4 +112,13 @@
     :root [data-swipe] > * { animation: mv-card linear both; animation-timeline: view(inline); }
     @keyframes mv-card { 0% { transform: scale(.92); opacity: .55; } 32%, 72% { transform: none; opacity: 1; } 100% { transform: scale(.94); opacity: .6; } }
   }
+  /* phones: a heading and its note are read low on the screen as often as high, so they are whole by the time they are
+     wholly in view, and draw in from a little nearer, never past the screen's edge */
+  @media screen and (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+    .head:has(> .lede) > h2 { animation-name: mv-from-l-s; animation-range: entry 0% entry 100%; }
+    .head > h2 + .lede { animation-name: mv-from-r-s; animation-range: entry 0% entry 100%; }
+    @keyframes mv-from-l-s { from { transform: translate3d(-.6rem, 0, 0); } }
+    @keyframes mv-from-r-s { from { transform: translate3d(.6rem, 0, 0); opacity: 0; } }
+    :is(.jy__s, .rows--n > div, .jy-n li, .jy-v__l li) { animation-range: entry 0% entry 90%; }
+  }
 }

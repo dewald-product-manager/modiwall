@@ -148,3 +148,58 @@
 
 /* ---- the way back to the journal from a story, big enough for a thumb, the line it stands on unmoved ---- */
 @media (pointer: coarse) { :root .art__k a { padding-block: 1rem; margin-block: -1rem; } }
+
+/* ==== In the hand, a second pass (December 2026): what a phone showed going through every page ==== */
+
+/* ---- the foot's two small links, one line and one height, each big enough for a thumb ---- */
+:root .foot__links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* ---- small words that must still be read: the light under each plant's name, the evidence's verdicts, a form's
+   "optional", the labels in the contact card ---- */
+:root .sps:not(#palette) .sp i { color: rgba(15, 42, 32, .72); }
+:root .com :is(.f > label, .ask__h) i { color: rgba(15, 42, 32, .66); }
+:root .foot__reach small, :root .foot__tel small { color: rgba(15, 42, 32, .72) !important; }
+:root .evid__v { color: #3f7409; }
+
+@media (max-width: 800px) {
+  /* every section a little closer to the next: on a phone the road between them is long */
+  :root { --sec: clamp(4.4rem, 11.5vw, 12rem); }
+
+  /* the plant cards: a long light ("full sun to part shade") wraps inside its card instead of pushing the card's
+     picture over its neighbour */
+  :root .sps:not(#palette) .sp { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  :root .sps:not(#palette) .sp .sp__l { white-space: normal; line-height: 1.25; padding-block: .4rem; text-wrap: balance; }
+
+  /* small type, a size up */
+  :root .evid__v { font-size: .74rem; letter-spacing: .16em; }
+  :root .sps__cr summary { font-size: .8rem; }
+  :root .el__foot span { font-size: .72rem; letter-spacing: .16em; color: rgba(243, 238, 228, .74); }
+  :root .years__m button { font-size: .84rem; }
+  :root .visit__m button { font-size: .84rem; }
+
+  /* the light buttons over the wall's picture, as big as the buttons beside them */
+  :root .vis__tools .day button { width: 2.6rem; min-width: 2.6rem; height: 2.6rem; min-height: 2.6rem; }
+
+  /* how we run it: one principle under another, each with room to read */
+  :root .jy-v__l { grid-template-columns: minmax(0, 1fr); }
+  :root .jy-v__l li, :root .jy-v__l li + li, :root .jy-v__l li:nth-child(3) { padding: 1.6rem 0 1.7rem; border-left: 0; }
+  :root .jy-v__l li + li { border-top: 1px solid var(--hair); }
+  :root .jy-v__l li { grid-template-columns: 2.6rem minmax(0, 1fr); gap: .5rem 1rem; }
+  :root .jy-v__l li > span { grid-row: span 2; padding-top: .3rem; }
+
+  /* the opening's small line breaks where it reads */
+  :root .ph__kick { text-wrap: balance; max-width: 24ch; }
+
+  /* every wall: the first fifteen, then one quiet line for the rest (main.js) */
+  :root .cards.is-short > li:nth-child(n + 16) { display: none; }
+  :root .cards__all { display: flex; margin: 2.6rem auto 0; border: 0; color: #f3eee4; cursor: pointer; }
+}
+@media (max-width: 400px) { :root .visit__m button { font-size: .8rem; } }
+
+/* the journal's book on a tablet or a small laptop: centred, the page bar ran into Contents and the bookmark at the left.
+   The bookmark keeps its icon (its words stay for a screen reader) and the bar stands to the right, short of the arrow on */
+@media (min-width: 901px) and (max-width: 1365px) {
+  :root .book .book__keep { width: 2.9rem; padding: 0; justify-content: center; position: relative; }
+  :root .book .book__keep span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :root .book .book__bar { left: auto; right: calc(var(--edge, 2.5rem) + 4.4rem); justify-content: flex-end; }
+}
