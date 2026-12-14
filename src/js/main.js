@@ -845,7 +845,7 @@ if (!reduced) {
   };
   if (net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType || ''))) offer();
   else if (document.readyState !== 'complete') {
-    const late = setTimeout(() => { if (document.readyState !== 'complete') offer(); }, 12000);
+    const late = setTimeout(() => { if (document.readyState !== 'complete') offer(); }, Math.max(0, 12000 - performance.now()));
     addEventListener('load', () => clearTimeout(late), { once: true });
   }
 }
