@@ -284,7 +284,7 @@ body:has(.art) { background: var(--cream); }
 
 /* ---- the mark, drawn as it grows: the pen traces the m and the w, colour washes through, then the stems rise out of
    the w and the three leaves unfurl one after another, each from its own stem, the lowest first and the largest last ---- */
-.lg-spr { transform-box: view-box; transform-origin: 584px 483px; }
+.lg-spr { transform-box: view-box; transform-origin: 584px 493px; }
 .lg-stem, .lg-leaf { transform: none; }
 /* the whole plant rises at once from where it meets the w: stem and leaves together, no seam */
 @keyframes lg-plant { from { opacity: 0; transform: scale(.55); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
@@ -548,7 +548,7 @@ body:has(.art) { background: var(--cream); }
    top the order turns round: the mark returns first and the wordmark comes out from behind it */
 @media (min-width: 1021px) {
   .top .logo { transform-origin: 17.23% 50%; transition: transform 1.15s .05s cubic-bezier(.65, 0, .35, 1); }
-  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(33.26%) scale(1.2); transition: transform 1.15s .12s cubic-bezier(.65, 0, .35, 1); }
+  .top.is-stuck .logo, .top.is-stuck .top__logo:hover .logo { transform: translateX(34.64%) scale(1.2); transition: transform 1.15s .12s cubic-bezier(.65, 0, .35, 1); }
   .top .lg-name { transform-box: fill-box; transform-origin: 0 50%; transition: opacity .9s .55s cubic-bezier(.37, 0, .63, 1), transform 1.2s .45s cubic-bezier(.22, 1, .36, 1); }
   .top.is-stuck .lg-name, .top.is-stuck .top__logo:hover .lg-name { opacity: 0; transform: translateX(-3%) scale(.97); transition: opacity .45s cubic-bezier(.37, 0, .63, 1), transform .6s cubic-bezier(.55, 0, .45, 1); }
 }
