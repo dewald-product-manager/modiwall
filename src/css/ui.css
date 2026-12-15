@@ -836,7 +836,7 @@ body:has(.com) .reach-fab { display: none; }
 /* words that link inside a paragraph: no underline either; a step heavier, a touch of green, a soft wash under the hand */
 :root :is(p, li, dd, small, figcaption) a:not([class]) { text-decoration: none; font-weight: 600; color: color-mix(in srgb, currentColor 62%, #4c8f17);
   border-radius: 2px; transition: background-color .35s ease, color .35s ease; }
-:root :is(p, li, dd, small, figcaption) a:not([class]):hover { background: color-mix(in srgb, var(--lime) 26%, transparent); color: inherit;
+:root :is(p, li, dd, small, figcaption) a:not([class], :has(picture, img)):hover { background: color-mix(in srgb, var(--lime) 26%, transparent); color: inherit;
   box-shadow: 0 0 0 .22em color-mix(in srgb, var(--lime) 26%, transparent); border-radius: .2em; }
 /* the social links are whole cards, not words: no wash hugging them, but a quiet pill that takes in the ring and the
    name with room around both, and the ring filling as before */

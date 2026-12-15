@@ -20,16 +20,43 @@ export function years(sec) {
     said.forEach((s, k) => s.classList.toggle('on', k === i));
     marks.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   };
+  /* on a phone the scene is one screen, not four: the years turn as the page passes, and from the first touch they are the
+     reader's, drawn from side to side with a thumb or chosen by name */
+  const palm = matchMedia('(max-width: 800px)');
+  const cur = { x: -1, v: 0 };
+  let mine = null; // where the hand has put it, in years; null until it is touched
+  let grip = null;
+  sec.firstElementChild.addEventListener('pointerdown', (e) => {
+    if (!palm.matches || e.target.closest('button') || !e.isPrimary) return;
+    grip = { x: e.clientX, y: e.clientY, at: Math.max(0, cur.x) * (n - 1), on: false };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!grip || !e.isPrimary) return;
+    const dx = e.clientX - grip.x;
+    if (!grip.on) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - grip.y)) return;
+      grip.on = true;
+      sec.classList.add('is-mine');
+    }
+    mine = clamp(grip.at + (dx / (page.w * 0.8)) * (n - 1), 0, n - 1);
+  }, { passive: true });
+  const drop = () => {
+    if (grip?.on) mine = Math.round(mine);
+    grip = null;
+  };
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
   marks.forEach((b, k) => b.addEventListener('click', () => {
+    if (palm.matches) { mine = k; sec.classList.add('is-mine'); return; }
     const r = sec.getBoundingClientRect();
     scrollTo({ top: r.top + scrollY + (k / (n - 0.6)) * (r.height - innerHeight), behavior: reduced ? 'instant' : 'smooth' });
   }));
   tell(0);
-  const cur = { x: -1, v: 0 };
   onScreen(sec, (dt, t, top, h) => {
-    const to = clamp(-top / Math.max(1, h - page.h));
+    const hand = palm.matches;
+    const to = !hand ? clamp(-top / Math.max(1, h - page.h)) : mine !== null ? mine / (n - 1) : reduced ? 0 : clamp((page.h * 0.45 - top) / (page.h * 0.95));
     if (cur.x < 0) cur.x = to;
-    const at = Math.min(n - 1, follow(cur, to, dt, reduced ? 1 : glide) * (n - 0.6)); // the last year is held a while
+    const at = Math.min(n - 1, follow(cur, to, dt, reduced ? 1 : grip?.on ? 70 : glide) * (hand ? n - 1 : n - 0.6)); // the last year is held a while
     // one long dissolve into each year, never a cut, while the frame is drawn slowly and evenly closer the whole way
     const z = `scale(${(1.06 - 0.06 * (at / (n - 1))).toFixed(4)})`;
     for (let k = 0; k < n; k++) {

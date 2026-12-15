@@ -24,7 +24,7 @@ mkdirSync(OUT, { recursive: true });
 cpSync('src/static', OUT, { recursive: true });
 
 /* ---- css + js ---- */
-const whole = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui', 'fit', 'move', 'phone', 'app'].map((f) => `src/css/${f}.css`).map(read).join('\n'));
+const whole = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui', 'fit', 'move', 'phone', 'app', 'hand'].map((f) => `src/css/${f}.css`).map(read).join('\n'));
 // one bracket too few and everything after it is lost to some visitors, without a word
 for (const f of readdirSync('src/css')) {
   const t = read(`src/css/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '');
@@ -194,6 +194,18 @@ const helpers = {
   cards: (items) => items.map(([name, place, title], i) => {
     const where = { home: 'Private home', health: 'Healthcare', work: 'Office', hospitality: 'Hospitality and retail', artificial: 'Artificial green wall' }[place];
     return `<li data-place="${place}"><a href="${full(name)}" data-lightbox data-cursor="View" data-title="${esc(title)}"><span class="cards__p">${picture(name, `(min-width:1000px) 30vw, (min-width:801px) 46vw, 56vw`)}</span><span class="tile__cap2"><b>${title}</b><span>${where}</span></span></a></li>`;
+  }).join('\n'),
+  // the phone's own opening to the work: a wall to a card, each with all its photographs for the viewer (src/js/viewer.js)
+  walls: () => [
+    ['Private homes', 'Twelve rooms', 'From a marble bathroom to the view from the dining table.', 'phone', 'bathroom', [['bathroom', 'The bathroom'], ['pendants', 'The double volume'], ['pool', 'The pool'], ['sofa', 'The living room'], ['urns', 'The garden'], ['stairs', 'The staircase'], ['patterned-floor', 'The stairwell'], ['lounge-art', 'The lounge'], ['skylight', 'The courtyard'], ['piano', 'The music room'], ['glass-doors', 'The view from the table'], ['home-table', 'The dining room']]],
+    ['Hospital · SALI gold, 2016', 'Netcare Pinehaven', 'An atrium wall that lives on daylight alone, in a room where people wait.', 'img', 'pinehaven-tall', [['pinehaven-tall', 'The waiting area'], ['pinehaven', 'The atrium'], ['pinehaven-chairs', 'Below the wall'], ['pinehaven-lounge', 'The seating']]],
+    ['Resort · SALI gold, 2017', 'Sun City', 'A steel tree under a skylight, clad in living panels.', 'img', 'sun-city', [['sun-city', 'The steel tree']]],
+    ['Office · Planted in 2019', 'Hollard', 'One wall, photographed for nearly six years.', 'phone', 'year-2023-04', [['year-2019-05', 'May 2019, planted'], ['year-2019-08', 'August 2019'], ['year-2022-01', 'January 2022'], ['year-2023-04', 'April 2023'], ['year-2025-02', 'February 2025']]],
+    ['Hospitality', 'Zanzibar', 'Double height: fern, philodendron and begonia.', 'img', 'zanzibar', [['zanzibar', 'The whole wall'], ['zanzibar-detail', 'Closer']]],
+  ].map(([where, name, say, use, cover, shots], i) => {
+    const set = shots.map(([n, t]) => { const im = images[n]; return { s: `/img/${n}-${im.widths.find((w) => w >= 1440) ?? im.widths.at(-1)}.avif`, f: full(n), w: im.w, h: im.h, a: im.alt, t, p: name, c: im.avg }; });
+    const n = shots.length;
+    return `<li class="mw__i mw__i--${i}"><a class="mw__c" href="${set[0].f}" data-shots="${esc(JSON.stringify(set))}" aria-label="${name}: open ${n > 1 ? `${n} photographs` : 'the photograph'}"><span class="mw__p">${picture(cover, '92vw', '', use, use === 'phone' ? '92vw' : '')}</span><span class="mw__t"><small>${where}</small><b>${name}</b><span>${say}</span></span><span class="mw__n" aria-hidden="true">${n > 1 ? `${n} photographs` : 'Look closer'}</span></a></li>`;
   }).join('\n'),
   faq: (list) => list.map(([q, a]) => `<details class="faq"><summary>${q}</summary><div class="faq__a"><div><p>${a}</p></div></div></details>`).join('\n'),
 };

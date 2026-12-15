@@ -253,7 +253,7 @@ if (vis) {
       near.disconnect();
       open();
     }, { rootMargin: '60% 0px' });
-    near.observe(vis);
+    near.observe(vis.firstElementChild);
   }
 }
 
@@ -521,6 +521,30 @@ if (storyBar) {
   sieve(storyBar, groups, (g) => g.id, 'stories', groups.map((g) => g.id));
 }
 
+/* ---- on a phone a photograph opens in the hand's own viewer: swiped, tapped, drawn down to close (viewer.js) ---- */
+{
+  const palm = matchMedia('(max-width: 800px)');
+  const opens = $$('a[data-lightbox], a[data-shots]');
+  let mod = null;
+  const get = () => (mod ||= import('./viewer.js'));
+  if (opens.length) {
+    addEventListener('click', (e) => {
+      const a = e.target.closest?.('a[data-lightbox], a[data-shots]');
+      if (!a || !palm.matches || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      get().then((m) => m.view(a, opens)).catch(() => { location.href = a.href; });
+    }, true);
+    // it is on its way before the first of them is touched
+    const near = new IntersectionObserver((es) => {
+      if (!palm.matches || !es.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      get().catch(() => {});
+    }, { rootMargin: '40% 0px' });
+    opens.slice(0, 8).forEach((a) => near.observe(a));
+  }
+}
+
 /* ---- lightbox ---- */
 const shots = $$('a[data-lightbox]');
 if (shots.length) {
@@ -731,6 +755,24 @@ const visit = $('[data-visit]');
 if (visit) import('./visit.js').then((x) => x.initVisit(visit));
 // its words run to the foot of the screen, so the contact circles stand aside while it plays
 if (visit) new IntersectionObserver(([e]) => root.classList.toggle('in-visit', e.isIntersecting), { rootMargin: '-45% 0px -45% 0px' }).observe(visit);
+
+/* ---- a choice of two or three: on a phone a mark slides to the one chosen ---- */
+$$('.seg').forEach((seg) => {
+  const ink = document.createElement('i');
+  ink.className = 'seg__ink';
+  ink.setAttribute('aria-hidden', 'true');
+  seg.prepend(ink);
+  const mark = () => {
+    const b = $('[aria-pressed=true]', seg);
+    if (!b) return;
+    seg.style.setProperty('--x', `${b.offsetLeft}px`);
+    seg.style.setProperty('--w', `${b.offsetWidth}px`);
+    if (seg.scrollWidth > seg.clientWidth + 4) seg.scrollTo({ left: b.offsetLeft - (seg.clientWidth - b.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
+  };
+  new MutationObserver(mark).observe(seg, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  new ResizeObserver(mark).observe(seg);
+  document.fonts?.ready.then(mark);
+});
 
 /* ---- the artificial palette: every range at once, or one at a time ---- */
 const pals = $('[data-pals]');
