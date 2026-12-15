@@ -1,4 +1,4 @@
-import{page,scene,follow,clamp,smooth,box,hush}from'./frame.js?v=46452315';import{programs,picture,texture,sized,slot}from'./gl.js?v=45a71864';const PW=1;const PH=1.36;const TH=0.0075;const BOARD=0.018;const NX=44;const PXW=1000;const PXH=1360;const HEAD=`#version 300 es
+import{page,scene,follow,clamp,smooth,box,hush}from'./frame.js?v=e2a94fdd';import{programs,picture,texture,sized,slot}from'./gl.js?v=5a41e992';const PW=1;const PH=1.36;const TH=0.0075;const BOARD=0.018;const NX=44;const PXW=1000;const PXH=1360;const HEAD=`#version 300 es
 precision highp float;
 uniform mat4 uVP; uniform float uTurn, uCurl, uBaseR, uBaseL, uThick, uW, uH, uRest;
 `;const PAGE_VS=`${HEAD}

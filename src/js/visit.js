@@ -1,5 +1,5 @@
 /* One visit to a wall, from the first look to the last sweep: our own hands, filmed, and the sheet they fill in. */
-import { page, scene as onScreen, box, follow, clamp, smooth, weak } from './frame.js';
+import { page, scene as onScreen, box, follow, clamp, smooth, weak, glide, ready } from './frame.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -64,9 +64,12 @@ export function initVisit(sec) {
       const q = inn * 10 + out;
       if (Math.abs(q - key[i]) < 0.0005) return;
       key[i] = q;
-      w.style.clipPath = inn > 0.999 ? 'none' : `inset(${((1 - inn) * 100).toFixed(2)}% 0 0 0)`;
+      // the window slides up and the picture in it slides back down by as much: the same uncovering as a clip, but two
+      // moves the screen makes by itself, with nothing painted again
+      const up = (1 - inn) * 100;
+      w.style.transform = `translate3d(0,${up.toFixed(2)}%,0)`;
       w.style.visibility = inn > 0.001 && out < 0.999 ? 'visible' : 'hidden';
-      w.firstElementChild.style.transform = `translate3d(0,${((1 - inn) * 12 - out * 6).toFixed(2)}%,0) scale(${(1.14 - inn * 0.1 + out * 0.03).toFixed(4)})`;
+      w.firstElementChild.style.transform = `translate3d(0,${((1 - inn) * 12 - out * 6 - up).toFixed(2)}%,0) scale(${(1.14 - inn * 0.1 + out * 0.03).toFixed(4)})`;
     });
     if (line) line.style.setProperty('--p', p.toFixed(4));
   };
@@ -88,10 +91,11 @@ export function initVisit(sec) {
     if (e.isIntersecting) v.play().catch(() => {});
     else v.pause();
   }).observe(sec.firstElementChild);
+  ready(sec);
   const cur = { x: -1, v: 0 };
   onScreen(sec, (dt, t, top, h) => {
     const to = clamp(-top / Math.max(1, h - page.h));
     if (cur.x < 0) cur.x = to;
-    draw(follow(cur, to, dt, 190));
+    draw(follow(cur, to, dt, glide));
   });
 }

@@ -1,4 +1,4 @@
-import{page,scene,follow,clamp,weak}from'./frame.js?v=46452315';import{programs,picture,texture}from'./gl.js?v=45a71864';const MAX_CELLS=900;const CELL=0.25;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;export const STYLE_NAMES=['in-midday','in-morning','in-evening','ex-morning','ex-midday','ex-evening'];const SIZE={'in-midday':[3.6,2.4,2304]};const sizeOf=(name)=>SIZE[name]??[2.4,1.6,1536];const HB=60;const HR=800;const WALL=-30;const COMMON=`#version 300 es
+import{page,scene,follow,clamp,weak}from'./frame.js?v=e2a94fdd';import{programs,picture,texture}from'./gl.js?v=5a41e992';const MAX_CELLS=900;const CELL=0.25;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;export const STYLE_NAMES=['in-midday','in-morning','in-evening','ex-morning','ex-midday','ex-evening'];const SIZE={'in-midday':[3.6,2.4,2304]};const sizeOf=(name)=>SIZE[name]??[2.4,1.6,1536];const HB=60;const HR=800;const WALL=-30;const COMMON=`#version 300 es
 precision highp float; precision highp int;
 uniform vec2 uRes, uOrigin, uGrid, uPlate, uPar, uCentre;
 uniform float uM, uCell, uS, uT, uGust, uTilt, uAmb, uKey, uZoom;

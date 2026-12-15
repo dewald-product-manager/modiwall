@@ -24,7 +24,7 @@ mkdirSync(OUT, { recursive: true });
 cpSync('src/static', OUT, { recursive: true });
 
 /* ---- css + js ---- */
-const whole = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui', 'fit', 'move', 'phone'].map((f) => `src/css/${f}.css`).map(read).join('\n'));
+const whole = minCss(['base', 'layout', 'home', 'pages', 'lux', 'lux2', 'lux3', 'lux4', 'cta', 'edit', 'actions', 'ui', 'fit', 'move', 'phone', 'app'].map((f) => `src/css/${f}.css`).map(read).join('\n'));
 // one bracket too few and everything after it is lost to some visitors, without a word
 for (const f of readdirSync('src/css')) {
   const t = read(`src/css/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '');
@@ -101,7 +101,7 @@ const full = (name) => { const im = images[name]; return `/img/${name}-${im.widt
 // a tile's real width (see .tiles in layout.css), so small tiles fetch small files and wide ones stay sharp
 const tileSizes = (span, i) => {
   const cols = Number(span.match(/\bw(\d+)\b/)?.[1] ?? 4) / 12;
-  return `(min-width:1100px) min(${(cols * 100).toFixed(1)}vw, ${(cols * 90).toFixed(1)}rem), (min-width:561px) ${/\bwide\b/.test(span) ? 100 : 50}vw, ${i % 5 ? 46 : 92}vw`;
+  return `(min-width:1100px) min(${(cols * 100).toFixed(1)}vw, ${(cols * 90).toFixed(1)}rem), (min-width:801px) ${/\bwide\b/.test(span) ? 100 : 50}vw, 78vw`;
 };
 const gallery = (items) => items.map(([name, place, title, span = ''], i) => `<li class="tile ${span}" data-place="${place}"><a href="${full(name)}" data-lightbox data-w="${images[name].w}" data-h="${images[name].h}">${picture(name, tileSizes(span, i))}<span class="tile__cap">${title}</span></a></li>`).join('\n');
 
@@ -174,18 +174,18 @@ const helpers = {
   // the small arrow at the foot of a page's opening, on to what follows it
   onward: (id) => `<a class="mat__next page__next" href="#${id}" aria-label="On to the next section"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></svg></a>`,
   // the stories in their chapters, each carrying what the book sets on its pages
-  index: () => CHAPTERS.map(([id, name, sub, slugs]) => `<section class="jg" id="${id}" aria-labelledby="${id}-h"><div class="jg__h"><h3 id="${id}-h">${name}</h3><p>${sub}</p>${id === 'plants' ? `<a class="link" href="/plants.html">Our plants</a><div class="jg__sp" aria-hidden="true">${['marble', 'bulb', 'fern', 'setc'].map((k) => `<img src="/img/plants/${k}.avif" width="720" height="720" alt="" loading="lazy" decoding="async">`).join('')}</div>` : ''}</div><ul class="jg__l">${slugs.map((slug, n) => {
+  index: () => CHAPTERS.map(([id, name, sub, slugs]) => `<section class="jg" id="${id}" aria-labelledby="${id}-h"><div class="jg__h"><h3 id="${id}-h">${name}</h3><p>${sub}</p>${id === 'plants' ? `<a class="link" href="/plants.html">Our plants</a><div class="jg__sp" aria-hidden="true">${['marble', 'bulb', 'fern', 'setc'].map((k) => `<img src="/img/plants/${k}.avif" width="720" height="720" alt="" loading="lazy" decoding="async">`).join('')}</div>` : ''}</div><ul class="jg__l" data-swipe="pics">${slugs.map((slug, n) => {
     const p = postOf[slug];
     const im = images[p.image];
     const at = (w) => `/img/${p.image}-${im.widths.find((x) => x >= w) ?? im.widths.at(-1)}.avif`;
-    return `<li${n ? '' : ' class="jg__one"'}><a class="jc" href="${p.url}" data-story data-cursor="Read" data-group="${id}" data-group-name="${name}" data-group-say="${sub}" data-head="${esc(p.head)}" data-stand="${esc(p.stand)}" data-alt="${esc(im.alt)}" data-minutes="${p.minutes}" data-img="${at(1280)}" data-quote="${esc(pulled(slug))}" data-open="${esc(opening(slug))}"><span class="jc__p">${picture(p.image, n ? '(min-width:901px) 32vw, 29vw' : '(min-width:901px) 66vw, 92vw')}</span><span class="jc__t"><b>${p.head}</b><span>${p.stand}</span><small>${p.minutes} minute read</small></span></a></li>`;
+    return `<li${n ? '' : ' class="jg__one"'}><a class="jc" href="${p.url}" data-story data-cursor="Read" data-group="${id}" data-group-name="${name}" data-group-say="${sub}" data-head="${esc(p.head)}" data-stand="${esc(p.stand)}" data-alt="${esc(im.alt)}" data-minutes="${p.minutes}" data-img="${at(1280)}" data-quote="${esc(pulled(slug))}" data-open="${esc(opening(slug))}"><span class="jc__p">${picture(p.image, `(min-width:901px) ${n ? 32 : 66}vw, (min-width:801px) ${n ? 29 : 92}vw, 78vw`)}</span><span class="jc__t"><b>${p.head}</b><span>${p.stand}</span><small>${p.minutes} minute read</small></span></a></li>`;
   }).join('')}</ul></section>`).join('\n'),
   chapters: () => `<button type="button" value="all" aria-pressed="true">All</button>${CHAPTERS.map(([id, name]) => `<button type="button" value="${id}" aria-pressed="false">${name}</button>`).join('')}`,
   // who lives with a wall, one name to each clearing in the leaves
   names: () => helpers.clientList.map(([f, name, h, w, hh, note]) => `<li class="nm" data-name><img src="/img/clients/${f}.svg" width="${w}" height="${hh}" alt="${name}" style-h="${h}" class="nm--${f}" decoding="async">${note ? `<p>${note}</p>` : ''}</li>`).join('\n').replace(/ style-h="[^"]*"/g, ''),
   nameMarks: () => helpers.clientList.map(([, name]) => `<li><button type="button" data-mark-at>${name}</button></li>`).join(''),
   clientList: [['netcare', 'Netcare', 4.9, 600, 479, 'An atrium at Pinehaven Hospital that lives on daylight alone. SALI gold, 2016.'], ['sun-city', 'Sun City', 3.9, 600, 237, 'A steel tree under a skylight, clad in planted panels. SALI gold, 2017.'], ['hollard', 'Hollard', 2.9, 600, 159], ['virgin-active', 'Virgin Active', 4.2, 600, 286], ['old-mutual', 'Old Mutual', 2.35, 600, 132], ['bidvest', 'Bidvest TopTurf', 4.1, 600, 313, 'Built both of our gold award walls with us.'], ['nedbank-golf', 'Nedbank Golf Challenge', 5.6, 600, 600], ['torrecid', 'Torrecid', 2.9, 600, 176]],
-  stories: (slugs) => `<ul class="stories stories--3">${slugs.map((x, n) => `<li>${storyCard(postOf[x], `(min-width:901px) 30vw, ${n ? 31 : 92}vw`)}</li>`).join('')}</ul>`,
+  stories: (slugs) => `<ul class="stories stories--3" data-swipe="pics">${slugs.map((x, n) => `<li>${storyCard(postOf[x], `(min-width:901px) 30vw, (min-width:801px) ${n ? 31 : 92}vw, 78vw`)}</li>`).join('')}</ul>`,
   gallery,
   // optical heights, so every client carries the same weight on the page
   clients: () => [['netcare', 'Netcare', 4.9, 600, 479], ['hollard', 'Hollard', 2.9, 600, 159], ['sun-city', 'Sun City', 3.9, 600, 237], ['virgin-active', 'Virgin Active', 4.2, 600, 286], ['old-mutual', 'Old Mutual', 2.35, 600, 132], ['bidvest', 'Bidvest TopTurf', 4.1, 600, 313], ['nedbank-golf', 'Nedbank Golf Challenge', 5.6, 600, 600], ['torrecid', 'Torrecid', 2.9, 600, 176]]
@@ -193,7 +193,7 @@ const helpers = {
   // every wall, as a card on the living walls page
   cards: (items) => items.map(([name, place, title], i) => {
     const where = { home: 'Private home', health: 'Healthcare', work: 'Office', hospitality: 'Hospitality and retail', artificial: 'Artificial green wall' }[place];
-    return `<li data-place="${place}"><a href="${full(name)}" data-lightbox data-cursor="View" data-title="${esc(title)}"><span class="cards__p">${picture(name, `(min-width:1000px) 30vw, (min-width:801px) 46vw, ${i % 5 ? 46 : 92}vw`)}</span><span class="tile__cap2"><b>${title}</b><span>${where}</span></span></a></li>`;
+    return `<li data-place="${place}"><a href="${full(name)}" data-lightbox data-cursor="View" data-title="${esc(title)}"><span class="cards__p">${picture(name, `(min-width:1000px) 30vw, (min-width:801px) 46vw, 56vw`)}</span><span class="tile__cap2"><b>${title}</b><span>${where}</span></span></a></li>`;
   }).join('\n'),
   faq: (list) => list.map(([q, a]) => `<details class="faq"><summary>${q}</summary><div class="faq__a"><div><p>${a}</p></div></div></details>`).join('\n'),
 };
@@ -277,7 +277,7 @@ for (const file of pages) {
   let source = raw.slice(m[0].length);
   if (meta.post) {
     const p = postOf[file.slice(8, -5)];
-    const by = `${p.author === 'Modiwall' ? 'By Modiwall' : `Words by ${p.author}, edited for this journal`}. <time datetime="${p.date}">${longDate(p.date)}</time>. ${p.minutes} minute read.`;
+    const by = `${p.author === 'Modiwall' ? 'By Modiwall' : `Words by ${p.author}, edited for this journal`}. <time datetime="${p.date}">${longDate(p.date)}</time>. <span>${p.minutes} minute read.</span>`;
     const refs = p.sources.length ? `<aside class="art__src" aria-label="Sources"><h2>Sources</h2><ol>${p.sources.map(([n, u]) => `<li><a href="${u}" rel="noopener">${n}</a></li>`).join('')}</ol></aside>` : '';
     const parts = { no: String(ORDER.indexOf(p.slug) + 1).padStart(2, '0'), topic: p.topic, head: p.head, stand: p.stand, by, lead: picture(p.image, '(min-width:900px) 50vw, 100vw', '', 'eager', images[`${p.image}-tall`] ? '100vw' : ''), sources: refs, more: helpers.stories(p.related) };
     source = read('src/partials/article.html').replace(/\{\{(no|topic|head|stand|by|lead|sources|more)\}\}/g, (_, k) => parts[k]).replace('{{BODY}}', () => source.trim().replace('<p>', '<p class="art__first">'));

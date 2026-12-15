@@ -2,7 +2,7 @@
    like a product photograph, planted with curved 3D leaves of the species on Modiwall's own walls. Scroll assembles
    it, a drag turns it. WebGL2, no libraries. */
 
-import { page, scene as onScreen, follow, clamp, smooth, span } from './frame.js';
+import { page, scene as onScreen, follow, clamp, smooth, span, glide } from './frame.js';
 import { programs, picture, texture, sized, slot } from './gl.js';
 
 const COLS = 5;
@@ -1345,7 +1345,7 @@ export async function initSystem(sec) {
     turn.x = follow(turn.sx, turn.tx, dt, 190);
     turn.y = follow(turn.sy, turn.ty, dt, 190);
     turn.gust *= Math.exp(-dt / 1100);
-    follow(cur, p, dt, 170);
+    follow(cur, p, dt, glide);
     progress(cur.x);
     render(cur.x, (now - t0) / 1000);
     return cur.x > 0.6; // the water runs and the leaves stir whether or not the page moves

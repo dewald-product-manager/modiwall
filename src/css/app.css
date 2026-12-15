@@ -1,0 +1,243 @@
+/* ==== The site as an app (December 2026): on a phone what used to stand one under another is swiped through, side to side,
+   as cards. A row says what it holds with data-swipe:
+     pics   a picture and its words
+     text   words only, on a quiet card
+     grid   two deep (many things of one kind)
+     tall   a picture with a story under it
+     years  the history, along a line
+   #main is named so that a row's own desktop layout gives way to the cards without a fight ==== */
+
+/* what a choice has put away stays away, at every size */
+:root .sps .sp.sp[hidden] { display: none !important; }
+
+/* an opening's small line: on one line with a dot between on a large screen, one under the other on a phone */
+.ph__kk > span + span::before { content: '\00b7\00a0'; }
+
+.ad__more { display: none; }
+
+/* the care visit: each picture's window slides up over the last (visit.js) */
+:root .visit__w { overflow: clip; }
+:root .visit__v { will-change: transform; }
+
+/* a story's small line never breaks inside its date or its reading time */
+.art__by :is(time, span) { white-space: nowrap; }
+
+/* one pair of quotation marks is enough: the large one */
+.record .ad blockquote p::before, .record .ad blockquote p::after { content: none; }
+
+@media (min-width: 801px) { .casesd { display: grid; gap: clamp(4rem, 9vw, 9rem); } }
+
+@media (max-width: 800px) {
+  :root { --card: min(80vw, 21.5rem); --rad: .9rem; --dk: rgba(15, 42, 32, .14); --dg: #fffdf8; }
+  :root :is(.dusk, .golds, .lit) { --dk: rgba(243, 238, 228, .16); --dg: rgba(243, 238, 228, .055); }
+
+  .fuller { display: none; } /* said in full where there is room */
+  .ph__kk > span { display: block; }
+  .ph__kk > span + span { margin-top: .5rem; }
+  .ph__kk > span + span::before { content: none; }
+
+  /* ---- the row ---- */
+  #main [data-swipe] {
+    display: flex; flex-flow: row nowrap; align-items: stretch; gap: .75rem; columns: auto; max-width: none;
+    margin-inline: calc(var(--gut) * -1); margin-bottom: 0; padding: 0 var(--gut); border: 0;
+    overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut);
+    overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  #main [data-swipe]::-webkit-scrollbar { display: none; }
+  #main [data-swipe] > * {
+    flex: 0 0 var(--card); width: auto; min-width: 0; max-width: none; margin: 0;
+    scroll-snap-align: start; scroll-snap-stop: normal; /* a quick flick carries over several, and settles */
+  }
+  #main [data-swipe] > [hidden] { display: none; }
+  #main [data-swipe]::before, #main [data-swipe]::after { content: none; }
+
+  /* inside a row nothing waits to be revealed: a card that comes from the side is simply there */
+  #main [data-swipe] :is(picture, img, figcaption, b, h3, p, i, small, span, li, a, figure, div), #main [data-swipe]:not([data-swipe="pics"], [data-swipe="tall"]) > * { animation: none; }
+  #main [data-swipe] :is(picture, img) { transform: none; clip-path: none; opacity: 1; filter: none; transition: none; }
+  #main [data-swipe] > *, #main [data-swipe] :is(.sp__i, .tile, .cards__p, .story__p, .jc__p, figure, figcaption, b, h3, p, i, small) { clip-path: none; opacity: 1; translate: none; }
+
+  /* pictures fill their frame, every frame with the same corner */
+  #main [data-swipe] :is(picture, img) { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+
+  /* ---- where you are in it ---- */
+  #main [data-swipe] + .swipe { display: grid; margin: 0; padding: 1.25rem 0 0; color: rgba(15, 42, 32, .72); }
+  #main [data-swipe] + .swipe.is-whole { display: none; }
+  #main [data-swipe] + .swipe .swipe__n { color: var(--ink); }
+  #main [data-swipe] + .swipe .swipe__l { height: 2px; border-radius: 2px; background: rgba(15, 42, 32, .14); }
+  #main [data-swipe] + .swipe .swipe__l i { border-radius: 2px; background: #6f9a1e; }
+  #main [data-swipe] + .swipe .swipe__hint { position: static; padding: 0; background: none; color: var(--ink); }
+  #main [data-swipe] + .swipe:not(.used) .swipe__t, #main [data-swipe] + .swipe.used .swipe__hint { display: none; }
+  #main :is(.dusk, .golds, .lit) [data-swipe] + .swipe { color: rgba(243, 238, 228, .72); }
+  #main :is(.dusk, .golds, .lit) [data-swipe] + .swipe :is(.swipe__n, .swipe__hint) { color: #f3eee4; }
+  #main :is(.dusk, .golds, .lit) [data-swipe] + .swipe .swipe__l { background: rgba(243, 238, 228, .2); }
+  #main :is(.dusk, .golds, .lit) [data-swipe] + .swipe .swipe__l i { background: var(--lime); }
+
+  /* ---- pics ---- */
+  #main [data-swipe="pics"] :is(picture) { aspect-ratio: 4 / 5; border-radius: var(--rad); overflow: hidden; }
+  #main [data-swipe="pics"] :is(figure) { margin: 0; }
+  #main [data-swipe="pics"] > *, #main [data-swipe="pics"] :is(picture, img) { box-shadow: none; }
+  #main [data-swipe="pics"] figcaption { margin-top: .9rem; padding: 0; text-align: left; }
+  /* the gallery's tiles */
+  #main .tiles[data-swipe] .tile { height: auto; aspect-ratio: 4 / 5; border-radius: var(--rad); overflow: hidden; }
+  #main .tiles[data-swipe] .tile picture { aspect-ratio: auto; border-radius: 0; }
+  /* the stories */
+  #main :is(.stories--3, .jg__l)[data-swipe] > li > a { display: flex; flex-direction: column; gap: 1rem; height: 100%; padding: 0; border: 0; }
+  #main :is(.stories--3, .jg__l)[data-swipe] :is(.story__p, .jc__p) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--rad); overflow: hidden; }
+  #main :is(.stories--3, .jg__l)[data-swipe] picture { aspect-ratio: auto; border-radius: 0; }
+
+  /* ---- text ---- */
+  #main [data-swipe="text"] > * { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; padding: 1.6rem 1.4rem 1.7rem; border: 1px solid var(--dk); border-radius: var(--rad); background: var(--dg); box-shadow: none; }
+  #main [data-swipe="text"] > *::before, #main [data-swipe="text"] > *::after { content: none; }
+  #main [data-swipe="text"] :is(h3, p, small, b) { max-width: none; margin: 0; }
+
+  /* ---- grid: two deep ---- */
+  #main [data-swipe="grid"] { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-columns: min(43vw, 12.5rem); gap: 1.5rem .75rem; align-items: start; }
+  #main [data-swipe="grid"] :is(.sp__i, .cards__p) { border-radius: var(--rad); overflow: hidden; }
+
+  /* ---- tall: the picture, then its story ---- */
+  #main [data-swipe="tall"] > * { display: flex; flex-direction: column; gap: 0; padding: 0; border: 1px solid var(--dk); border-radius: var(--rad); background: var(--dg); overflow: hidden; }
+  #main [data-swipe="tall"] :is(.rcd__i, .ad__i, .case__g) { order: -1; flex: none; display: block; width: 100%; height: auto; min-height: 0; margin: 0; aspect-ratio: 5 / 4; overflow: hidden; }
+  #main [data-swipe="tall"] .rcd__i::after { content: none; }
+  #main [data-swipe="tall"] :is(.ad__i picture) { position: static; }
+  #main [data-swipe="tall"] .case__i { display: block; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; }
+  #main [data-swipe="tall"] .case__i + .case__i { display: none; }
+  #main [data-swipe="tall"] :is(.rcd__t, .ad__t, .case__t) { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .85rem; max-width: none; margin: 0; padding: 1.5rem 1.35rem 1.4rem; }
+  #main [data-swipe="tall"] :is(.rcd__t, .ad__t, .case__t) > * { margin: 0; max-width: none; }
+  #main [data-swipe="tall"] :is(h3) { font-size: 1.75rem; line-height: 1.08; text-wrap: balance; }
+  #main [data-swipe="tall"] :is(.rcd__t, .ad__t) > p { font-size: 1.02rem; line-height: 1.55; }
+  #main [data-swipe="tall"] .link { margin-top: auto; }
+  #main [data-swipe="tall"] blockquote { display: block; margin: .2rem 0; padding: 0 0 0 2.3rem !important; position: relative; }
+  #main [data-swipe="tall"] blockquote::before { position: absolute; left: 0; top: .1rem; font-size: 3.2rem; }
+  #main [data-swipe="tall"] blockquote::after { content: none; }
+  #main [data-swipe="tall"] blockquote p { font-size: 1.22rem; line-height: 1.34; }
+  #main [data-swipe="tall"] cite { display: block; margin-top: .5rem; }
+  /* the facts of a wall */
+  #main [data-swipe="tall"] dl { width: 100%; margin-top: auto; border-bottom: 0; }
+  #main [data-swipe="tall"] dl div { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: .8rem; padding: .7rem 0; }
+  #main [data-swipe="tall"] dl div:last-child { padding-bottom: 0; }
+  #main [data-swipe="tall"] dt { font-size: .7rem; letter-spacing: .12em; }
+  #main [data-swipe="tall"] dd { font-size: 1.06rem; }
+  /* the two short entries share the last card */
+  #main .rec { justify-content: center; }
+  #main .rec > li { flex: 1; display: flex; }
+  #main .rec > li + li { border-top: 1px solid var(--dk); }
+  #main .rec a { display: flex; flex-direction: column; justify-content: center; gap: .6rem; width: 100%; padding: 1.5rem 1.35rem; border: 0; }
+  #main .rec a::before { content: none; }
+  #main .rec .rec__y { font-size: 2.2rem; line-height: 1; }
+  #main .rec b { font-size: 1.6rem; }
+  #main .rec a > span:last-child { font-weight: 400; font-size: 1.02rem; line-height: 1.55; }
+  /* an article opens on its first lines */
+  #main .ads .ad__t.is-long:not(.is-whole) > :is(p:not([class]), .ad__first) { display: none; }
+  #main .ads .ad__t > .ad__first { font-size: 1.02rem; line-height: 1.55; }
+  #main .ads .ad__by { font-size: .86rem; line-height: 1.5; }
+  #main .ads .ad__more { display: inline-flex; align-items: center; min-height: 2.75rem; margin: auto 0 -.4rem; padding: 0; border: 0; background: none; color: var(--gold, #c9b079); font: 500 .8rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+  #main .ads .link { letter-spacing: .06em; white-space: nowrap; }
+  #main .ads .ad__more + .link { margin-top: 0; }
+
+  /* ---- years: along a line, left to right ---- */
+  #main [data-swipe="years"] { padding-top: .5rem; background: none; }
+  #main .golds__by { display: none; } /* each card says who built it */
+  #main .jy__s { display: flex; flex-direction: column; gap: 1.5rem; padding: 2rem .9rem 0 0; border: 0; }
+  #main .jy__s::before { content: ''; position: absolute; left: 0; right: -.75rem; top: .4rem; height: 1px; background: rgba(243, 238, 228, .24); }
+  #main .jy__s:last-child::before { right: 0; }
+  #main .jy__y { display: flex; align-items: baseline; gap: .8rem; padding: 0; position: static; }
+  #main .jy__y::before { left: 0; top: .4rem; width: .6rem; translate: 0 -50%; scale: 1; box-shadow: 0 0 0 .3rem #0a2a20; }
+  #main .jy__y :is(span, i) { opacity: 1; }
+  #main .jy__y span { font-size: 2.9rem; }
+  #main .jy__c { gap: .6rem; }
+  #main .jy__c + .jy__c { padding-top: 1.4rem; border-top: 1px solid rgba(243, 238, 228, .16); }
+  #main .jy__c h3 { font-size: 1.55rem; }
+  #main .jy__c p { font-size: 1rem; line-height: 1.6; }
+
+  /* ---- what each text card holds ---- */
+  #main [data-swipe="text"] h3 { font-size: 1.75rem; line-height: 1.08; }
+  #main [data-swipe="text"] > * > p { font-size: 1.04rem; line-height: 1.55; }
+  #main [data-swipe="text"].rows--n h3::before, #main .jy-v__l > li > span { margin: 0 0 .8rem; font: italic 500 1.3rem/1 var(--serif); letter-spacing: .02em; color: var(--olive); }
+  #main .dusk [data-swipe="text"].rows--n h3::before { color: var(--lime); }
+  #main .jy-v__l > li > span { margin: 0; padding: 0; }
+  #main [data-swipe="text"] > * > .evid__v { font-size: .76rem; line-height: 1; }
+  #main .evid > article > small { margin-top: auto; padding-top: 1rem; }
+  #main .ads + .swipe + .press { margin-top: 2.6rem; }
+  #main .press > li { padding: 0; }
+  #main .press :is(a, div) { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; width: 100%; height: 100%; padding: 1.5rem 1.35rem; border: 0; }
+  #main .press span { padding: 0; font-weight: 400; }
+  #main .press b { font-weight: 500; font-size: 1.6rem; }
+
+  /* ---- the walls and the plants, two deep ---- */
+  #main .cards[data-swipe] a { display: flex; flex-direction: column; gap: .7rem; }
+  #main .cards[data-swipe] .cards__p { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; margin: 0; }
+  #main .cards[data-swipe] b { display: block; font-size: 1.16rem; line-height: 1.16; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main .cards[data-swipe] .tile__cap2 { display: grid; gap: .25rem; min-width: 0; padding: 0; }
+  #main .cards[data-swipe] .tile__cap2 > span { font-weight: 400; font-size: .86rem; line-height: 1.3; }
+  #main .sps:not(#palette) .sp { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  #main #palette .sp__i { margin-bottom: .5rem; }
+  #main #palette .sp[data-pal]::after { font-size: .75rem; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+
+  /* ---- the rooms and the doors: the same card as everywhere else ---- */
+  #main :is(.rm, .door, .door.on) { flex-basis: var(--card); width: var(--card); border-radius: var(--rad); scroll-snap-align: start; scroll-snap-stop: normal; }
+  #main :is(.rooms2 ul, .doors__l) { gap: .75rem; scroll-padding-inline: var(--gut); }
+  #main :is(.rooms2, .doors) .swipe { padding-right: var(--gut); }
+  #main :is(.rooms2, .doors) .swipe__hint { right: var(--gut); }
+  #main :is(.rooms2, .doors) .swipe__l { height: 2px; border-radius: 2px; }
+
+  #main :is(.rooms2 ul, .doors__l)::after { content: none; }
+  #main .door .btn { max-width: 100%; padding-left: 1.05rem; gap: .7rem; letter-spacing: .06em; }
+
+  /* the clients, two deep, each on its own card */
+  #main .logos[data-swipe] { gap: .75rem; overflow: auto hidden; }
+  #main .logos[data-swipe] > li { min-height: 8.6rem; padding: 1.3rem .7rem 1.1rem; border: 1px solid var(--dk); border-radius: var(--rad); background: var(--dg); box-shadow: none; }
+  #main .logos[data-swipe] img { width: auto; height: var(--lh, 2.8rem); max-width: 80%; object-fit: contain; filter: brightness(0) invert(1); opacity: .88; }
+  #main .logos[data-swipe] { align-items: stretch; }
+  #main .lit__w::before, #main .kick[data-area-note]::before, #main .kick[data-area-note]::after { content: none; }
+
+  /* what grows in a province: its plants in one line, side to side */
+  #main .prov__p { min-width: 0; }
+  #main .prov__p ul { display: flex; gap: .75rem; margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); overscroll-behavior-x: contain; scrollbar-width: none; }
+  #main .prov__p ul::-webkit-scrollbar { display: none; }
+  #main .prov__p li { flex: 0 0 min(40vw, 11rem); scroll-snap-align: start; }
+  #main .prov__p li > img { width: 100%; border-radius: var(--rad); clip-path: none; }
+  #main .prov__p li::after { border-radius: var(--rad); }
+
+  /* ---- edges that did not quite meet ---- */
+  :root .link { padding-left: 0 !important; } /* a link's words start where the words above them do */
+  :root .vis__dim span { min-width: 3.9rem; } /* width and height, their buttons one under the other */
+  :root .art__no { display: none; } /* the large numeral lay behind the title */
+  :root .com .dims .f { flex: 1 1 0; max-width: none; } /* length and height share the width of the form */
+
+  /* buttons take the corner the cards have */
+  :root :is(.btn, .foot__go, .book__read) { border-radius: .8rem; }
+  :root :is(.btn, .foot__go, .book__read)::before { border-radius: inherit; }
+
+  /* the provinces run off the edge, and fade where they do */
+  #main .prov__n { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3.4rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 3.4rem), transparent); padding-right: 3.4rem; }
+
+  /* ---- the foot: how to reach us, then where to go, and no more ---- */
+  :root .foot :is(.foot__ph, .foot__lede, .foot__go, .foot__brand .lede) { display: none; }
+  :root .foot__brand p { margin-top: .9rem; }
+  :root .foot__reach { order: 1; border-radius: var(--rad); overflow: hidden; }
+  :root .foot__rb > .foot__h { margin-bottom: .9rem; }
+  :root .foot__grid > nav { order: 2; }
+
+  /* ---- the WhatsApp button steps aside while reading down, and is back the moment the reader turns up ---- */
+  :root .reach-fab.is-down:not(:focus-within) { opacity: 0; transform: translate3d(0, 5rem, 0); pointer-events: none; }
+  :root .reach-fab.is-down:not(:focus-within) a { pointer-events: none; }
+}
+@media (max-width: 380px) {
+  #main .sps:not(#palette) .sp .sp__l { padding-inline: .6rem; gap: .45rem; font-size: .74rem !important; letter-spacing: 0 !important; white-space: nowrap; }
+}
+/* held on its side there is no room for the arrow on beside the WhatsApp button */
+@media (max-height: 520px) and (max-width: 1020px) { :root .page__next { display: none; } }
+@media (max-width: 800px) { :root .lightbox__cap { white-space: normal; overflow: visible; text-wrap: balance; line-height: 1.3; } }
+
+/* ==== Movement on a phone, all of it carried by the browser's own compositor: nothing here waits for a script ==== */
+@supports (animation-timeline: view()) {
+  @media screen and (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+    /* a row rises softly into its place as the page comes to it */
+    #main [data-swipe] { animation: ap-rise linear both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 46vh); }
+    @keyframes ap-rise { from { transform: translate3d(0, 2.6rem, 0); opacity: .25; } }
+    /* and as it is swiped, each photograph drifts a little inside its frame */
+    #main :is([data-swipe="pics"], [data-swipe="tall"]) > * { view-timeline: --card inline; }
+    #main [data-swipe="pics"] img, #main [data-swipe="tall"] :is(.rcd__i, .ad__i, .case__g) img { animation: ap-drift linear both; animation-timeline: --card; }
+    @keyframes ap-drift { from { transform: translate3d(4.5%, 0, 0) scale(1.1); } to { transform: translate3d(-4.5%, 0, 0) scale(1.1); } }
+  }
+}

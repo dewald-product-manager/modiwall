@@ -1,6 +1,6 @@
 /* Modiwall site behaviour. No dependencies, no third-party requests. */
 import { html } from './html.js';
-import { page, box, scene, quiet, follow, clamp, smooth, weak } from './frame.js';
+import { page, box, scene, quiet, follow, clamp, smooth, weak, ready } from './frame.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -30,6 +30,7 @@ let tall = innerHeight;
 let asked = false;
 let lastY = scrollY;
 let drift = 0;
+let sunk = 0;
 const onScroll = () => {
   asked = false;
   const y = page.y = scrollY;
@@ -41,6 +42,9 @@ const onScroll = () => {
   else if (Math.sign(dy) !== Math.sign(drift)) drift = dy; else drift += dy;
   if (drift > 48) top.classList.add('is-away'); else if (drift < -24) top.classList.remove('is-away');
   fab?.classList.toggle('is-in', y > tall * 0.5);
+  // the WhatsApp button does the same on a phone, so it never sits on the words being read
+  sunk = Math.sign(dy) === Math.sign(sunk) ? sunk + dy : dy;
+  if (sunk > 28) fab?.classList.add('is-down'); else if (sunk < -10) fab?.classList.remove('is-down');
   if (!totop) return;
   // the way back up only once past the middle of the page
   totop.classList.toggle('on', y > length * 0.5);
@@ -96,9 +100,17 @@ const settle = (el, ms = 4500) => {
   put();
 };
 const named = (hash) => { try { return hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch { return null; } };
+// on a phone the place it names may be a card further along a row: the row is drawn to it
+const bring = (el) => {
+  const row = el?.closest('[data-swipe]');
+  const card = row && [...row.children].find((c) => c.contains(el));
+  if (!card || row.scrollWidth <= row.clientWidth) return;
+  const pad = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
+  row.scrollTo({ left: row.scrollLeft + card.getBoundingClientRect().left - row.getBoundingClientRect().left - pad, behavior: 'instant' });
+};
 // on a fresh visit only: going back, or reloading, returns to where the visitor was
 const fresh = performance.getEntriesByType('navigation')[0]?.type === 'navigate';
-if (fresh && named(location.hash) && !$('[data-filters=j]')) settle(named(location.hash));
+if (fresh && named(location.hash) && !$('[data-filters=j]')) { bring(named(location.hash)); settle(named(location.hash)); }
 else if (fresh && location.hash === '#ix-h') settle(named('#ix-h'));
 
 /* ---- mobile menu ---- */
@@ -183,7 +195,7 @@ if (!reduced) {
 /* ---- the journey's line: it fills to where the reader is (46% down the screen), each stage it passes fills its ring,
    and the one being read glows. Measured when the page changes shape; while it scrolls nothing is measured ---- */
 const jyl = $('.jy__l');
-if (jyl) {
+if (jyl && matchMedia('(min-width: 801px)').matches) { // on a phone its stages are swiped through, and none is dimmed
   const steps = [...jyl.children];
   let raf = 0, on = false, lastP = -1, lastK = -2, from = 0, size = 1, rings = [];
   const draw = () => {
@@ -314,15 +326,21 @@ if (chapters.length && !reduced) {
     const shade = document.createElement('i');
     shade.className = 'ch__shade';
     c.firstElementChild.append(shade);
-    return { c, inn: c.firstElementChild, par: $('.ch__par', c), shade, k: '' };
+    return { c, inn: c.firstElementChild, par: $('.ch__par', c), shade, k: '', at: { x: -1, v: 0 } };
   });
   const track = chapters[0].parentElement;
   box(track);
   chapters.forEach(box);
   root.classList.add('has-ch');
-  scene($('[data-chapters]'), () => {
+  ready($('[data-chapters]'));
+  scene($('[data-chapters]'), (dt) => {
     // on every screen each chapter is held in place and the next is laid over it, the one beneath falling back a little
-    const tops = list.map(({ c }, i) => Math.max(0, box(track).top + i * box(c).height - page.y));
+    // (how far each has come is followed, not copied, so a jolt of the thumb is not a jolt of the picture)
+    const tops = list.map(({ c, at }, i) => {
+      const to = Math.max(0, box(track).top + i * box(c).height - page.y) / page.h;
+      if (at.x < 0 || Math.abs(at.x - to) > 1.5) { at.x = to; at.v = 0; }
+      return follow(at, to, dt, 130) * page.h;
+    });
     list.forEach((o, i) => {
       const over = i + 1 < list.length ? smooth(clamp(1 - tops[i + 1] / page.h)) : 0;
       const come = clamp(1 - tops[i] / page.h);
@@ -374,6 +392,7 @@ $$('[data-lit]').forEach((sec) => {
     const y = mark();
     e.preventDefault();
     const arrive = () => {
+      bring(to);
       scrollTo({ top: mark(), behavior: 'instant' });
       history.pushState(null, '', url.hash);
       if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
@@ -438,7 +457,7 @@ $$('details.faq').forEach((d) => {
 
 /* ---- one filter, for the walls by place and the journal by chapter: a green mark slides to the choice, each choice
    says how many it holds, and what stays glides to its new place ---- */
-const sieve = (bar, rows, keyOf, word, hashes, after) => {
+const sieve = (bar, rows, keyOf, word, hashes) => {
   const status = $('[data-filter-status]', bar.parentNode);
   const ink = document.createElement('span');
   ink.className = 'filters__ink';
@@ -463,7 +482,6 @@ const sieve = (bar, rows, keyOf, word, hashes, after) => {
   const near = (r) => { const q = r.getBoundingClientRect(); return q.bottom > -200 && q.top < innerHeight + 200; };
   const show = (b) => {
     rows.forEach((r) => { r.hidden = b.value !== 'all' && keyOf(r) !== b.value; });
-    after?.(rows.filter((r) => !r.hidden));
   };
   const pick = (b, now) => {
     $$('button', bar).forEach((x) => x.setAttribute('aria-pressed', x === b));
@@ -495,33 +513,7 @@ const sieve = (bar, rows, keyOf, word, hashes, after) => {
   new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < innerHeight / 2), { rootMargin: `-${(parseFloat(getComputedStyle(bar).top) || 0) + 2}px 0px 0px 0px`, threshold: [0, 1] }).observe(bar);
 };
 const wallBar = $('[data-filters=w]');
-// on a phone the first wall of every five is the width of the screen and the rest stand two abreast (see phone.css), so
-// when others are chosen each picture is told afresh how wide it stands
-const abreast = (shown) => {
-  if (!matchMedia('(max-width: 800px)').matches) return;
-  shown.forEach((li, i) => {
-    const w = i % 5 ? 46 : 92;
-    $$('source', li).forEach((s) => { s.sizes = `(min-resolution: 2.5dppx) ${(w * 0.62).toFixed(1)}vw, (min-resolution: 1.5dppx) ${(w * 0.8).toFixed(1)}vw, ${w}vw`; });
-  });
-};
-if (wallBar) sieve(wallBar, $$('.cards li'), (li) => li.dataset.place, 'walls', ['health', 'work', 'hospitality', 'home'], abreast);
-// on a phone all the walls at once is a dozen screens before anything else: the first fifteen stand, and one tap (or any
-// choice above them) brings the rest; the lightbox still steps through every one
-const deck = wallBar && $('.cards', wallBar.closest('section'));
-if (deck && matchMedia('(max-width: 800px)').matches && $('[aria-pressed=true]', wallBar).value === 'all') {
-  const walls = $$(':scope > li', deck);
-  if (walls.length > 20) {
-    deck.classList.add('is-short');
-    const all = document.createElement('button');
-    all.type = 'button';
-    all.className = 'link cards__all';
-    all.textContent = `See all ${walls.length} walls`;
-    deck.after(all);
-    const open = () => { deck.classList.remove('is-short'); all.remove(); };
-    all.addEventListener('click', () => { open(); $('a', walls[15])?.focus({ preventScroll: true }); });
-    wallBar.addEventListener('click', open, { once: true });
-  }
-}
+if (wallBar) sieve(wallBar, $$('.cards li'), (li) => li.dataset.place, 'walls', ['health', 'work', 'hospitality', 'home']);
 const storyBar = $('[data-filters=j]');
 if (storyBar) {
   const groups = $$('.jg');
@@ -700,6 +692,23 @@ if (book) {
 }
 
 /* ---- on a phone: the rows that are swiped through; and a touch lights what it touches (older iPhones ask for this) ---- */
+// a long article in a row shows its opening, and the rest when it is asked for
+$$('.ads .ad__t').forEach((t) => {
+  if (t.closest('.ad--text') || !$(':scope > p:not([class])', t)) return; // without a picture there is room for all of it
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'ad__more';
+  b.textContent = 'Read on';
+  b.setAttribute('aria-expanded', 'false');
+  b.addEventListener('click', () => {
+    const on = t.classList.toggle('is-whole');
+    b.textContent = on ? 'Less' : 'Read on';
+    b.setAttribute('aria-expanded', on);
+  });
+  t.classList.add('is-long');
+  const link = $(':scope > .link', t);
+  if (link) link.before(b); else t.append(b);
+});
 const runs = $$('[data-swipe]');
 const hand = matchMedia('(max-width: 800px)');
 const run = () => {

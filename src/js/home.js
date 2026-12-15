@@ -1,6 +1,6 @@
 /* Three scenes on the home page: the rooms, the record, and who it is for. */
-import { page, scene as onScreen, box, follow, clamp, span, smooth } from './frame.js';
-import { swipe } from './swipe.js';
+import { page, scene as onScreen, box, follow, clamp, span, smooth, glide } from './frame.js';
+import { swipe, narrow } from './swipe.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -103,7 +103,7 @@ export function rooms(sec) {
     put(end, '--end-s', finS.toFixed(3));
     end.classList.toggle('on', fin > 0.5);
     if (cur.x < 0) cur.x = to;
-    const p = follow(cur, to, dt, 170);
+    const p = follow(cur, to, dt, glide);
     const x = p * span0;
     track.style.transform = `translate3d(${(-x).toFixed(2)}px,0,0)`;
     const mid = x + page.w / 2;
@@ -136,7 +136,7 @@ export function rooms(sec) {
 /* ---- on the record: each photograph comes clear once it is decoded, settles, and its caption is set beside it line by
    line; once shown, it stays ---- */
 export function record(sec) {
-  if (reduced) return;
+  if (reduced || narrow.matches) return; // on a phone they are cards in a row, and simply there
   const pieces = [...sec.querySelectorAll('.rcd, .rec')];
   pieces.forEach((p) => p.classList.add('is-set'));
   const io = new IntersectionObserver((seen) => {

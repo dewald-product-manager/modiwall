@@ -29,6 +29,20 @@ export function follow(s, to, dt, lag) {
   return s.x;
 }
 
+/* how long the scenes take to come to rest behind the page: a thumb lets go in jolts, so on a phone they glide longer */
+export const glide = fine ? 230 : 290;
+
+/* the photographs of a scene are fetched and made ready while it is still a screen or two away, so that none has to be
+   opened in the middle of a movement */
+export function ready(el, near = 1.5) {
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    [...el.querySelectorAll('img')].reduce((p, im) => p.then(() => { im.loading = 'eager'; return im.decode(); }).catch(() => {}), Promise.resolve());
+  }, { rootMargin: `${near * 100}% 0px` });
+  io.observe(el);
+}
+
 /* where things sit on the page, measured only when the page changes shape */
 const boxes = new Map();
 const SETTLE = 1700; // how long after the last hand, wheel or key everything has come to rest
@@ -89,7 +103,7 @@ let goal = null;
 let held = false;
 /* the wheel is held still (and its glide dropped) while the page is carried somewhere under a veil */
 export function hush(on) { held = on; goal = null; }
-if (!reduced && fine && !weak) {
+if (!reduced && !weak) { // a finger never sends a wheel, so a phone is not touched by this
   let at = 0;
   let pad = false; // this run of the wheel is a trackpad's: its steps are fine, never whole notches
   let over = null; // what the pointer was last over, and the panes round it that scroll by themselves
@@ -174,7 +188,7 @@ function beat(t) {
   const dt = Math.min(50, Math.max(1, real));
   then = t;
   if (goal !== null) {
-    follow(wheel, goal, dt, 118);
+    follow(wheel, goal, dt, 175);
     if (Math.abs(wheel.x - goal) < 0.35 && Math.abs(wheel.v) < 0.02) wheel.x = goal;
     scrollTo({ top: wheel.x, behavior: 'instant' });
     if (wheel.x === goal) goal = null;

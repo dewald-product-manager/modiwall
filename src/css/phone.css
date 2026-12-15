@@ -1,5 +1,5 @@
-/* ==== In the hand (December 2026): the site on a phone. Pictures two abreast, lists as rows, long things swiped through
-   side to side, the scenes a little shorter, the foot of the page on one screen ==== */
+/* ==== In the hand (December 2026): the site on a phone. Long things are swiped through side to side
+   (app.css), the scenes a little shorter, the foot of the page on one screen ==== */
 
 /* ---- a touch is answered at once ---- */
 @media (hover: none) {
@@ -9,60 +9,15 @@
 }
 
 @media (max-width: 800px) {
-  /* ---- every wall: one the width of the screen, then two abreast and two abreast, and again ---- */
-  :root .cards { display: grid; columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem .7rem; }
-  :root .cards li { margin: 0; }
-  :root .cards a { gap: .7rem; }
-  :root .cards__p { aspect-ratio: 4 / 5; }
-  :root .cards__p :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  :root .cards b { font-size: 1.18rem; line-height: 1.16; letter-spacing: -.005em; }
-  :root .tile__cap2 { padding-bottom: 0; }
-  :root .dusk .cards .tile__cap2 > span { display: none; }
-  :root .cards li:nth-child(5n + 1 of :not([hidden])) { grid-column: 1 / -1; }
-  :root .cards li:nth-child(5n + 1 of :not([hidden])) .cards__p { aspect-ratio: 5 / 4; }
-  :root .cards li:nth-child(5n + 1 of :not([hidden])) b { font-size: 1.45rem; }
-  /* the last of them, if it would stand alone */
-  :root .cards li:is(:nth-child(5n + 2 of :not([hidden])), :nth-child(5n + 4 of :not([hidden]))):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; }
-  :root .cards li:is(:nth-child(5n + 2 of :not([hidden])), :nth-child(5n + 4 of :not([hidden]))):nth-last-child(1 of :not([hidden])) .cards__p { aspect-ratio: 5 / 4; }
-
   /* ---- more of the filter than the screen holds: it fades off at the edge it goes on past (into its own ground, once it is
      carried down over the pictures) ---- */
   :root .filters.has-more.is-stuck::after { content: ''; position: sticky; z-index: 2; right: -.35rem; flex: none; align-self: stretch; width: 3.4rem; margin-left: -3.4rem; border-radius: 0 99px 99px 0; background: linear-gradient(90deg, rgba(6, 14, 11, 0), rgb(6, 14, 11) 82%); pointer-events: none; }
   :root .filters--light.has-more.is-stuck::after { background: linear-gradient(90deg, rgba(250, 248, 243, 0), rgb(250, 248, 243) 82%); }
   :root .filters.has-more:not(.is-stuck) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3.2rem), transparent calc(100% - .2rem)); mask-image: linear-gradient(90deg, #000 calc(100% - 3.2rem), transparent calc(100% - .2rem)); }
 
-  /* ---- a row to swipe, wherever a page asks for one ---- */
-  :root [data-swipe] { display: flex; gap: .8rem; margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); overscroll-behavior-x: contain; scrollbar-width: none; }
-  :root [data-swipe]::-webkit-scrollbar { display: none; }
-  :root [data-swipe] > * { flex: 0 0 76vw; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-  :root [data-swipe] :is(picture, img) { height: auto; min-height: 0; }
-  :root [data-swipe] img { aspect-ratio: 4 / 5; object-fit: cover; }
-  :root [data-swipe] + .swipe { margin-right: 0; padding-inline: 0 3.6rem; color: rgba(15, 42, 32, .72); }
-  :root [data-swipe] + .swipe .swipe__n { color: var(--ink); }
-  :root [data-swipe] + .swipe .swipe__l { background: rgba(15, 42, 32, .18); }
-  :root [data-swipe] + .swipe .swipe__l i { background: #6f9a1e; }
-  :root [data-swipe] + .swipe .swipe__hint { position: static; padding: 0; background: none; color: var(--ink); }
-  :root [data-swipe] + .swipe:not(.used) .swipe__t, :root [data-swipe] + .swipe.used .swipe__hint { display: none; }
-
-  /* ---- the three pieces: each beside its name ---- */
-  :root #pieces .pieces { gap: 0; }
-  :root #pieces .pieces article { display: grid; grid-template-columns: 36vw minmax(0, 1fr); gap: 1.3rem; align-items: center; padding-block: 1.2rem; border-top: 1px solid rgba(15, 42, 32, .14); }
-  :root #pieces .pieces img { aspect-ratio: 1; }
-  :root #pieces .pieces__cap { margin: 0; }
-  :root #pieces .pieces__n { margin-bottom: .6rem; }
-  :root #pieces .pieces__n::before { width: 1.2rem; }
-  :root #pieces .pieces .pieces__cap.pieces__cap h3 { font-size: 1.9rem; }
-  :root #pieces .pieces__cap p { font-size: 1.08rem; line-height: 1.32; }
-
   /* ---- the two long scenes: less road between one part and the next ---- */
   :root .visit { height: 540vh; }
   :root .years { height: 420vh; }
-
-  /* the artificial palette, three to a row */
-  :root #palette .sps__l { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem .6rem; }
-  :root #palette .sp__i { margin-bottom: .4rem; }
-  :root #palette .sp b { font-size: 1.06rem; line-height: 1.14; }
-  :root #palette .sp[data-pal]::after { font-size: .75rem; letter-spacing: .02em; text-transform: none; }
 
   /* ---- what went wrong in the form, said plainly ---- */
   :root .com .f > .f__e { margin-top: .5rem; font: 500 .92rem/1.4 var(--font); }
@@ -93,9 +48,9 @@
 /* ---- how much light each plant asks for, on one line ---- */
 @media (max-width: 1020px) { :root .sps:not(#palette) .sp .sp__l { max-width: 100%; padding-inline: .7rem; font-size: .78rem !important; letter-spacing: .01em !important; text-transform: none; white-space: nowrap; } }
 
-/* ---- stories in rows, on a phone and on a small tablet held upright: the first with its picture large, each of the rest
+/* ---- stories in rows, on a small tablet held upright: the first with its picture large, each of the rest
    a small picture beside its name ---- */
-@media (max-width: 900px) {
+@media (min-width: 801px) and (max-width: 900px) {
   :root .stories--3 { gap: 0; }
   :root .stories--3 > li:first-child { padding-bottom: 2rem; }
   :root .stories--3 > li + li { border-top: 1px solid var(--hair, rgba(15, 42, 32, .16)); }
@@ -114,19 +69,6 @@
   :root .jx .jg__l > li:not(.jg__one) .jc b { font-size: clamp(1.35rem, 5.9vw, 2.1rem); line-height: 1.12; letter-spacing: -.012em; }
   :root .jx .jg__l > li:not(.jg__one) small { font-size: .88rem; }
 }
-@media (max-width: 600px) { :root :is(.jx .jg__l > li:not(.jg__one) .jc__t, .stories--3 > li + li .story__t) > span, :root .stories--3 > li + li .story small span span { display: none; } }
-
-@media (max-width: 350px) { :root .stories--3 > li + li .story small { white-space: normal; } }
-
-/* ---- pictures laid edge to edge: one whole, then two and two ---- */
-@media (max-width: 560px) {
-  :root .tiles { grid-auto-rows: 14vw; gap: 5px; }
-  :root .tiles .tile.tile { grid-column: span 6; grid-row: span 4; }
-  :root .tiles .tile.tile:nth-child(5n + 1) { grid-column: 1 / -1; grid-row: span 5; }
-  :root .tiles .tile.tile:is(:nth-child(5n + 2), :nth-child(5n + 4)):last-child { grid-column: 1 / -1; grid-row: span 5; }
-  :root .tiles .tile:not(:nth-child(5n + 1)) .tile__cap { left: .9rem; right: .9rem; bottom: .8rem; font-size: .9rem; }
-}
-
 /* ---- a photograph by itself: as wide as the screen, the arrows and the way out thin and easy to reach, and which it is ---- */
 .lightbox__n { position: absolute; left: var(--gut); top: .8rem; display: flex; align-items: center; height: 2.9rem; margin: 0; font: 500 .8rem/1 var(--font); letter-spacing: .16em; font-variant-numeric: tabular-nums; color: rgba(243, 238, 228, .78); }
 .lightbox.is-one :is(.lightbox__n, [data-step]) { display: none; }
@@ -180,19 +122,6 @@
   /* the light buttons over the wall's picture, as big as the buttons beside them */
   :root .vis__tools .day button { width: 2.6rem; min-width: 2.6rem; height: 2.6rem; min-height: 2.6rem; }
 
-  /* how we run it: one principle under another, each with room to read */
-  :root .jy-v__l { grid-template-columns: minmax(0, 1fr); }
-  :root .jy-v__l li, :root .jy-v__l li + li, :root .jy-v__l li:nth-child(3) { padding: 1.6rem 0 1.7rem; border-left: 0; }
-  :root .jy-v__l li + li { border-top: 1px solid var(--hair); }
-  :root .jy-v__l li { grid-template-columns: 2.6rem minmax(0, 1fr); gap: .5rem 1rem; }
-  :root .jy-v__l li > span { grid-row: span 2; padding-top: .3rem; }
-
-  /* the opening's small line breaks where it reads */
-  :root .ph__kick { text-wrap: balance; max-width: 24ch; }
-
-  /* every wall: the first fifteen, then one quiet line for the rest (main.js) */
-  :root .cards.is-short > li:nth-child(n + 16) { display: none; }
-  :root .cards__all { display: flex; margin: 2.6rem auto 0; border: 0; color: #f3eee4; cursor: pointer; }
 }
 @media (max-width: 400px) { :root .visit__m button { font-size: .8rem; } }
 
