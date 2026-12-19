@@ -10,31 +10,34 @@ AddType video/mp4 .mp4
 AddType font/woff2 .woff2
 AddType application/manifest+json .webmanifest
 
-# ---- one address: https://modiwall.com (plain http and www both move there) ----
+# ---- one address: https://www.modiwall.com (plain http and the bare domain both move there) ----
+# only these two hosts: mail. and other subdomains are left alone; a port or a trailing dot is allowed for
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-RewriteCond %{HTTP_HOST} modiwall\.com$ [NC]
-RewriteRule ^ https://modiwall.com%{REQUEST_URI} [R=301,L]
-RewriteCond %{HTTP_HOST} ^www\.modiwall\.com$ [NC]
-RewriteRule ^ https://modiwall.com%{REQUEST_URI} [R=301,L]
-RewriteRule ^index\.html$ / [R=301,L]
+RewriteCond %{HTTP_HOST} ^(www\.)?modiwall\.com\.?(:\d+)?$ [NC]
+RewriteRule ^ https://www.modiwall.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^modiwall\.com\.?(:\d+)?$ [NC]
+RewriteRule ^ https://www.modiwall.com%{REQUEST_URI} [R=301,L]
+# only when the visitor typed index.html: the server's own look-up of it for / must not send / back to /
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/index\.html[\s?]
+RewriteRule ^index\.html$ https://www.modiwall.com/ [R=301,L]
 
 # ---- old pages keep their search ranking ----
-RewriteRule ^blog-2\.html$ /journal-vertical-garden-health-benefits.html [R=301,L]
-RewriteRule ^blog\.html$ /journal.html [R=301,L]
-RewriteRule ^publications\.html$ /journey.html#press [R=301,L,NE]
-RewriteRule ^(info|products)\.html$ /how-it-works.html [R=301,L]
-RewriteRule ^privacy-policy-2\.html$ /privacy-policy.html [R=301,L]
-RewriteRule ^distributoors/?$ /get-a-quote.html#contact [R=301,L,NE]
+RewriteRule ^blog-2\.html$ https://www.modiwall.com/journal-vertical-garden-health-benefits.html [R=301,L]
+RewriteRule ^blog\.html$ https://www.modiwall.com/journal.html [R=301,L]
+RewriteRule ^publications\.html$ https://www.modiwall.com/journey.html#press [R=301,L,NE]
+RewriteRule ^(info|products)\.html$ https://www.modiwall.com/how-it-works.html [R=301,L]
+RewriteRule ^privacy-policy-2\.html$ https://www.modiwall.com/privacy-policy.html [R=301,L]
+RewriteRule ^distributoors/?$ https://www.modiwall.com/get-a-quote.html#contact [R=301,L,NE]
 # ---- pages folded into others, 2026-12 ----
-RewriteRule ^visualise\.html$ /plants.html#try [R=301,L,NE]
-RewriteRule ^clients\.html$ /journey.html#clients [R=301,L,NE]
-RewriteRule ^contact-us\.html$ /get-a-quote.html#contact [R=301,L,NE]
-RewriteRule ^faq\.html$ /get-a-quote.html#questions [R=301,L,NE]
-RewriteRule ^maintenance\.html$ /how-it-works.html#care [R=301,L,NE]
-RewriteRule ^benefits-and-uses\.html$ /vertical-garden.html#evidence [R=301,L,NE]
-RewriteRule ^feed\.json$ /feed.xml [R=301,L]
+RewriteRule ^visualise\.html$ https://www.modiwall.com/plants.html#try [R=301,L,NE]
+RewriteRule ^clients\.html$ https://www.modiwall.com/journey.html#clients [R=301,L,NE]
+RewriteRule ^contact-us\.html$ https://www.modiwall.com/get-a-quote.html#contact [R=301,L,NE]
+RewriteRule ^faq\.html$ https://www.modiwall.com/get-a-quote.html#questions [R=301,L,NE]
+RewriteRule ^maintenance\.html$ https://www.modiwall.com/how-it-works.html#care [R=301,L,NE]
+RewriteRule ^benefits-and-uses\.html$ https://www.modiwall.com/vertical-garden.html#evidence [R=301,L,NE]
+RewriteRule ^feed\.json$ https://www.modiwall.com/feed.xml [R=301,L]
 
 # ---- reading only, except the quote form ----
 RewriteCond %{REQUEST_URI} !=/api/quote.php
