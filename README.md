@@ -69,3 +69,14 @@ a page without a photo uses `img/og.jpg`.
 - A photo is served at the size the screen needs. `{{img name}}`, `{{eager name}}` (the page's opening), `{{tall name}}` (an upright crop on
   an upright screen) and `{{phone name}}` (an upright crop on a phone) in a page become the right markup. The crops are in `tools/images.json`.
 - `tools/mesh.py` packs the 3D parts.
+
+## IndexNow (Bing and other search engines)
+
+The IndexNow key file (`src/static/8fc76d0b1ca043c8bd2806846aa232e8.txt`) is served from the site root. The key is public by design.
+After new or changed pages are live, submit every page in the live sitemap:
+
+```
+node tools/indexnow.mjs
+```
+
+Check that they were received in Bing Webmaster Tools, under IndexNow.
